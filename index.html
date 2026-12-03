@@ -393,7 +393,7 @@ body.touchui .thint{display:block}
   </section>
 </div>
 <div id="bye" class="modal hide"><div class="panel"><h2>Thanks for racing! 🦖</h2><p style="font-weight:600">You can close this tab now.</p><div class="btns"><button class="btn p" id="byeBack">Back to title</button></div></div></div>
-<div id="pause" class="modal hide"><div class="panel"><h2>Paused</h2><p id="pauseWhy" class="hide" style="margin:0 0 14px;max-width:360px;font-weight:600;line-height:1.4">Another app took the keyboard (on Windows that's often the Copilot key). Click here, then press <b>Space</b> to keep racing.</p><div class="btns"><button class="btn p" id="resume">Resume</button><button class="btn" id="restart">Restart</button><button class="btn" id="quit">Pick racer</button><button class="btn" id="snd">Sound: on</button><button class="btn fsb" id="fsP">⛶ Full screen</button></div></div></div>
+<div id="pause" class="modal hide"><div class="panel"><h2>Paused</h2><p id="pauseWhy" class="hide" style="margin:0 0 14px;max-width:360px;font-weight:600;line-height:1.4">Another app took the keyboard (on Windows that's often the Copilot key). Click here, then press <b>Space</b> to keep racing.</p><div class="btns"><button class="btn p" id="resume">Resume</button><button class="btn" id="restart">Restart</button><button class="btn" id="quit">Change track</button><button class="btn" id="pTitle">🏠 Title screen</button><button class="btn" id="snd">Sound: on</button><button class="btn fsb" id="fsP">⛶ Full screen</button></div></div></div>
 <div id="results" class="modal hide"><div class="panel"><h2 id="rtitle">Finish!</h2><p id="gpHead" class="hide"></p><ol id="rlist"></ol><table id="gpTable" class="hide"></table><div class="btns"><button class="btn p hide" id="next">Next race ▶</button><button class="btn p" id="again">Race again</button><button class="btn p" id="nextTrk">Next track ▶</button><button class="btn" id="chTrk">Change track</button><button class="btn" id="pick">Change racer</button><button class="btn" id="home">Main menu</button></div></div></div>
 <div id="podium" class="modal hide"><div class="panel"><h2 id="podTitle">Hatchling Cup</h2><div id="pod"></div><svg id="trophy" viewBox="0 0 100 100"></svg><p id="podMsg"></p><table id="podTable"></table><div class="btns"><button class="btn p" id="podBack">Back to menu</button></div></div></div>
 <div id="err" class="modal hide"><div class="panel"><h2>Oops</h2><p>The 3D engine couldn't load. Check your connection and reload.</p></div></div>
@@ -3168,12 +3168,15 @@ const LEVEL_NOTE = ['Guard rails on the tracks, no falling off the top floor, ge
 function setLevel(v, save = true) { level = v; for (const b of document.querySelectorAll('#diff button')) b.setAttribute('aria-pressed', +b.dataset.d === v); $('#diffNote').textContent = LEVEL_NOTE[v]; if (W.railG) W.railG.visible = v === 0; if (save) { if (GS) GS.level = v; try { localStorage.setItem('dinoLevel', v); } catch (e) {} } }
 
 function kidsThrottle(k) {
-  const ti = (k.idx + Math.round(8 + Math.max(0, k.speed) * 0.4)) % N;
-  const ahead = Math.abs(wrapA(Math.atan2(PX[ti] - k.x, PZ[ti] - k.z) - k.h));
-  const facing = Math.abs(wrapA(TH[k.idx] - k.h));
+  // only ease off when the kid is actually pointing the wrong way, or the bend ahead is a real hairpin
+  const ti = (k.idx + Math.round(8 + Math.max(0, k.speed) * 0.4)) % N, hw = HWA[ti] - 2, lt = clamp(k.lat || 0, -hw, hw);
+  const req = Math.atan2(PX[ti] + NX[ti] * lt - k.x, PZ[ti] + NZ[ti] * lt - k.z);
+  const err = Math.abs(wrapA(req - k.h)) - Math.abs(wrapA(req - TH[k.idx])) * 0.9;   // how much worse than just following the road
+  const facing = Math.abs(wrapA(TH[k.idx] - k.h)), bend = Math.abs(wrapA(TH[(k.idx + 30) % N] - TH[k.idx]));
   if (facing > 2.2) return k.speed > 8 ? -1 : 1;
-  if (ahead > 0.85 && k.speed > 20) return -1;
-  if (ahead > 0.5 && k.speed > 30) return 0;
+  if (err > 0.7 && k.speed > 22) return -1;
+  if (err > 0.35 && k.speed > 30) return 0;
+  if (bend > 1.7 && k.speed > 34) return 0;
   if (Math.abs(k.lat) > HWA[k.idx] + 6 && k.speed > 26) return 0;
   return 1;
 }
@@ -3495,6 +3498,7 @@ setLevel(level);
 $('#resume').addEventListener('click', () => setPause(false));
 $('#restart').addEventListener('click', () => { setPause(false); startRace(); });
 $('#quit').addEventListener('click', () => { setPause(false); toMenu(); showScr(mode === 'store' ? 'mode' : 'where', true); });
+$('#pTitle').addEventListener('click', () => { setPause(false); gp = null; toMenu(); showScr('title', true); });
 $('#again').addEventListener('click', () => startRace());
 $('#pick').addEventListener('click', () => { const wasGp = !!gp; toMenu(); showScr(wasGp ? 'where' : 'racer', true); });
 $('#nextTrk').addEventListener('click', () => { gp = null; buildWorld(+$('#nextTrk').dataset.w); LS.set('dinoTrack', wIdx); startRace(); });
@@ -3878,7 +3882,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
