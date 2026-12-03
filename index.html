@@ -371,6 +371,7 @@ body.touchui .thint{display:block}
     <p class="setnote panel">Starting from your <b>Options</b>. Anything you change here only counts for <span id="setScope">this race</span>.</p>
     <div class="optgrid" id="setGrid">
       <div class="seg panel" data-k="touch" id="setTouch"><span>Touch steering</span><button data-v="stick">Drag stick</button><button data-v="tap">Tap sides</button><em>changed</em></div>
+      <div class="seg panel" data-k="kidJump" id="setKidJump"><span>Kids jump</span><button data-v="1">Hop + boost</button><button data-v="0">Normal (drift)</button><em>changed</em></div>
       <div class="seg panel" data-k="level"><span>Difficulty</span><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><em>changed</em></div>
       <div class="seg panel" data-k="laps"><span>Laps</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button><em>changed</em></div>
       <div class="seg panel" data-k="items"><span>Power-ups</span><button data-v="1">On</button><button data-v="0">Off</button><em>changed</em></div>
@@ -1650,7 +1651,7 @@ function buildWorld(wi) {
     const g = new THREE.Group(); g.position.set(rx, Y[i], rz); g.rotation.y = yaw; WG.add(g);
     mk(wedgeGeo(6, 9, 2.6), new THREE.MeshToonMaterial({ map: rampTex, gradientMap: grad }), { o: 0.04, p: g });
     for (const s of [-1, 1]) mk(G.box, 0xff5d6c, { x: s * 3.1, y: 1.3, sx: 0.3, sy: 0.3, sz: 9, rx: -Math.atan2(2.6, 9), p: g });
-    W.ramps.push({ x: rx, z: rz, yaw, w: 6, L: 9, H: 2.6, i, kind: 'short', lx, lz });
+    W.ramps.push({ x: rx, z: rz, yaw, w: 6, L: 9, H: 2.6, i, kind: 'short', lx, lz, j, len: Math.hypot(lx - rx, lz - rz) });
     const sg = new THREE.Group(); placeOnTrack(sg, i - 22, side * (HWA[(i - 22 + N) % N] + 4), Y[(i - 22 + N) % N]); WG.add(sg);
     mk(G.cyl, thm.pole, { y: 2.5, sx: 0.25, sy: 5, sz: 0.25, p: sg });
     const board = mk(G.box, new THREE.MeshBasicMaterial({ map: signTex }), { y: 5.2, sx: 4.4, sy: 2.2, sz: 0.25, o: 0.05, p: sg }); board.rotation.y = side * -0.5;
@@ -2685,7 +2686,7 @@ function respawn(k, why, at) {
 }
 function launch(k, r) {
   const me = k === player && !k.isAI;
-  k.launched = true; k.onGround = false; k.launchIdx = k.idx; k.airT = 0; k.fuel = k.def.glide.fuel; k.flapped = false; k.flaps = 0; k.drifting = false; k.gliding = false;
+  k.launched = true; k.minDL = undefined; k.onGround = false; k.launchIdx = k.idx; k.airT = 0; k.fuel = k.def.glide.fuel; k.flapped = false; k.flaps = 0; k.drifting = false; k.gliding = false;
   if (r.kind === 'short') k.h += clamp(wrapA(r.yaw - k.h), -0.45, 0.45) * 0.75; // gentle aim assist toward the gap
   k.shortT = r.kind === 'short' ? r : null;
   if (r.kind === 'short') { k.speed = Math.max(k.speed, 50); setBoost(k, 0.6, 1.1, 0xffd23f); } // shortcut ramps fling you
@@ -2734,7 +2735,7 @@ function updateRacer(k, inp, dt) {
   if (pressed) k.jumpBuf = 0;
   if (pressed) {
     if (k.onRamp) k.trickReady = 0.5;                                     // jump on a ramp = higher launch + trick
-    else if (grounded && k.spin <= 0 && k.speed > 8 && k.dunk <= 0) { k.vy = HOP + Math.max(0, k.gvy || 0) * 0.6; k.hop = true; k.onGround = false; if (me) sfx(320, 520, 0.08, 'sine', 0.05); if (me && kids && !(k.kidHopCD > 0)) { k.kidHopCD = 0.35; setBoost(k, 0.55, 1.13, 0x7fe08a); burst(k.x, k.alt + 0.5, k.z, 10, [0x7fe08a, 0xffffff], 7, 0.5, 0.3, P1); } }
+    else if (grounded && k.spin <= 0 && k.speed > 8 && k.dunk <= 0) { k.vy = HOP + Math.max(0, k.gvy || 0) * 0.6; k.hop = true; k.onGround = false; if (me) sfx(320, 520, 0.08, 'sine', 0.05); if (me && kids && kidJump && !(k.kidHopCD > 0)) { k.kidHopCD = 0.35; k.speed = Math.min(k.speed + 3, Math.max(k.speed, k.maxSpeed * 1.04)); burst(k.x, k.alt + 0.5, k.z, 10, [0x7fe08a, 0xffffff], 7, 0.5, 0.3, P1); } }
     else if (k.launched && k.airT < 0.35) doTrick(k);
     else if (k.launched && (gl.flaps || 0) > (k.flaps || 0)) { k.flaps = (k.flaps || 0) + 1; k.flapped = true; k.vy = Math.max(k.vy, 6.5); burst(k.x, k.alt + 1, k.z, 12, [gl.color, 0xffffff], 6, 0.5, 0.3, P1, 4); if (me) sfx(500, 900, 0.12, 'sine', 0.06); }
   }
@@ -2754,7 +2755,7 @@ function updateRacer(k, inp, dt) {
     else k.flipT = 0;
   }
   // a drift can also begin just after a hop lands if you pick a direction a beat late
-  if (!k.drifting && !(kids && k === player && !k.isAI) && k.onGround && inp.drift && k.landT < 0.3 && Math.abs(inp.steer) > 0.3 && k.speed > 16 && k.spin <= 0) { k.drifting = true; k.driftDir = Math.sign(inp.steer); k.charge = 0; k.lvl = 0; k.flipT = 0; k.dsteer = 0; }
+  if (!k.drifting && !(kids && kidJump && k === player && !k.isAI) && k.onGround && inp.drift && k.landT < 0.3 && Math.abs(inp.steer) > 0.3 && k.speed > 16 && k.spin <= 0) { k.drifting = true; k.driftDir = Math.sign(inp.steer); k.charge = 0; k.lvl = 0; k.flipT = 0; k.dsteer = 0; }
   k.landT = (k.landT ?? 9) + dt;
   if (k.drifting) { k.charge += dt * (0.85 + 0.95 * Math.max(0, inp.steer * k.driftDir)); const l = lvlOf(k.charge); if (l > k.lvl) { k.lvl = l; if (me) sfx(600 + l * 200, 900 + l * 250, 0.1, 'sine', 0.04); } }
   if (k.kidHopCD > 0) k.kidHopCD -= dt;
@@ -2833,7 +2834,11 @@ function updateRacer(k, inp, dt) {
     if (k.launched) {
       k.airT += dt;
       // the glide off a shortcut ramp runs out just past the landing, so it can't be stretched to skip more track
-      if (k.shortT) { const r = k.shortT; if ((k.x - r.lx) * Math.sin(r.yaw) + (k.z - r.lz) * Math.cos(r.yaw) > 10) { k.fuel = 0; k.vy = Math.min(k.vy, -9); } }
+      if (k.shortT) { const r = k.shortT, rem = (r.lx - k.x) * Math.sin(r.yaw) + (r.lz - k.z) * Math.cos(r.yaw), dl = Math.hypot(r.lx - k.x, r.lz - k.z);
+        k.minDL = Math.min(k.minDL ?? 1e9, dl);
+        if (rem < -10 || dl > k.minDL + 10) { k.fuel = 0; k.vy = Math.min(k.vy, -9); }     // gliding on past the landing ends the glide
+        // coming in to land: swing round to face down whatever road is below (you can still steer)
+        if (rem < r.len * 0.55) { const [ni, nd] = nearestIdx(k.x, k.z); if (nd < HWA[ni] + 8) { const d = wrapA(TH[ni] - k.h); k.h += clamp(d, -2.4 * dt, 2.4 * dt); } } }
       if (inp.drift && k.vy < 1.5 && k.fuel > 0 && k.airT > 0.2) { k.gliding = true; g *= gl.g; k.fuel -= dt; if (gl.sail) k.speed = Math.min(k.maxSpeed * 1.12, k.speed + 10 * dt); }
     }
     k.vy -= g * dt; if (k.gliding) k.vy = Math.max(k.vy, -gl.fall);
@@ -2843,6 +2848,8 @@ function updateRacer(k, inp, dt) {
       if (k.launched && prevAlt < gH - 2.5) { k.speed *= 0.5; k.squash = 1; if (me) { sfx(140, 60, 0.15, 'square', 0.06); shake = 0.3; } }
       if (k.vy < -5) k.squash = 1; if (!k.drifting) k.landT = 0; k.alt = gH; k.vy = 0; k.gvy = 0; k.onGround = true; k.hop = false;
       if (k.launched) {
+        if (k.shortT) { const [ni, nd] = nearestIdx(k.x, k.z); if (nd < HWA[ni] + 14) k.h += wrapA(TH[ni] - k.h) * (nd < HWA[ni] + 6 ? 0.7 : 0.5); }   // touch down facing (mostly) along the road
+        k.minDL = undefined;
         k.launched = false; k.gliding = false; locate(k, true);
         if (gl.slam && k.airT > 0.45) slam(k);
         burst(k.x, gH + 0.4, k.z, 12, thm.dust, 7, 0.5, 0.4, P1);
@@ -2850,7 +2857,7 @@ function updateRacer(k, inp, dt) {
         if (me) { shake = Math.max(shake, 0.15); sfx(150, 70, 0.12, 'square', 0.05); }
       }
       k.trick = false; k.trickAng = 0;
-      if (inp.drift && !(kids && k === player && !k.isAI) && Math.abs(inp.steer) > 0.2 && k.speed > 16 && !k.drifting && k.spin <= 0) { k.drifting = true; k.driftDir = Math.sign(inp.steer); k.charge = 0; k.lvl = 0; k.flipT = 0; k.dsteer = 0; }
+      if (inp.drift && !(kids && kidJump && k === player && !k.isAI) && Math.abs(inp.steer) > 0.2 && k.speed > 16 && !k.drifting && k.spin <= 0) { k.drifting = true; k.driftDir = Math.sign(inp.steer); k.charge = 0; k.lvl = 0; k.flipT = 0; k.dsteer = 0; }
     }
   } else {
     // hill crests: if the road drops away faster than gravity can follow, you catch air
@@ -2881,6 +2888,7 @@ function updateRacer(k, inp, dt) {
 }
 
 /* ---------- AI ---------- */
+function nearestIdx(x, z) { let b = 1e12, bi = 0; for (let i = 0; i < N; i += 3) { const d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } for (let j = bi - 3; j <= bi + 3; j++) { const i = (j + N) % N, d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } return [bi, Math.sqrt(b)]; }
 function locIdx2(x, z, near) { let b = 1e12, bi = near; for (let j = -10; j <= 60; j += 2) { const i = (near + j + N) % N, d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } return bi; }
 function aiInput(k, dt) {
   const look = Math.round(9 + Math.max(0, k.speed) * 0.33), ti = (k.idx + look) % N;
@@ -3154,7 +3162,7 @@ steerEl.addEventListener('pointerup', stEnd); steerEl.addEventListener('pointerc
   b.addEventListener('pointerup', end); b.addEventListener('pointercancel', e => { if (e.pointerId === id) { id = null; b.classList.remove('on'); } });
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
-let kids = false, level = 1;
+let kids = false, level = 1, kidJump = true;
 try { level = +(localStorage.getItem('dinoLevel') ?? 1); if (!(level >= 0 && level <= 2)) level = 1; } catch (e) {}
 const LEVEL_NOTE = ['Guard rails on the tracks, no falling off the top floor, gentler rivals.', 'The standard race.', 'Turning without drifting scrubs speed. Drift through every bend for bigger boosts. Faster rivals.'];
 function setLevel(v, save = true) { level = v; for (const b of document.querySelectorAll('#diff button')) b.setAttribute('aria-pressed', +b.dataset.d === v); $('#diffNote').textContent = LEVEL_NOTE[v]; if (W.railG) W.railG.visible = v === 0; if (save) { if (GS) GS.level = v; try { localStorage.setItem('dinoLevel', v); } catch (e) {} } }
@@ -3397,16 +3405,16 @@ $('#nextR').addEventListener('click', () => choose(sel + 1));
 }
 choose(clamp(+LS.get('dinoRacer', 0) || 0, 0, DEFS.length - 1), true);
 // ---- settings: G = your saved Options; draft = this race's copy, edited on the Race options screen ----
-GS = { touch: tapCtl ? 'tap' : 'stick', level, laps: +LS.get('dinoLaps', 3) || 3, items: LS.get('dinoItems', '1') !== '0', kids, cuts: cutsOn };
+GS = { kidJump: LS.get('dinoKidJump', '1') !== '0', touch: tapCtl ? 'tap' : 'stick', level, laps: +LS.get('dinoLaps', 3) || 3, items: LS.get('dinoItems', '1') !== '0', kids, cuts: cutsOn };
 let draft = null;
-const SETK = { touch: v => v, level: v => +v, laps: v => +v, items: v => v === '1', kids: v => v === '1', cuts: v => v === '1' };
+const SETK = { kidJump: v => v === '1', touch: v => v, level: v => +v, laps: v => +v, items: v => v === '1', kids: v => v === '1', cuts: v => v === '1' };
 const segVal = (k, v) => k === 'touch' ? v : k === 'level' || k === 'laps' ? String(v) : v ? '1' : '0';
 function paintSeg(el, k, v, base) { for (const b of el.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === segVal(k, v)); if (base) el.classList.toggle('changed', segVal(k, v) !== segVal(k, base[k])); }
-function paintSetup() { for (const el of document.querySelectorAll('#setGrid .seg')) paintSeg(el, el.dataset.k, draft[el.dataset.k], GS); $('.setnote').innerHTML = kidsRun ? `🦕 <b>Kids mode</b>: gas and brakes are done for you, Easy and tap steering are picked, and a jump gives a little boost. Change anything you like.` : `Starting from your <b>Options</b>. Anything you change here only counts for <span id="setScope">${mode === 'gp' ? 'this cup' : 'this race'}</span>.`; $('#setTouch').style.display = touchUI ? '' : 'none'; $('#setGrid [data-k=laps]').style.display = world.store ? 'none' : ''; }
+function paintSetup() { for (const el of document.querySelectorAll('#setGrid .seg')) paintSeg(el, el.dataset.k, draft[el.dataset.k], GS); $('#setKidJump').style.display = draft.kids ? '' : 'none'; $('.setnote').innerHTML = kidsRun ? `🦕 <b>Kids mode</b>: gas and brakes are done for you, Easy and tap steering are picked, and jumps give a little push instead of drifting (switch that under Kids jump). Change anything you like.` : `Starting from your <b>Options</b>. Anything you change here only counts for <span id="setScope">${mode === 'gp' ? 'this cup' : 'this race'}</span>.`; $('#setTouch').style.display = touchUI ? '' : 'none'; $('#setGrid [data-k=laps]').style.display = world.store ? 'none' : ''; }
 function paintOpts() { paintSeg($('#oLaps'), 'laps', GS.laps); paintSeg($('#oItems'), 'items', GS.items); }
 // make the live game use these settings (without saving them)
-function applySettings(o) { setTapCtl(o.touch === 'tap', false); setLevel(o.level, false); setKids(o.kids, false); cutsOn = o.cuts; LAPS = o.laps; itemsOn = o.items; $('#cuts').setAttribute('aria-pressed', GS.cuts); }
-$('#setGrid').addEventListener('click', e => { const b = e.target.closest('button'), el = e.target.closest('.seg'); if (!b || !el) return; draft[el.dataset.k] = SETK[el.dataset.k](b.dataset.v); if (el.dataset.k === 'kids' && draft.kids) { draft.level = 0; draft.touch = 'tap'; } paintSetup(); sfx(600, 800, 0.06, 'triangle', 0.04); });
+function applySettings(o) { kidJump = o.kidJump !== false; setTapCtl(o.touch === 'tap', false); setLevel(o.level, false); setKids(o.kids, false); cutsOn = o.cuts; LAPS = o.laps; itemsOn = o.items; $('#cuts').setAttribute('aria-pressed', GS.cuts); }
+$('#setGrid').addEventListener('click', e => { const b = e.target.closest('button'), el = e.target.closest('.seg'); if (!b || !el) return; draft[el.dataset.k] = SETK[el.dataset.k](b.dataset.v); if (el.dataset.k === 'kidJump') { GS.kidJump = draft.kidJump; LS.set('dinoKidJump', b.dataset.v); } if (el.dataset.k === 'kids' && draft.kids) { draft.level = 0; draft.touch = 'tap'; } paintSetup(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 $('#setReset').addEventListener('click', () => { draft = { ...GS }; paintSetup(); sfx(500, 700, 0.08, 'triangle', 0.04); });
 for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = $(id).dataset.k; GS[k] = SETK[k](b.dataset.v); LS.set(k === 'laps' ? 'dinoLaps' : 'dinoItems', b.dataset.v); applySettings(GS); paintOpts(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 paintOpts(); applySettings(GS);
@@ -3870,7 +3878,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
