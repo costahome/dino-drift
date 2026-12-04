@@ -3861,7 +3861,7 @@ function visRacer(k, dt) {
 }
 
 /* ---------- camera ---------- */
-let camH = 0, viewOff = false, dragOff = 0, camHide = 0;
+let camH = 0, viewOff = false, dragOff = 0, camHide = 0, rearShift = 0;
 // how much a sharp bend up ahead is hidden by a crest, as seen from about where the normal camera sits (0..1)
 function hiddenAhead(p) {
   if (world.store || p.launched || p.onAlt || p.rescue) return 0;
@@ -3904,8 +3904,11 @@ function updateCamera(dt) {
     camera.updateProjectionMatrix();
     return;
   }
-  if (viewOff) { camera.clearViewOffset(); viewOff = false;
-  }
+  // rear-view mirror up: slide the picture down (a lens shift) so the road ahead shows below the mirror,
+  // trading away some of the ground right behind your kart at the bottom of the screen
+  { const want = raceState === 'race' && rearEl.classList.contains('on') ? 1 : 0; rearShift += (want - rearShift) * Math.min(1, 6 * dt);
+    if (rearShift > 0.01) { const r = rearEl.getBoundingClientRect(), H0 = innerHeight; camera.setViewOffset(innerWidth, H0, 0, -rearShift * Math.min(r.bottom * 0.55, H0 * 0.17), innerWidth, H0); viewOff = true; }
+    else if (viewOff) { camera.clearViewOffset(); viewOff = false; } }
   if (CUT.on && CUT.k) {
     const k = CUT.k, u = CUT.t / CUT.dur, base = k.h + (CUT.style === 'front' ? 0 : Math.PI / 2 * CUT.side), a = base + CUT.side * (0.55 - u * 0.9);
     const d = (CUT.style === 'front' ? 7.5 : 9) - u * 2, cx = k.x + Math.sin(a) * d, cz = k.z + Math.cos(a) * d;
