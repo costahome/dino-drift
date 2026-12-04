@@ -141,6 +141,13 @@ body.touchui.store #item .lbl{display:none}
 body.touchui .press{display:none}
 .shead{display:flex;align-items:center;gap:14px}.shead h2{margin:0;font-size:clamp(30px,5vw,52px);color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink)}
 .back{font-size:18px;font-weight:700;padding:8px 16px;min-height:46px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);box-shadow:0 4px 0 var(--ink);flex:none}
+[hidden]{display:none!important}
+.goal{margin:14px auto 0;padding:10px 18px;max-width:min(640px,92vw);font-weight:700;font-size:clamp(14px,1.7vw,18px);text-align:center;color:var(--ink);text-shadow:none;-webkit-text-stroke:0;border-color:#ffb627!important;background:#fff6d6!important}
+.goal b{color:#c2410c}
+#rgoal{position:absolute;left:50%;transform:translateX(-50%);top:6px;margin:0;font-size:14px;padding:6px 14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;z-index:2}
+#wGoal{margin:4px auto 10px}
+@media(max-height:520px){.goal{font-size:12px;padding:5px 12px;margin-top:6px}#wGoal{margin:0 auto 6px}#rgoal{font-size:11px;padding:3px 10px}}
+#trk button small.need{display:block;font-size:11px;font-weight:700;opacity:.9}
 .cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:auto 0}
 .mcard{width:min(260px,86vw);padding:18px 16px 20px;border:4px solid var(--ink);border-radius:22px;background:var(--cream);box-shadow:0 7px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .1s}
 .mcard b{font-size:56px;line-height:1}.mcard span{font-size:26px;font-weight:700}.mcard small{font-size:15px;font-weight:600;opacity:.8;line-height:1.3}
@@ -380,18 +387,20 @@ body.touchui .thint{display:block}
     <div class="cards">
       <button class="mcard" data-mode="gp"><b>🏆</b><span>Grand Prix</span><small>Cups of 3 races · earn trophies · unlock new cups</small></button>
       <button class="mcard" data-mode="single"><b>🏁</b><span>Single Race</span><small>Race any track you've unlocked</small></button>
-      <button class="mcard" data-mode="store" hidden><b>🛒</b><span>Shopping Kart</span><small>Grab a bag, fill your list, first to checkout wins</small></button>
+      <button class="mcard" data-mode="store" hidden style="display:none"><b>🛒</b><span>Shopping Kart</span><small>Grab a bag, fill your list, first to checkout wins</small></button>
     </div>
+    <p class="goal panel" id="mGoal"></p>
   </section>
   <section class="scr" id="sWhere">
     <header class="shead"><button class="back" data-back>◀ Back</button><h2 id="whereT">Pick a cup</h2></header>
+    <p class="goal panel" id="wGoal"></p>
     <div class="trk" id="trk"></div>
     <div id="wcard"><b id="wName"></b><small id="trkCount"></small><div id="wRate"></div><div id="wdots"></div><p class="swh"><span class="t">👆 Swipe to change</span><span class="d">Drag, scroll or ← → to change</span></p></div>
     <div class="sfoot"><p id="sub" class="panel"></p><button class="mbtn p" id="whereNext">Next ▶</button></div>
   </section>
   <section class="scr" id="sRacer">
     <header class="shead"><button class="back" data-back>◀ Back</button><h2>Pick your racer</h2></header>
-    <div id="stagebox"><button class="arr btn" id="prevR" aria-label="Previous racer">◀</button><button class="arr btn" id="nextR" aria-label="Next racer">▶</button><div id="rdots"></div><p id="swipeHint"><span class="t">👆 Swipe to change racer</span><span class="d">Drag, scroll or ← → to change racer</span></p></div>
+    <div id="stagebox"><p class="goal panel" id="rgoal"></p><button class="arr btn" id="prevR" aria-label="Previous racer">◀</button><button class="arr btn" id="nextR" aria-label="Next racer">▶</button><div id="rdots"></div><p id="swipeHint"><span class="t">👆 Swipe to change racer</span><span class="d">Drag, scroll or ← → to change racer</span></p></div>
     <div class="sfoot"><div id="roster"><div id="cdesc" class="panel" aria-live="polite"></div></div><button class="mbtn p" id="racerNext">Next ▶</button></div>
   </section>
   <section class="scr" id="sSetup">
@@ -3699,7 +3708,18 @@ function silhouette(k, on) {
   if (!!k.m.sil === on) return; k.m.sil = on;
   k.m.root.traverse(o => { if (!o.isMesh || o === k.m.sh || o.material === OUT || o.isInstancedMesh) return; if (on) { o.userData.mat0 = o.material; o.material = SIL; } else if (o.userData.mat0) { o.material = o.userData.mat0; o.userData.mat0 = null; } });
 }
-function paintLocks() { let menu = true; try { menu = raceState === 'menu'; } catch (e) { } for (const k of racers) silhouette(k, menu && !racerOpen(k.i)); }
+// what does each cup give for a top-3 finish, and what's the very next thing to win?
+function cupReward(i) { const r = DEFS.filter(d => RACER_CUP[d.name] === i).map(d => `🦖 ${d.name}`), c = CUPS.filter((x, j) => j > 0 && cupNeed(j) === i).map(x => `${x.icon} ${x.name} + its 3 tracks`); return r.concat(c); }
+function goalHtml() {
+  if (unlockAll) return '🔓 Everything is unlocked (change this in Options)';
+  const i = CUPS.findIndex((c, n) => cupOpen(n) && !cupProg[n] && cupReward(n).length);
+  const lr = DEFS.filter((d, n) => !racerOpen(n)).length, lt = raceTracks().filter(w => !trackOpen(w)).length;
+  if (i < 0) return lr || lt ? '' : '🏆 You\'ve unlocked every racer and track!';
+  return `🔓 <b>Next unlock:</b> finish <b>top 3</b> in the <b>${CUPS[i].icon} ${CUPS[i].name}</b> (Grand Prix) to get ${cupReward(i).join(' and ')}` + (lr || lt ? ` · still locked: ${lr} racers, ${lt} tracks` : '');
+}
+function paintGoals() { const g = goalHtml(); for (const id of ['#mGoal', '#wGoal']) { const el = $(id); if (el) { el.innerHTML = g; el.classList.toggle('hide', !g); } }
+  const lr = DEFS.filter((d, n) => !racerOpen(n)).length, rg = $('#rgoal'); if (rg) { rg.innerHTML = lr ? `🔒 ${lr} more racers to unlock: finish top 3 in Grand Prix cups` : ''; rg.classList.toggle('hide', !lr); } }
+function paintLocks() { try { paintGoals(); } catch (e) { } let menu = true; try { menu = raceState === 'menu'; } catch (e) { } for (const k of racers) silhouette(k, menu && !racerOpen(k.i)); }
 const trophySvg = (place, sz = 22) => `<svg class="tro" viewBox="0 0 100 100" width="${sz}" height="${sz}"><path d="M28 12h44v22c0 16-10 28-22 28S28 50 28 34z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><path d="M28 20H14c0 14 6 20 16 22M72 20h14c0 14-6 20-16 22" fill="none" stroke="#3a2440" stroke-width="6"/><path d="M44 62h12v14H44zM30 76h40v12H30z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><text x="50" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#3a2440">${place}</text></svg>`;
 function cupSub(i) { const c = CUPS[i]; return `${c.icon} ${c.name} · ${c.tracks.map(t => `${WORLDS[t].name} ${'★'.repeat(WORLDS[t].rate)}`).join(' → ')} · points for every place`; }
 const RATE_W = ['', 'Easy', 'Medium', 'Tricky', 'Hard', 'Expert'], RATE_C = ['', '#5fcf6a', '#9fd94a', '#ffd23f', '#ff8a2a', '#ff4d6c'];
@@ -3715,15 +3735,15 @@ function stepWhere(d) {
 }
 function renderTrk() {
   if (mode === 'gp') {
-    $('#trk').innerHTML = CUPS.map((c, i) => { const open = cupOpen(i), pr = cupProg[i]; return `<button class="cup" data-c="${i}" aria-pressed="${i === cupSel}" ${open ? '' : 'disabled'}>${open ? c.icon : '🔒'} ${c.name}${rateHtml(cupRate(i))}${pr ? trophySvg(pr.best) : ''}</button>`; }).join('');
-    $('#sub').textContent = cupSub(cupSel);
+    $('#trk').innerHTML = CUPS.map((c, i) => { const open = cupOpen(i), pr = cupProg[i]; return `<button class="cup" data-c="${i}" aria-pressed="${i === cupSel}" ${open ? '' : 'disabled'}>${open ? c.icon : '🔒'} ${c.name}${rateHtml(cupRate(i))}${pr ? trophySvg(pr.best) : ''}${open ? '' : `<small class="need">Top 3 in ${CUPS[cupNeed(i)].name}</small>`}</button>`; }).join('');
+    { const rw = cupReward(cupSel); $('#sub').textContent = cupSub(cupSel) + (rw.length ? ` · Top 3 unlocks: ${rw.join(', ')}` : '') + (cupProg[cupSel] ? ' ✓' : ''); }
     $('#wName').textContent = `${CUPS[cupSel].icon} ${CUPS[cupSel].name}`; $('#wRate').innerHTML = rateHtml(cupRate(cupSel));
     $('#wdots').innerHTML = CUPS.map((c, i) => `<i class="${i === cupSel ? 'on' : ''} ${cupOpen(i) ? '' : 'lock'}"></i>`).join('');
     $('#trkCount').textContent = `${CUPS.filter((c, i) => cupProg[i]).length} of ${CUPS.length} trophies · ${DEFS.filter((d, i) => racerOpen(i)).length} of ${DEFS.length} racers`;
   } else {
     const L = raceTracks(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
     $('#wdots').innerHTML = L.map(i => `<i class="${i === wIdx ? 'on' : ''} ${trackOpen(i) ? '' : 'lock'}"></i>`).join('');
-    $('#trk').innerHTML = raceTracks().map(i => { const w = WORLDS[i], o = trackOpen(i); return `<button data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'disabled'}>${o ? '' : '🔒 '}${w.name}${rateHtml(w.rate)}</button>`; }).join('');
+    $('#trk').innerHTML = raceTracks().map(i => { const w = WORLDS[i], o = trackOpen(i); return `<button data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'disabled'}>${o ? '' : '🔒 '}${w.name}${rateHtml(w.rate)}${o ? '' : `<small class="need">Open the ${CUPS[trackCup(i)].name}</small>`}</button>`; }).join('');
     $('#trkCount').textContent = `${openTracks().length} of ${L.length} tracks unlocked`;
     $('#sub').textContent = world.sub;
   }
@@ -3855,6 +3875,7 @@ function showScr(n, quiet) {
   scr = n; const m = $('#menu'); m.dataset.scr = n; const el = $(SCR_EL[n]);
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); m.scrollTop = 0;
   if (n === 'where') { $('#whereT').textContent = mode === 'gp' ? 'Pick a cup' : 'Pick a track'; if (mode === 'gp') pickCup(cupOpen(cupSel) ? cupSel : 0); else { let t = clamp(+LS.get('dinoTrack', 0) || 0, 0, WORLDS.length - 1); if (WORLDS[t].store || !trackOpen(t)) t = openTracks()[0]; if (wIdx !== t || world.store) buildWorld(t); renderTrk(); } }
+  paintGoals();
   if (n === 'racer') { if (!racerOpen(sel)) sel = DEFS.findIndex((d, i) => racerOpen(i)); choose(sel, true); }
   paintLocks();
   if (n === 'setup') { if (!draft) draft = { ...GS }; paintSetup(); }
