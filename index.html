@@ -69,6 +69,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .togs{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.togs .kid{flex:1 1 0;min-width:0}
 #acam{position:absolute;left:14px;top:118px;width:min(34vw,400px);aspect-ratio:16/10;border:5px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 var(--ink),0 0 0 3px var(--cc,#ffd23f) inset;overflow:hidden;opacity:0;transform:translateX(-30px) scale(.92);transition:opacity .22s,transform .25s cubic-bezier(.2,1.3,.4,1);pointer-events:none;--cc:#ffd23f}
 #acam.on{opacity:1;transform:none}
+body.touchui #hud{z-index:4}body.touchui #map{touch-action:none}
+#rear{position:absolute;top:calc(14px + env(safe-area-inset-top));left:calc(50% - 96px - min(24vw,300px));width:min(24vw,300px);aspect-ratio:2.2;border:5px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);opacity:0;transform:translateY(-14px) scale(.9);transition:opacity .18s,transform .18s;pointer-events:none;box-sizing:border-box}
+#rear.on{opacity:1;transform:none}
+#rear .rl{position:absolute;left:50%;top:-4px;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px;font-weight:800;color:#fff;background:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:1px 10px}
+#rear.shell{border-color:#ff3b3b;animation:rearP .45s ease-in-out infinite alternate}#rear.shell .rl{background:#ff3b3b}
+@keyframes rearP{to{box-shadow:0 6px 0 var(--ink),0 0 0 6px rgba(255,59,59,.45)}}
+body.rearon.touchui #acam{opacity:0!important}
+@media(max-height:520px){body.touchui #rear{left:calc(50% - 52px - min(19vw,152px));top:calc(16px + env(safe-area-inset-top));width:min(19vw,152px);border-width:4px}}
+@media(max-width:640px) and (min-height:521px){#rear{left:50%;margin-left:calc(min(64vw,260px) / -2);width:min(64vw,260px);top:calc(208px + env(safe-area-inset-top))}}
 #acam .tl{position:absolute;left:0;right:0;top:0;padding:5px 10px 6px;background:linear-gradient(90deg,var(--cc),color-mix(in srgb,var(--cc) 30%,transparent));display:flex;align-items:center;gap:7px;font-weight:700;color:#fff;-webkit-text-stroke:.6px var(--ink);text-shadow:0 2px 0 var(--ink);font-size:clamp(14px,1.7vw,20px);white-space:nowrap;overflow:hidden}
 #acam .tl svg{width:1.6em;height:1.6em;flex:none}#acam .tl small{font-size:.75em;opacity:.95}
 #acam .rec{position:absolute;right:8px;bottom:7px;font-size:11px;font-weight:700;color:#fff;background:#ff3b3b;border:2px solid var(--ink);border-radius:8px;padding:1px 6px;animation:blinkA 1s steps(2) infinite}
@@ -317,12 +326,13 @@ body.touchui .thint{display:block}
 <div id="cut"><div class="burst"></div><div class="bar t"></div><div class="bar b"></div><div class="card"></div></div>
 <div id="hud" class="hide">
   <div id="acam"><div class="tl"></div><span class="rec">● ACTION CAM</span><canvas width="160" height="160"></canvas></div>
+  <div id="rear"><b class="rl">REAR VIEW</b></div>
   <div id="lap" class="panel">Lap 1/3<small>0:00.00</small></div>
   <div id="item" class="panel"></div>
   <div id="item2" class="panel hide"></div>
   <div id="shop" class="panel hide"></div>
   <div id="kidtag" class="panel hide">Kids mode</div>
-  <canvas id="map" width="300" height="300" title="Tap to switch between nearby and whole-track map"></canvas><div id="mapLbl">MAP · press V to switch view</div>
+  <canvas id="map" width="300" height="300" title="Tap to switch map view, hold to look behind"></canvas><div id="mapLbl">MAP · V to switch · hold C to look back</div>
   <div id="pos">3<sup>rd</sup></div>
   <div id="big"></div>
   <div id="toast"></div>
@@ -384,6 +394,7 @@ body.touchui .thint{display:block}
     <div class="optgrid">
       <div class="seg panel" id="oLaps" data-k="laps"><span>Laps</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
       <div class="seg panel" id="oTouch"><span>Touch steering</span><button data-v="stick">Drag stick</button><button data-v="tap">Tap sides</button></div>
+      <div class="seg panel" id="oRear"><span>Rear view</span><button data-v="1">Pops up</button><button data-v="0">Off</button></div>
       <div class="seg panel" id="oItems" data-k="items"><span>Power-ups</span><button data-v="1">On</button><button data-v="0">Off</button></div>
       <div class="diff panel" id="diff"><span>Difficulty</span><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button><small id="diffNote"></small></div>
       <div class="togs"><button class="kid" id="cuts" aria-pressed="true"><i></i><span>Action cam<small>Inset replay of hits &amp; power-ups</small></span></button><button class="kid" id="snd2" aria-pressed="true"><i></i><span>Sound<small>Music &amp; effects</small></span></button></div>
@@ -2484,6 +2495,53 @@ function updateActionCam(dt) {
   const dot = (x, z, c, r) => { const [mx, my] = mapXY(x, z); g.beginPath(); g.arc(4 + mx * 152 / 300, 4 + my * 152 / 300, r, 0, TAU); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = '#3a2440'; g.stroke(); };
   dot(player.x, player.z, '#ffffff', 7); dot(ACAM.L.x, ACAM.L.z, getComputedStyle(acamEl).getPropertyValue('--cc') || '#ffd23f', 9 + Math.sin(T * 10) * 2);
 }
+// ---- rear view: pops up when a racer is right behind you or a shell is closing in (hold C to look back any time) ----
+const rearEl = $('#rear'), rearLbl = rearEl.querySelector('.rl'), rearCam = new THREE.PerspectiveCamera(58, 2.2, 0.5, 900);
+const REAR = { hold: 0, kind: '', txt: '', P: new THREE.Vector3(), L: new THREE.Vector3(), fresh: true, look: false };
+let rearAuto = (() => { try { return localStorage.getItem('dinoRear') !== '0'; } catch (e) { return true; } })();
+function rearThreat(p) {
+  const fx = Math.sin(p.h), fz = Math.cos(p.h); let best = null, bd = 1e9;
+  for (const s of shots) {
+    if (s.owner === p || s.dead) continue;
+    const dx = s.x - p.x, dz = s.z - p.z, d = Math.hypot(dx, dz);
+    if (s.type === 'blue') { if (leaderFor(s.owner) === p && d < 70) return { kind: 'shell', txt: '⚠ BLUE COMET!' }; continue; }
+    if (d > 42 || dx * fx + dz * fz > 3) continue;                                   // only things behind you
+    const coming = s.tgt === p || (-dx * Math.sin(s.h) - dz * Math.cos(s.h)) > d * 0.6;
+    if (coming && d < bd) { bd = d; best = { kind: 'shell', txt: s.type === 'tar' ? '⚠ TAR BEHIND!' : '⚠ SHELL BEHIND!' }; }
+  }
+  if (best) return best;
+  for (const o of racers) {
+    if (o === p || o.finished || o.rescue) continue;
+    const dx = o.x - p.x, dz = o.z - p.z, al = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx);
+    if (al < -2 && al > -24 && la < 14 && Math.abs(o.alt - p.alt) < 6) return { kind: 'racer', txt: `👀 ${o.def.name} behind` };
+  }
+  return null;
+}
+function updateRear(dt) {
+  const p = player, live = raceState === 'race' && p && !p.finished && !p.rescue;
+  const t = live && (rearAuto || REAR.look) ? (REAR.look ? rearThreat(p) || { kind: 'look', txt: 'LOOKING BACK' } : rearThreat(p)) : null;
+  if (t) { REAR.hold = t.kind === 'shell' ? 1.2 : 0.9; if (REAR.txt !== t.txt) { REAR.txt = t.txt; rearLbl.textContent = t.txt; } REAR.kind = t.kind; }
+  else REAR.hold = live ? REAR.hold - dt : 0;
+  const on = REAR.hold > 0;
+  if (on !== rearEl.classList.contains('on')) { rearEl.classList.toggle('on', on); document.body.classList.toggle('rearon', on); if (on) { REAR.fresh = true; if (REAR.kind === 'shell') sfx(900, 600, 0.12, 'square', 0.035); } }
+  rearEl.classList.toggle('shell', on && REAR.kind === 'shell');
+  if (!on) return;
+  const fx = Math.sin(p.h), fz = Math.cos(p.h);
+  V.set(p.x + fx * 1.2, p.alt + 2.7, p.z + fz * 1.2); if (REAR.fresh) REAR.P.set(V.x, V.y, V.z); else REAR.P.lerp(V, 1 - Math.exp(-20 * dt));
+  V.set(p.x - fx * 26, p.alt + 0.6, p.z - fz * 26); if (REAR.fresh) REAR.L.set(V.x, V.y, V.z); else REAR.L.lerp(V, 1 - Math.exp(-20 * dt));
+  REAR.fresh = false; rearCam.position.copy(REAR.P); rearCam.lookAt(REAR.L);
+}
+function renderRear() {
+  if (!rearEl.classList.contains('on')) return;
+  const r = rearEl.getBoundingClientRect(); if (r.width < 20) return;
+  const b = 4, x = r.left + b, y = innerHeight - r.bottom + b, w = r.width - 2 * b, h = r.height - 2 * b;
+  rearCam.aspect = w / h; rearCam.updateProjectionMatrix();
+  renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
+  renderer.render(scene, rearCam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
+}
+addEventListener('keydown', e => { if (e.code === 'KeyC') REAR.look = true; });
+addEventListener('keyup', e => { if (e.code === 'KeyC') REAR.look = false; });
 function renderActionCam() {
   if (!ACAM.on) return;
   const r = acamEl.getBoundingClientRect(); if (r.width < 20) return;
@@ -3207,7 +3265,11 @@ const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === n
 let mapMode = (() => { try { return localStorage.getItem('dinoMap') || 'near'; } catch (e) { return 'near'; } })();
 function toggleMap() { mapMode = mapMode === 'near' ? 'all' : 'near'; try { localStorage.setItem('dinoMap', mapMode); } catch (e) { } mapC.classList.toggle('all', mapMode === 'all'); sfx(600, 900, 0.06, 'triangle', 0.04); }
 mapC.classList.toggle('all', mapMode === 'all');
-mapC.addEventListener('pointerdown', e => { e.preventDefault(); toggleMap(); });
+// tap the map to switch views; press and hold it to look behind you
+{ let mt = null, held = false;
+  mapC.addEventListener('pointerdown', e => { e.preventDefault(); try { mapC.setPointerCapture(e.pointerId); } catch (_) {} held = false; mt = setTimeout(() => { held = true; REAR.look = true; buzz(15); }, 260); });
+  const up = e => { clearTimeout(mt); if (!held && e.type === 'pointerup') toggleMap(); held = false; REAR.look = false; };
+  mapC.addEventListener('pointerup', up); mapC.addEventListener('pointercancel', up); mapC.addEventListener('contextmenu', e => e.preventDefault()); }
 addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && (raceState === 'race' || raceState === 'count')) toggleMap(); });
 // racer markers: a dot with the place number (you're an arrow), labels always upright
 function mapDot(g, x, y, k, ang, edge) {
@@ -3422,6 +3484,8 @@ $('#setReset').addEventListener('click', () => { draft = { ...GS }; paintSetup()
 for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = $(id).dataset.k; GS[k] = SETK[k](b.dataset.v); LS.set(k === 'laps' ? 'dinoLaps' : 'dinoItems', b.dataset.v); applySettings(GS); paintOpts(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 paintOpts(); applySettings(GS);
 $('#racerNext').addEventListener('click', () => showScr('setup'));
+const paintRear = () => { for (const b of document.querySelectorAll('#oRear button')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === rearAuto); };
+$('#oRear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rearAuto = b.dataset.v === '1'; LS.set('dinoRear', b.dataset.v); paintRear(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintRear();
 $('#oTouch').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTapCtl(b.dataset.v === 'tap'); sfx(600, 800, 0.06, 'triangle', 0.04); });
 setTapCtl(tapCtl);
 $('#go').addEventListener('click', () => { applySettings(draft || GS); mode === 'gp' ? startCup(cupSel) : (gp = null, startRace()); });
@@ -3871,8 +3935,8 @@ function frame(now) {
   if (CUT.on && !paused) { CUT.t += dt; if (CUT.t >= CUT.dur || raceState !== 'race') endCut(); else dt *= 0.14; }
   if (useSlow > 0 && !paused) { const u = 1 - useSlow / USE_SLOW; useSlow -= dt; dt *= u < 0.15 ? lerp(1, 0.3, u / 0.15) : lerp(0.3, 1, smooth(0.15, 1, u)); }
   if (slowT > 0) { slowT -= dt; dt *= 0.2; }
-  if (!paused) { update(dt); updateActionCam(Math.min(rdt, 0.05)); }
-  renderer.render(scene, camera); renderActionCam();
+  if (!paused) { update(dt); updateActionCam(Math.min(rdt, 0.05)); updateRear(Math.min(rdt, 0.05)); }
+  renderer.render(scene, camera); renderActionCam(); renderRear();
 }
 buildWorld(0);
 toMenu();
