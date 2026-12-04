@@ -229,6 +229,18 @@ body.touchui #sWhere .trk{display:none}
 @keyframes podUp{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1)}}
 #trophy{width:120px;height:120px;margin:4px auto 0;display:block;animation:gotA .8s .6s cubic-bezier(.2,1.8,.4,1) both;filter:drop-shadow(0 6px 0 var(--ink))}
 #podMsg{font-weight:700;font-size:18px;margin:8px 0 0}
+#unlocks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+.unl{min-width:120px;max-width:190px;padding:8px 12px 10px;border:4px solid var(--ink);border-radius:18px;background:var(--cream);box-shadow:0 5px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;animation:unlPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.unl em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff;background:#ff5d6c;border:2px solid var(--ink);border-radius:9px;padding:1px 8px}
+.unl b{font-size:34px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--ink);background:var(--yolk);margin-top:4px}.unl span{font-size:20px;font-weight:800}.unl small{font-size:12px;font-weight:600;opacity:.75;text-align:center}
+@keyframes unlPop{0%{transform:scale(0) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+#rdots i.lock{opacity:.4;background:#3a2440}
+#racerNext.locked{background:#cfc6d8;color:#6a5d78}
+.lockmsg{font-size:17px}
+#trkCount{display:block;font-size:13px;font-weight:700;opacity:.7;margin-top:2px}
+#trk button:disabled{opacity:.5}
+#oUnlock .rst{margin-left:auto;background:#ffd9d9}
+@media(max-height:520px){.unl{min-width:96px;padding:4px 8px 6px}.unl b{width:36px;height:36px;font-size:22px}.unl span{font-size:15px}.unl small{display:none}}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:11;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .trk button{font-size:17px;font-weight:700;padding:8px 16px;min-height:44px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);box-shadow:0 4px 0 var(--ink)}
@@ -367,14 +379,14 @@ body.touchui .thint{display:block}
     <header class="shead"><button class="back" data-back>◀ Back</button><h2>Choose a mode</h2></header>
     <div class="cards">
       <button class="mcard" data-mode="gp"><b>🏆</b><span>Grand Prix</span><small>Cups of 3 races · earn trophies · unlock new cups</small></button>
-      <button class="mcard" data-mode="single"><b>🏁</b><span>Single Race</span><small>Pick any of the 12 tracks for one race</small></button>
-      <button class="mcard" data-mode="store"><b>🛒</b><span>Shopping Kart</span><small>Grab a bag, fill your list, first to checkout wins</small></button>
+      <button class="mcard" data-mode="single"><b>🏁</b><span>Single Race</span><small>Race any track you've unlocked</small></button>
+      <button class="mcard" data-mode="store" hidden><b>🛒</b><span>Shopping Kart</span><small>Grab a bag, fill your list, first to checkout wins</small></button>
     </div>
   </section>
   <section class="scr" id="sWhere">
     <header class="shead"><button class="back" data-back>◀ Back</button><h2 id="whereT">Pick a cup</h2></header>
     <div class="trk" id="trk"></div>
-    <div id="wcard"><b id="wName"></b><div id="wRate"></div><div id="wdots"></div><p class="swh"><span class="t">👆 Swipe to change</span><span class="d">Drag, scroll or ← → to change</span></p></div>
+    <div id="wcard"><b id="wName"></b><small id="trkCount"></small><div id="wRate"></div><div id="wdots"></div><p class="swh"><span class="t">👆 Swipe to change</span><span class="d">Drag, scroll or ← → to change</span></p></div>
     <div class="sfoot"><p id="sub" class="panel"></p><button class="mbtn p" id="whereNext">Next ▶</button></div>
   </section>
   <section class="scr" id="sRacer">
@@ -403,6 +415,7 @@ body.touchui .thint{display:block}
       <div class="seg panel" id="oTouch"><span>Touch steering</span><button data-v="stick">Drag stick</button><button data-v="tap">Tap sides</button></div>
       <div class="seg panel" id="oRear"><span>Rear view</span><button data-v="1">Pops up</button><button data-v="0">Off</button></div>
       <div class="seg panel" id="oDrift"><span>Phone drifting</span><button data-v="auto">Steer hard</button><button data-v="hold">Hold Jump</button></div>
+      <div class="seg panel" id="oUnlock"><span>Racers &amp; tracks</span><button data-v="0">Win them in cups</button><button data-v="1">All unlocked</button><button class="rst" id="resetProg">↺ Reset progress</button></div>
       <div class="seg panel" id="oItems" data-k="items"><span>Power-ups</span><button data-v="1">On</button><button data-v="0">Off</button></div>
       <div class="diff panel" id="diff"><span>Difficulty</span><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button><small id="diffNote"></small></div>
       <div class="togs"><button class="kid" id="cuts" aria-pressed="true"><i></i><span>Action cam<small>Inset replay of hits &amp; power-ups</small></span></button><button class="kid" id="snd2" aria-pressed="true"><i></i><span>Sound<small>Music &amp; effects</small></span></button></div>
@@ -414,7 +427,7 @@ body.touchui .thint{display:block}
 <div id="bye" class="modal hide"><div class="panel"><h2>Thanks for racing! 🦖</h2><p style="font-weight:600">You can close this tab now.</p><div class="btns"><button class="btn p" id="byeBack">Back to title</button></div></div></div>
 <div id="pause" class="modal hide"><div class="panel"><h2>Paused</h2><p id="pauseWhy" class="hide" style="margin:0 0 14px;max-width:360px;font-weight:600;line-height:1.4">Another app took the keyboard (on Windows that's often the Copilot key). Click here, then press <b>Space</b> to keep racing.</p><div class="btns"><button class="btn p" id="resume">Resume</button><button class="btn" id="restart">Restart</button><button class="btn" id="quit">Change track</button><button class="btn" id="pTitle">🏠 Title screen</button><button class="btn" id="snd">Sound: on</button><button class="btn fsb" id="fsP">⛶ Full screen</button></div></div></div>
 <div id="results" class="modal hide"><div class="panel"><h2 id="rtitle">Finish!</h2><p id="gpHead" class="hide"></p><ol id="rlist"></ol><table id="gpTable" class="hide"></table><div class="btns"><button class="btn p hide" id="next">Next race ▶</button><button class="btn p" id="again">Race again</button><button class="btn p" id="nextTrk">Next track ▶</button><button class="btn" id="chTrk">Change track</button><button class="btn" id="pick">Change racer</button><button class="btn" id="home">Main menu</button></div></div></div>
-<div id="podium" class="modal hide"><div class="panel"><h2 id="podTitle">Hatchling Cup</h2><div id="pod"></div><svg id="trophy" viewBox="0 0 100 100"></svg><p id="podMsg"></p><table id="podTable"></table><div class="btns"><button class="btn p" id="podBack">Back to menu</button></div></div></div>
+<div id="podium" class="modal hide"><div class="panel"><h2 id="podTitle">Hatchling Cup</h2><div id="pod"></div><svg id="trophy" viewBox="0 0 100 100"></svg><p id="podMsg"></p><div id="unlocks" class="hide"></div><table id="podTable"></table><div class="btns"><button class="btn p" id="podBack">Back to menu</button></div></div></div>
 <div id="err" class="modal hide"><div class="panel"><h2>Oops</h2><p>The 3D engine couldn't load. Check your connection and reload.</p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -3661,7 +3674,8 @@ const CUPS = [
 const PTS = [12, 10, 8, 6, 5, 4, 3, 2, 1], TROC = ['#ffd23f', '#dfe6f2', '#e0915a'];
 let mode = 'gp', cupSel = 0, gp = null, cupProg = {};
 try { cupSel = +(localStorage.getItem('dinoCup') || 0) || 0; } catch (e) { }
-try { mode = localStorage.getItem('dinoMode') || 'gp'; cupProg = JSON.parse(localStorage.getItem('dinoCups') || '{}');
+try { mode = localStorage.getItem('dinoMode') || 'gp'; if (mode === 'store') mode = 'gp';  // Shopping Kart is switched off for now
+  cupProg = JSON.parse(localStorage.getItem('dinoCups') || '{}');
   // the cups were reordered easiest-first: move any saved trophies (and the last cup picked) to the new order
   const NOW = CUPS.map(c => c.name), V = localStorage.getItem('dinoCupsV'), saved = JSON.parse(localStorage.getItem('dinoCupNames') || 'null');
   const OLD = saved || (V === '2' ? ['Hatchling Cup', 'Underground Cup', 'Titan Cup', 'Fossil Cup', 'Fire Cup', 'Star Cup'] : ['Hatchling Cup', 'Fossil Cup', 'Fire Cup', 'Star Cup', 'Underground Cup', 'Titan Cup']);
@@ -3669,7 +3683,23 @@ try { mode = localStorage.getItem('dinoMode') || 'gp'; cupProg = JSON.parse(loca
     for (const k in cupProg) { const j = idx(OLD[+k]); if (j >= 0) np[j] = cupProg[k]; } cupProg = np; localStorage.setItem('dinoCups', JSON.stringify(np));
     const cs = localStorage.getItem('dinoCup'); if (cs !== null && OLD[+cs]) localStorage.setItem('dinoCup', String(Math.max(0, idx(OLD[+cs])))); cupSel = Math.max(0, idx(OLD[cupSel] || OLD[0])); }
   localStorage.setItem('dinoCupsV', '3'); localStorage.setItem('dinoCupNames', JSON.stringify(NOW)); } catch (e) { }
-const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || kids || !!cupProg[cupNeed(i)];
+// ---- progression: cups open one after another (top 3 in a cup opens the next); a track is open once its cup is;
+// four starter racers, the rest are won by finishing top 3 in a cup. A parent can switch everything open in Options.
+let unlockAll = LS.get('dinoUnlockAll', '0') === '1';
+const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || unlockAll || !!cupProg[cupNeed(i)];
+const RACER_CUP = { Spike: 0, Zip: 1, Clubby: 2, Honk: 3, Ember: 4 };
+const racerOpen = i => { const c = RACER_CUP[DEFS[i].name]; return c === undefined || unlockAll || !!cupProg[c]; };
+const trackCup = w => CUPS.findIndex(c => c.tracks.includes(w));
+const trackOpen = w => unlockAll || cupOpen(Math.max(0, trackCup(w)));
+const openTracks = () => raceTracks().filter(trackOpen);
+const unlockSnap = () => ({ r: DEFS.map((d, i) => racerOpen(i)), t: WORLDS.map((w, i) => trackOpen(i)), c: CUPS.map((c, i) => cupOpen(i)) });
+const SIL = new THREE.MeshBasicMaterial({ color: 0x2b2238 });
+// locked racers show as dark mystery silhouettes in the menus
+function silhouette(k, on) {
+  if (!!k.m.sil === on) return; k.m.sil = on;
+  k.m.root.traverse(o => { if (!o.isMesh || o === k.m.sh || o.material === OUT || o.isInstancedMesh) return; if (on) { o.userData.mat0 = o.material; o.material = SIL; } else if (o.userData.mat0) { o.material = o.userData.mat0; o.userData.mat0 = null; } });
+}
+function paintLocks() { let menu = true; try { menu = raceState === 'menu'; } catch (e) { } for (const k of racers) silhouette(k, menu && !racerOpen(k.i)); }
 const trophySvg = (place, sz = 22) => `<svg class="tro" viewBox="0 0 100 100" width="${sz}" height="${sz}"><path d="M28 12h44v22c0 16-10 28-22 28S28 50 28 34z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><path d="M28 20H14c0 14 6 20 16 22M72 20h14c0 14-6 20-16 22" fill="none" stroke="#3a2440" stroke-width="6"/><path d="M44 62h12v14H44zM30 76h40v12H30z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><text x="50" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#3a2440">${place}</text></svg>`;
 function cupSub(i) { const c = CUPS[i]; return `${c.icon} ${c.name} · ${c.tracks.map(t => `${WORLDS[t].name} ${'★'.repeat(WORLDS[t].rate)}`).join(' → ')} · points for every place`; }
 const RATE_W = ['', 'Easy', 'Medium', 'Tricky', 'Hard', 'Expert'], RATE_C = ['', '#5fcf6a', '#9fd94a', '#ffd23f', '#ff8a2a', '#ff4d6c'];
@@ -3680,7 +3710,7 @@ const raceTracks = () => WORLDS.map((w, i) => i).filter(i => !WORLDS[i].store).s
 function stepWhere(d) {
   const nm = $('#wName');
   if (mode === 'gp') { const n = cupSel + d; if (n < 0 || n >= CUPS.length) return; if (!cupOpen(n)) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🔒 Win a trophy in ${CUPS[cupNeed(n)].name} first`); return; } pickCup(n); }
-  else { const L = raceTracks(), n = L.indexOf(wIdx) + d; if (n < 0 || n >= L.length) return; buildWorld(L[n]); LS.set('dinoTrack', L[n]); renderTrk(); }
+  else { const L = raceTracks(), n = L.indexOf(wIdx) + d; if (n < 0 || n >= L.length) return; if (!trackOpen(L[n])) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🔒 ${WORLDS[L[n]].name} opens with the ${CUPS[trackCup(L[n])].name}`); return; } buildWorld(L[n]); LS.set('dinoTrack', L[n]); renderTrk(); }
   nm.classList.remove('pop'); void nm.offsetWidth; nm.classList.add('pop'); sfx(420, 700, 0.1, 'sine', 0.045); $('#wcard .swh').style.display = 'none';
 }
 function renderTrk() {
@@ -3689,10 +3719,12 @@ function renderTrk() {
     $('#sub').textContent = cupSub(cupSel);
     $('#wName').textContent = `${CUPS[cupSel].icon} ${CUPS[cupSel].name}`; $('#wRate').innerHTML = rateHtml(cupRate(cupSel));
     $('#wdots').innerHTML = CUPS.map((c, i) => `<i class="${i === cupSel ? 'on' : ''} ${cupOpen(i) ? '' : 'lock'}"></i>`).join('');
+    $('#trkCount').textContent = `${CUPS.filter((c, i) => cupProg[i]).length} of ${CUPS.length} trophies · ${DEFS.filter((d, i) => racerOpen(i)).length} of ${DEFS.length} racers`;
   } else {
     const L = raceTracks(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
-    $('#wdots').innerHTML = L.map(i => `<i class="${i === wIdx ? 'on' : ''}"></i>`).join('');
-    $('#trk').innerHTML = raceTracks().map(i => { const w = WORLDS[i]; return `<button data-w="${i}" aria-pressed="${i === wIdx}">${w.name}${rateHtml(w.rate)}</button>`; }).join('');
+    $('#wdots').innerHTML = L.map(i => `<i class="${i === wIdx ? 'on' : ''} ${trackOpen(i) ? '' : 'lock'}"></i>`).join('');
+    $('#trk').innerHTML = raceTracks().map(i => { const w = WORLDS[i], o = trackOpen(i); return `<button data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'disabled'}>${o ? '' : '🔒 '}${w.name}${rateHtml(w.rate)}</button>`; }).join('');
+    $('#trkCount').textContent = `${openTracks().length} of ${L.length} tracks unlocked`;
     $('#sub').textContent = world.sub;
   }
 }
@@ -3721,15 +3753,26 @@ function showPodium() {
   const tro = $('#trophy'); let msg;
   if (pp <= 3) {
     tro.innerHTML = trophySvg(pp, 120).replace(/^<svg[^>]*>|<\/svg>$/g, ''); tro.classList.remove('hide');
-    const prev = cupProg[gp.cup], newly = !cupProg[gp.cup] ? CUPS.filter((c, i) => i > 0 && cupNeed(i) === gp.cup && !kids) : [];
+    const prev = cupProg[gp.cup], before = unlockSnap();
     if (!prev || pp < prev.best) cupProg[gp.cup] = { best: pp, lv: Math.max(level, prev ? prev.lv : 0) }; else if (level > prev.lv) prev.lv = level;
     try { localStorage.setItem('dinoCups', JSON.stringify(cupProg)); } catch (e) { }
-    msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly.length ? ' ' + newly.map(c => `${c.icon} ${c.name}`).join(' and ') + ' unlocked!' : pp === 1 && CUPS.every((c, i) => cupProg[i]) ? ' You beat the whole Grand Prix!' : ''}`;
+    const after = unlockSnap(), newly = CUPS.filter((c, i) => after.c[i] && !before.c[i]), newR = DEFS.filter((d, i) => after.r[i] && !before.r[i]), newT = after.t.filter((v, i) => v && !before.t[i]).length;
+    showUnlocks(newR, newly, newT);
+    msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly.length || newR.length ? ' Unlocked: ' + newR.map(d => d.name).concat(newly.map(c => `${c.icon} ${c.name}`)).join(', ') + (newT ? ` and ${newT} new tracks` : '') + '!' : pp === 1 && CUPS.every((c, i) => cupProg[i]) ? ' You beat the whole Grand Prix!' : ''}`;
     arp([523, 659, 784, 1047, 1319, 1568], 0.1, 'triangle', 0.06); confetti(pp === 1 ? 90 : 50);
-  } else { tro.classList.add('hide'); msg = `You finished ${pp}${ORD[pp - 1]}. Finish in the top 3 for a trophy${!cupProg[gp.cup] && CUPS.some((c, i) => i > 0 && cupNeed(i) === gp.cup) ? ' and to unlock the next cup' : ''}!`; sfx(400, 300, 0.3, 'triangle', 0.05); }
+  } else { showUnlocks([], [], 0); tro.classList.add('hide'); msg = `You finished ${pp}${ORD[pp - 1]}. Finish in the top 3 for a trophy${!cupProg[gp.cup] ? (CUPS.some((c, i) => i > 0 && cupNeed(i) === gp.cup) ? ' and to unlock the next cup' : '') + (DEFS.some(d => RACER_CUP[d.name] === gp.cup) ? ` and a new racer` : '') : ''}!`; sfx(400, 300, 0.3, 'triangle', 0.05); }
   $('#podMsg').textContent = msg;
   $('#podTable').innerHTML = st.map((k, i) => `<tr class="${k === player ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${k.def.color}"></i>${k.def.name}</td><td>${gp.pts[k.def.name]} pts</td></tr>`).join('');
   const pd = $('#podium'); pd.inert = false; pd.classList.remove('hide');
+}
+// big "NEW!" cards on the podium for each racer, cup and set of tracks just unlocked
+function showUnlocks(newR, newC, newT) {
+  const box = $('#unlocks'); box.innerHTML = '';
+  const cards = newR.map(d => `<div class="unl" style="border-color:${d.color}"><em>NEW RACER</em><b style="background:${d.color}">🦖</b><span>${d.name}</span><small>${d.species}</small></div>`)
+    .concat(newC.map(c => `<div class="unl"><em>NEW CUP</em><b>${c.icon}</b><span>${c.name}</span><small>${c.tracks.map(t => WORLDS[t].name).join(' · ')}</small></div>`));
+  box.innerHTML = cards.join(''); box.classList.toggle('hide', !cards.length);
+  [...box.children].forEach((el, i) => el.style.animationDelay = (0.5 + i * 0.35) + 's');
+  if (cards.length) setTimeout(() => arp([784, 988, 1175, 1568], 0.08, 'square', 0.05), 600);
 }
 function confetti(n) { for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'confetti'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = ['#ffd23f', '#ff5d6c', '#5ab0ff', '#5fcf6a', '#b48cff'][i % 5]; d.style.animationDuration = rnd(1.8, 3.4) + 's'; d.style.animationDelay = rnd(0, 0.8) + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); } }
 $('#next').addEventListener('click', () => { if (!gp) return; if (gp.race < 2) { gp.race++; buildWorld(CUPS[gp.cup].tracks[gp.race]); startRace(); } else showPodium(); });
@@ -3737,9 +3780,10 @@ $('#podBack').addEventListener('click', () => { $('#podium').classList.add('hide
 // choosing a racer: arrows beside the dino, keys, swipes/wheel over the stage, or clicking the dino itself; their stats show below
 function choose(i, quiet) {
   i = ((i % DEFS.length) + DEFS.length) % DEFS.length; const same = i === sel; sel = i; LS.set('dinoRacer', i);
-  $('#rdots').innerHTML = DEFS.map((d, n) => `<i class="${n === i ? 'on' : ''}" style="${n === i ? 'background:' + d.color : ''}"></i>`).join('');
-  const d = DEFS[i], el = $('#cdesc');
-  el.innerHTML = `<h3>${d.name} <em>${d.species}</em></h3><p class="blurb">${d.blurb}</p><div class="st">${['Speed', 'Accel', 'Handling', 'Glide'].map((l, j) => `<span>${l}</span><span class="pips">${[1, 2, 3, 4, 5].map(n => `<u class="${n <= d.stats[j] ? 'f' : ''}"></u>`).join('')}</span>`).join('')}</div><p class="gp">✈ ${d.glide.name}: ${d.glide.note}</p>`;
+  $('#rdots').innerHTML = DEFS.map((d, n) => `<i class="${n === i ? 'on' : ''} ${racerOpen(n) ? '' : 'lock'}" style="${n === i ? 'background:' + d.color : ''}"></i>`).join('');
+  const d = DEFS[i], el = $('#cdesc'), lk = !racerOpen(i);
+  paintLocks(); $('#racerNext').classList.toggle('locked', lk); $('#racerNext').textContent = lk ? '🔒 Locked' : 'Next ▶';
+  el.innerHTML = lk ? `<h3>🔒 ${d.name} <em>${d.species}</em></h3><p class="blurb lockmsg">Finish in the <b>top 3</b> of the <b>${CUPS[RACER_CUP[d.name]].icon} ${CUPS[RACER_CUP[d.name]].name}</b> to unlock ${d.name}!</p>` : `<h3>${d.name} <em>${d.species}</em></h3><p class="blurb">${d.blurb}</p><div class="st">${['Speed', 'Accel', 'Handling', 'Glide'].map((l, j) => `<span>${l}</span><span class="pips">${[1, 2, 3, 4, 5].map(n => `<u class="${n <= d.stats[j] ? 'f' : ''}"></u>`).join('')}</span>`).join('')}</div><p class="gp">✈ ${d.glide.name}: ${d.glide.note}</p>`;
   el.style.borderColor = d.color;
   if (!quiet && !same) { $('#swipeHint').classList.add('used'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sfx(500 + i * 90, 800 + i * 90, 0.12, 'sine', 0.05); }
 }
@@ -3785,10 +3829,20 @@ $('#setGrid').addEventListener('click', e => { const b = e.target.closest('butto
 $('#setReset').addEventListener('click', () => { draft = { ...GS }; paintSetup(); sfx(500, 700, 0.08, 'triangle', 0.04); });
 for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = $(id).dataset.k; GS[k] = SETK[k](b.dataset.v); LS.set(k === 'laps' ? 'dinoLaps' : 'dinoItems', b.dataset.v); applySettings(GS); paintOpts(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 paintOpts(); applySettings(GS);
-$('#racerNext').addEventListener('click', () => showScr(mode === 'store' ? 'setup' : 'where'));
+$('#racerNext').addEventListener('click', () => { if (!racerOpen(sel)) { const c = CUPS[RACER_CUP[DEFS[sel].name]]; toast(`🔒 Finish top 3 in the ${c.name} to unlock ${DEFS[sel].name}`); sfx(220, 160, 0.15, 'square', 0.04); return; } showScr(mode === 'store' ? 'setup' : 'where'); });
 const paintDrift = () => { for (const b of document.querySelectorAll('#oDrift button')) b.setAttribute('aria-pressed', b.dataset.v === GS.drift); };
 $('#oDrift').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; GS.drift = b.dataset.v; autoDrift = GS.drift === 'auto'; LS.set('dinoDrift', GS.drift); paintDrift(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintDrift();
 const paintRear = () => { for (const b of document.querySelectorAll('#oRear button')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === rearAuto); };
+const paintUnlock = () => { for (const b of document.querySelectorAll('#oUnlock button[data-v]')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === unlockAll); };
+let resetArm = 0;
+$('#oUnlock').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'resetProg') {
+    if (performance.now() - resetArm > 3000) { resetArm = performance.now(); b.textContent = 'Tap again to erase trophies'; setTimeout(() => { b.textContent = '↺ Reset progress'; }, 3000); sfx(300, 260, 0.1, 'square', 0.04); return; }
+    cupProg = {}; LS.set('dinoCups', '{}'); cupSel = 0; LS.set('dinoCup', 0); b.textContent = '↺ Reset progress'; resetArm = 0; toast('Progress reset: back to the Hatchling Cup'); sfx(500, 200, 0.25, 'triangle', 0.05); paintLocks(); return;
+  }
+  unlockAll = b.dataset.v === '1'; LS.set('dinoUnlockAll', b.dataset.v); paintUnlock(); paintLocks(); sfx(600, 800, 0.06, 'triangle', 0.04);
+}); paintUnlock();
 $('#oRear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rearAuto = b.dataset.v === '1'; LS.set('dinoRear', b.dataset.v); paintRear(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintRear();
 $('#oTouch').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTapCtl(b.dataset.v === 'tap'); sfx(600, 800, 0.06, 'triangle', 0.04); });
 setTapCtl(tapCtl);
@@ -3800,8 +3854,9 @@ const SCR_BACK = { mode: 'title', racer: 'mode', where: 'racer', setup: () => mo
 function showScr(n, quiet) {
   scr = n; const m = $('#menu'); m.dataset.scr = n; const el = $(SCR_EL[n]);
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); m.scrollTop = 0;
-  if (n === 'where') { $('#whereT').textContent = mode === 'gp' ? 'Pick a cup' : 'Pick a track'; if (mode === 'gp') pickCup(cupOpen(cupSel) ? cupSel : 0); else { const t = clamp(+LS.get('dinoTrack', 0) || 0, 0, WORLDS.length - 1); if (wIdx !== t || world.store) buildWorld(WORLDS[t].store ? 0 : t); renderTrk(); } }
-  if (n === 'racer') { choose(sel, true); }
+  if (n === 'where') { $('#whereT').textContent = mode === 'gp' ? 'Pick a cup' : 'Pick a track'; if (mode === 'gp') pickCup(cupOpen(cupSel) ? cupSel : 0); else { let t = clamp(+LS.get('dinoTrack', 0) || 0, 0, WORLDS.length - 1); if (WORLDS[t].store || !trackOpen(t)) t = openTracks()[0]; if (wIdx !== t || world.store) buildWorld(t); renderTrk(); } }
+  if (n === 'racer') { if (!racerOpen(sel)) sel = DEFS.findIndex((d, i) => racerOpen(i)); choose(sel, true); }
+  paintLocks();
   if (n === 'setup') { if (!draft) draft = { ...GS }; paintSetup(); }
   if (n === 'title' || n === 'opts') kidsRun = false;
   if (n === 'title' || n === 'mode' || n === 'opts') { draft = kidsRun ? kidsDraft() : null; applySettings(draft || GS); paintOpts(); }
@@ -3891,11 +3946,12 @@ function toMenu() {
   racers.forEach((k, i) => { k.x = (i - (racers.length - 1) / 2) * 5.6; k.z = SHOW_Z; k.h = 0; k.alt = 0; k.gh = 0; k.vy = 0; k.onGround = true; k.launched = false; k.gliding = false; k.holding = false; k.hop = false; k.gvy = 0; k.trick = false; k.trickAng = 0; k.speed = 0; k.spin = 0; k.oiled = 0; k.tar = 0; k.tumble = 0; k.spinAng = 0; k.drifting = false; k.boost = 0; k.offroad = false; k.item = null; k.ammo = 0; k.roll = 0; k.dunk = 0; k.star = 0; k.slip = 0; k.goo = 0; k.blind = 0; k.hasBag = false; k.got = []; k.vh = 0; k.next = null; k.nroll = 0; });
   shopEl.classList.add('hide'); item2El.classList.add('hide'); item2El.dataset.k = ''; document.body.classList.remove('store'); revEl.classList.add('hide'); revEl.dataset.k = '';
   if (engGain) engGain.gain.value = 0;
+  paintLocks();
 }
 function setPause(p, why) {
   $('#pauseWhy').classList.toggle('hide', !(p && why === 'away')); if (p) { for (const k in keys) keys[k] = false; touchSteer = 0; window.__tapClear && __tapClear(); for (const b of document.querySelectorAll('#touch .tb')) b.classList.remove('on'); } paused = p; $('#pause').classList.toggle('hide', !p); if (raceState === 'race' || raceState === 'count') $('#touch').classList.toggle('hide', p || !touchUI); if (engGain) engGain.gain.value = 0; }
 function startRace() {
-  SKID.clear();
+  SKID.clear(); for (const k of racers) silhouette(k, false);
   initAudio();
   player = racers[sel];
   KEYS = world.store ? STORE_KEYS : DINO_KEYS;
@@ -3957,7 +4013,7 @@ function showResults() {
   const single = !inGp && !world.store;
   $('#again').classList.toggle('hide', inGp); $('#pick').textContent = inGp ? 'Quit cup' : 'Change racer';
   $('#nextTrk').classList.toggle('hide', !single); $('#chTrk').classList.toggle('hide', inGp);
-  if (single) { const tr = raceTracks(), nx = tr[(tr.indexOf(wIdx) + 1) % tr.length]; $('#nextTrk').textContent = `Next: ${WORLDS[nx].name} ▶`; $('#nextTrk').dataset.w = nx; }
+  if (single) { const tr = openTracks(), nx = tr[(tr.indexOf(wIdx) + 1) % tr.length]; $('#nextTrk').textContent = `Next: ${WORLDS[nx].name} ▶`; $('#nextTrk').dataset.w = nx; }
   $('#chTrk').textContent = world.store ? 'Change mode' : 'Change track';
   const rs = $('#results'); rs.inert = false; rs.classList.add('cool'); setTimeout(() => rs.classList.remove('cool'), 1000);
   rs.classList.remove('hide'); $('#touch').classList.add('hide'); warnEl.classList.remove('on');
@@ -4306,7 +4362,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { SKID: () => SKID, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { SKID: () => SKID, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>

@@ -24,7 +24,8 @@ Works on phones (sideways or upright), tablets and desktop. On Android, open it 
 
 ## What's in it
 
-- **21 tracks** plus the Shopping Kart store race, each rated 1–5 stars and grouped into 7 cups, easiest first (Grand Prix with points and trophies). Two are underground, one runs along the back of a giant sleeping dinosaur, and three weave around themselves with overpasses and hedges so you keep seeing the other racers
+- **21 tracks**, each rated 1–5 stars and grouped into 7 cups, easiest first (Grand Prix with points and trophies). Two are underground, one runs along the back of a giant sleeping dinosaur, and three weave around themselves with overpasses and hedges so you keep seeing the other racers
+- **Progression:** you start with 4 racers and the Hatchling Cup. Finishing in the top 3 of a cup opens the next cup (and its tracks in Single Race), and the first five cups each unlock a new racer. Parents can open everything, or reset progress, in Options.
 - **9 racers**, each with their own glider: flaps, sails, a mid-air dash, a honk hover or a ground slam
 - **Drifting** with mini-turbo boosts, ramps, gliding shortcuts and side roads; any route round the course counts
 - **Items**: green and red eggs that work like shells, the Blue Comet, oil slicks, tar buckets, Chili Dash, Mega Roar and more, plus a backup item slot. Hold an egg behind you as a shield
