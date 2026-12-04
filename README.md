@@ -19,11 +19,12 @@ Works on phones (sideways or upright), tablets and desktop. On Android, open it 
 | ![Crystal Caverns, underground](docs/race-crystal-caverns.png) | ![Lava Tubes, underground](docs/race-lava-tubes.png) |
 | ![Titan's Back: racing along a sleeping giant](docs/race-titans-back.png) | ![The giant from the side](docs/titan-side.png) |
 | ![Mushroom Grove](docs/race-mushroom-grove.png) | ![Thunder Canyon](docs/race-thunder-canyon.png) |
-| ![Sunset Savanna](docs/race-sunset-savanna.png) | |
+| ![Sunset Savanna](docs/race-sunset-savanna.png) | ![Crossover Creek: driving under the overpass](docs/race-crossover-creek.png) |
+| ![The Crossover Creek overpass](docs/crossover-bridge.png) | |
 
 ## What's in it
 
-- **18 tracks** plus the Shopping Kart store race, each rated 1–5 stars and grouped into 6 cups (Grand Prix with points and trophies). Two of them are underground, and one runs along the back of a giant sleeping dinosaur
+- **21 tracks** plus the Shopping Kart store race, each rated 1–5 stars and grouped into 7 cups, easiest first (Grand Prix with points and trophies). Two are underground, one runs along the back of a giant sleeping dinosaur, and three weave around themselves with overpasses and hedges so you keep seeing the other racers
 - **9 racers**, each with their own glider: flaps, sails, a mid-air dash, a honk hover or a ground slam
 - **Drifting** with mini-turbo boosts, ramps, gliding shortcuts and side roads; any route round the course counts
 - **Items**: green and red eggs that work like shells, the Blue Comet, oil slicks, tar buckets, Chili Dash, Mega Roar and more, plus a backup item slot. Hold an egg behind you as a shield

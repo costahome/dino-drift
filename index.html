@@ -467,6 +467,11 @@ const G = {
   box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(1, 1, 1, 16), hex: new THREE.CylinderGeometry(1, 1, 1, 6), ico: new THREE.IcosahedronGeometry(1, 0),
   tor: new THREE.TorusGeometry(1, 0.22, 6, 14, Math.PI)
 };
+// high-detail versions of the basic shapes, used for racers close to the camera (level of detail)
+const GH = new Map([[G.sph, new THREE.SphereGeometry(1, 32, 22)], [G.sphL, new THREE.SphereGeometry(1, 18, 12)], [G.cone, new THREE.ConeGeometry(1, 1, 32)],
+  [G.cyl, new THREE.CylinderGeometry(1, 1, 1, 32)], [G.tor, new THREE.TorusGeometry(1, 0.22, 12, 32, Math.PI)], [G.ico, new THREE.IcosahedronGeometry(1, 1)]]);
+function lodPrep(root) { const list = []; root.traverse(o => { if (o.isMesh && GH.has(o.geometry)) list.push([o, o.geometry, GH.get(o.geometry)]); }); return { list, hi: false }; }
+function lodSet(L, hi) { if (L.hi === hi) return; L.hi = hi; for (const [m, lo, h] of L.list) m.geometry = hi ? h : lo; }
 function mk(geo, color, o = {}) {
   const m = new THREE.Mesh(geo, typeof color === 'number' ? tm(color) : color);
   m.position.set(o.x || 0, o.y || 0, o.z || 0);
@@ -685,7 +690,25 @@ const WORLDS = [
     short: [[-52, 185], [52, 185]], carves: [[0, 130, 13], [0, 142, 13], [0, 154, 13], [0, 166, 13], [0, 178, 13], [0, 190, 13], [0, 202, 13], [0, 214, 13], [0, 226, 13]],
     alts: [{ name: 'ACACIA RIDGE', a: [200, -130], b: [20, -170], via: [[170, -225], [80, -238]], rise: 6, bw: 9, perk: 'pads' }],
     boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.45,
-    sky: [0x6a5aa8, 0xff9a6a, 0xffd08a], fog: [0xffc898, 240, 800], hemi: [0xffe0c0, 0x8a7a4a, 0.85], sun: 0xffd0a0, bg: '#ffc898', mtn: [0xc88a5a, 0xb87a4f, 0xd89a6a], cloud: 0xffe0d0, curb: [0xff7a2f, 0xfff0d6], dragons: [{ body: 0xffa23a, belly: 0xfff0c0, wing: 0xff5a7a, horn: 0xfff1c4 }] }
+    sky: [0x6a5aa8, 0xff9a6a, 0xffd08a], fog: [0xffc898, 240, 800], hemi: [0xffe0c0, 0x8a7a4a, 0.85], sun: 0xffd0a0, bg: '#ffc898', mtn: [0xc88a5a, 0xb87a4f, 0xd89a6a], cloud: 0xffe0d0, curb: [0xff7a2f, 0xfff0d6], dragons: [{ body: 0xffa23a, belly: 0xfff0c0, wing: 0xff5a7a, horn: 0xfff1c4 }] },
+  { name: 'Switchback Hills', rate: 3, sub: 'Switchback Hills · zig-zag rows split by hedges, so you can see everyone', theme: 'meadow', seed: 211, lava: false, elev: [3, 10, 6], weave: true,
+    cp: [[120, -210], [0, -210], [-100, -210], [-170, -205], [-218, -150], [-222, -40], [-222, 60], [-205, 160], [-160, 218], [-120, 228], [-58, 208], [0, 150], [58, 208], [120, 228], [175, 218], [205, 165], [190, 110], [130, 80], [0, 78], [-110, 76], [-150, 48], [-130, 15], [-40, 5], [80, 3], [160, -30], [185, -110], [185, -180]],
+    short: [[-50, 196], [50, 196]], carves: [[0, 165, 13], [0, 177, 13], [0, 189, 13], [0, 201, 13], [0, 213, 12]],
+    alts: [],
+    boxF: [0.09, 0.33, 0.57, 0.8], padF: [0.18, 0.45, 0.68, 0.93], ribF: 0.25,
+    sky: [0x5ab8ff, 0xbfe8ff, 0xfff6d8], fog: [0xd4ecff, 240, 780], hemi: [0xffffff, 0x6a9a4a, 0.85], sun: 0xfff6e0, bg: '#d4ecff', mtn: [0x7aa86a, 0x8ab87a, 0x6a9a5a], cloud: 0xffffff, curb: [0xff5d6c, 0xffffff], dragons: [{ body: 0xff9f43, belly: 0xfff0c0, wing: 0x5ab0ff, horn: 0xfff1c4 }] },
+  { name: 'Crossover Creek', rate: 3, sub: 'Crossover Creek · a figure-eight with a log-bridge overpass', theme: 'jungle', seed: 223, lava: false, elev: [3, 9, 6], weave: true,
+    cp: [[-90, -110], [90, 70], [155, 140], [120, 215], [58, 185], [0, 95], [-58, 185], [-120, 215], [-155, 140], [-90, 70], [90, -110], [165, -180], [60, -228], [-60, -228], [-165, -180]],
+    short: [[52, 170], [-52, 170]], carves: [[0, 115, 13], [0, 127, 13], [0, 139, 13], [0, 151, 13], [0, 163, 13], [0, 175, 13], [0, 187, 13], [0, 199, 13], [0, 211, 13]],
+    alts: [],
+    boxF: [0.12, 0.36, 0.62, 0.86], padF: [0.2, 0.46, 0.72, 0.94], ribF: 0.75, flies: true,
+    sky: [0x4fb0e8, 0xc8f0d8, 0xfff0c8], fog: [0xc8ecd0, 220, 760], hemi: [0xfff8e8, 0x4a8a3a, 0.85], sun: 0xfff4d8, bg: '#c8ecd0', mtn: [0x3f8a4f, 0x4f9a5f, 0x2f7a3f], cloud: 0xffffff, curb: [0xffd23f, 0x2f6a3a], dragons: [{ body: 0x7ad67a, belly: 0xfff0c0, wing: 0xff7eb6, horn: 0xfff1c4 }] },
+  { name: 'Pretzel Peaks', rate: 4, sub: 'Pretzel Peaks · an icy figure-eight that loops over itself', theme: 'ice', seed: 233, lava: false, elev: [4, 12, 7], weave: true, icy: [[700, 760]],
+    cp: [[110, 90], [-70, -90], [-140, -155], [-215, -120], [-185, -58], [-95, 0], [-185, 58], [-215, 120], [-140, 155], [-70, 90], [110, -90], [180, -165], [228, -60], [228, 60], [180, 165]],
+    short: [[-170, -52], [-170, 52]], carves: [[-115, 0, 13], [-127, 0, 13], [-139, 0, 13], [-151, 0, 13], [-163, 0, 13], [-175, 0, 13], [-187, 0, 13], [-199, 0, 13], [-211, 0, 13]],
+    alts: [],
+    boxF: [0.12, 0.36, 0.62, 0.86], padF: [0.2, 0.46, 0.72, 0.94], ribF: 0.25, sparkle: true,
+    sky: [0x7ab8f0, 0xd8f0ff, 0xffffff], fog: [0xe0f0ff, 220, 760], hemi: [0xffffff, 0x9ac0e0, 0.85], sun: 0xffffff, bg: '#e0f0ff', mtn: [0xd8ecff, 0xc0d8f0, 0xe8f4ff], cloud: 0xffffff, curb: [0x4fa8ff, 0xffffff], dragons: [{ body: 0x9fe7ff, belly: 0xffffff, wing: 0xb48cff, horn: 0xfff1c4 }] }
 ];
 let LAPS = 3, itemsOn = true, GS = null;          // GS: your saved Options (set up with the menu)
 const N = 900, HW = 13, WALL = HW + 8, LAVA_EDGE = HW + 6.5;
@@ -933,7 +956,8 @@ function buildTerrain() {
   const H = TER.h = new Float32Array(n * n);
   // every road sample (main loop + side roads) with its height, half-width and how wide its shoulder is
   const RX = [], RZ = [], RY = [], RW = [], RS = [];
-  for (let i = 0; i < N; i++) { RX.push(PX[i]); RZ.push(PZ[i]); RY.push(Y[i]); RW.push(HWA[i]); RS.push((W.bridge && W.bridge[i]) || (W.titanRoad && W.titanRoad[i]) ? 0.1 : 1); }
+  for (let i = 0; i < N; i++) { if (W.over && W.over[i]) continue;   // overpass decks stand on pillars: the ground underneath follows the road below
+    RX.push(PX[i]); RZ.push(PZ[i]); RY.push(Y[i]); RW.push(HWA[i]); RS.push((W.bridge && W.bridge[i]) || (W.titanRoad && W.titanRoad[i]) || (W.over && W.over[i]) ? 0.1 : 1); }
   for (const a of W.alts) for (let i = 0; i < a.n; i++) { RX.push(a.x[i]); RZ.push(a.z[i]); RY.push(a.y[i]); RW.push(a.bw); RS.push(a.shelf); }
   // bucket the samples so nearest-road lookups are quick
   const B = 30, bk = new Map(), key = (a, b) => a * 10007 + b;
@@ -1640,6 +1664,51 @@ function secPaint(sn, col) {
   }, true);
 }
 // Titan's Back: the road climbs the tail, runs along the spine and drops off the shoulders
+// ---- intertwined tracks: where the road crosses itself the later pass becomes an overpass with walls,
+// and where two parts of the course run side by side a hedge (or wall) keeps them apart, so you can see the others but not cut across
+function circDist(a, b) { const d = Math.abs(a - b) % N; return Math.min(d, N - d); }
+function nearCross(i, r) { return W.cross.some(c => circDist(i, c.o) < r || circDist(i, c.u) < r); }
+function weaveCrossings() {
+  for (let i = 0; i < N; i += 2) for (let j = i + 140; j < N; j += 2) { if (circDist(i, j) < 140) continue;
+    const d = Math.hypot(PX[i] - PX[j], PZ[i] - PZ[j]); if (d > 8) continue;
+    if (W.cross.some(c => circDist(c.u, i) < 40)) continue;
+    let bi = i, bj = j, bd = d; for (let a = i - 4; a <= i + 4; a++) for (let b = j - 4; b <= j + 4; b++) { const q = Math.hypot(PX[(a + N) % N] - PX[(b + N) % N], PZ[(a + N) % N] - PZ[(b + N) % N]); if (q < bd) { bd = q; bi = (a + N) % N; bj = (b + N) % N; } }
+    W.cross.push({ u: bi, o: bj }); }
+  for (const c of W.cross) {
+    const lift = Math.max(11, Y[c.u] + 11 - Y[c.o]);
+    for (let k = -80; k <= 80; k++) { const w = 0.5 + 0.5 * Math.cos(Math.PI * k / 80); Y[(c.o + k + N) % N] += lift * w; }
+    for (let k = -50; k <= 50; k++) { const w = 0.5 + 0.5 * Math.cos(Math.PI * k / 50); Y[(c.u + k + N) % N] -= 1.5 * w; }
+    for (let k = -34; k <= 34; k++) W.over[(c.o + k + N) % N] = 1;
+  }
+}
+function buildWeave() {
+  const wallM = tm(thm.wallC || (thm === THEMES.ice ? 0xd8ecff : 0x9a7a5a)), postM = tm(0x7a5a3a);
+  // overpasses: solid side walls (you can't drop onto the road below) and pillars that stand clear of it
+  for (const [a, b] of runsOf(N, true, i => W.over[i])) {
+    for (const sd of [1, -1]) { const o = i => sd * (HWA[i] + 1.4); band(MAINR, o, o, 2.2, -0.4, wallM, a, b + 1);
+      for (let i = a; i <= b; i += 2) { const j = i % N, x = PX[j] + NX[j] * o(j), z = PZ[j] + NZ[j] * o(j); W.cols.push({ x, z, r: 1.6, y: Y[j] }); } }
+    for (let i = a; i <= b; i += 9) { const j = i % N; for (const sd of [1, -1]) { const o = sd * (HWA[j] - 1.5), x = PX[j] + NX[j] * o, z = PZ[j] + NZ[j] * o;
+      const c = W.cross.find(c => circDist(c.o, j) < 40), u = c ? c.u : -1; let clear = true;
+      if (u >= 0) for (let q = -40; q <= 40; q += 2) { const m = (u + q + N) % N; if (Math.hypot(x - PX[m], z - PZ[m]) < HWA[m] + 4) { clear = false; break; } }
+      const g = terrainH(x, z); if (!clear || Y[j] - g < 2.5) continue;
+      mk(G.cyl, postM, { x, y: (Y[j] + g) / 2 - 0.3, z, sx: 1.3, sy: Y[j] - g, sz: 1.3, p: WG, o: 0.04 }); addCol(x, z, 1.6); } }
+  }
+  // dividers between side-by-side sections
+  const hedgeC = thm === THEMES.ice ? [0xe8f6ff, 0xc8e4ff] : thm === THEMES.desert ? [0xc8784a, 0xb4683f] : [0x4f9a3a, 0x5fae46], seen = new Set();
+  const nearShort = i => [...W.ramps.filter(r => r.kind === 'short').map(r => r.i), ...W.ramps.filter(r => r.kind === 'short').map(r => r.j)].some(r => r != null && circDist(i, r) < 45);
+  for (let i = 0; i < N; i += 3) {
+    if (nearCross(i, 45) || nearShort(i)) continue;
+    let bj = -1, bd = 1e9; for (let j = 0; j < N; j += 3) { if (circDist(i, j) < 130) continue; const d = Math.hypot(PX[i] - PX[j], PZ[i] - PZ[j]); if (d < bd) { bd = d; bj = j; } }
+    if (bj < 0 || nearCross(bj, 45) || nearShort(bj)) continue;
+    const gap = bd - HWA[i] - HWA[bj]; if (gap < 14 || gap > 62) continue;
+    const f = (HWA[i] + gap / 2) / bd, x = PX[i] + (PX[bj] - PX[i]) * f, z = PZ[i] + (PZ[bj] - PZ[i]) * f, key = Math.round(x / 5) + ',' + Math.round(z / 5);
+    if (seen.has(key) || (W.alts.length && inAlt(x, z, 4))) continue; seen.add(key);
+    const y = terrainH(x, z), yaw = TH[i];
+    mk(G.box, hedgeC[(i / 3) % 2 | 0], { x, y: y + 1.1, z, sx: 2.6, sy: 2.6, sz: 6.5, ry: yaw, p: WG, o: 0.05 });
+    if (thm !== THEMES.desert && i % 9 === 0) mk(G.sph, thm === THEMES.ice ? 0xffffff : 0xff7eb6, { x, y: y + 2.5, z, sx: 0.6, sy: 0.6, sz: 0.6, p: WG, o: 0 });
+    W.cols.push({ x, z, r: 2.4, y: y + 0.5 }); W.cols.push({ x: x + Math.sin(yaw) * 2.6, z: z + Math.cos(yaw) * 2.6, r: 2.2, y: y + 0.5 }); W.cols.push({ x: x - Math.sin(yaw) * 2.6, z: z - Math.cos(yaw) * 2.6, r: 2.2, y: y + 0.5 });
+  }
+}
 function titanProfile(t) { return t < 0.12 ? smooth(-0.28, 0.12, t) : t > 0.86 ? 1 - smooth(0.86, 1.16, t) : 0.94 + 0.06 * Math.sin(Math.PI * (t - 0.12) / 0.74); }
 function titanAt(x, z) { const T = world.titan, ax = T.a[0], az = T.a[1], dx = T.b[0] - ax, dz = T.b[1] - az, L2 = dx * dx + dz * dz, t = ((x - ax) * dx + (z - az) * dz) / L2, lat = ((x - ax) * dz - (z - az) * dx) / Math.sqrt(L2); return { t, lat }; }
 function titanHeights() {
@@ -1729,6 +1798,7 @@ function buildWorld(wi) {
   const SA = nearIdx(...world.short[0]), SB = nearIdx(...world.short[1]);
   { const H = Math.max(Y[SA], Y[SB]) + 1;
     for (const c of [SA, SB]) for (let k = -60; k <= 60; k++) { const i = (c + k + N) % N, w = 0.5 + 0.5 * Math.cos(Math.PI * k / 60); Y[i] = lerp(Y[i], H, w); } }
+  W.over = new Uint8Array(N); W.cross = []; if (world.weave) weaveCrossings();
   const boxF = world.boxF || [0.09, 0.37, 0.61, 0.86], padF = world.padF || [0.2, 0.48, 0.73, 0.95];
   const busy = f => boxF.concat(padF).some(b => Math.abs(f - b) < 0.025);
   const forks = (world.alts || []).map(a => [nearIdx(...a.a), nearIdx(...a.b)]);
@@ -1739,7 +1809,7 @@ function buildWorld(wi) {
   for (let f = 0.5; f < 0.97 && rollers.length < 2; f += 0.01) {
     const i = Math.floor(N * f); if ([0, 1, 2, 3].some(n => busy(f + n * 0.02)) || (i > SA - 60 && i < SB + 30) || nearFork(i) || nearFork(i + 40) || nearFork(i + 80)) continue;
     let ok = true; for (let k = 0; k < 80; k++) if (Math.abs(wrapA(TH[(i + k) % N] - TH[i])) > 0.45) { ok = false; break; }
-    if (W.titanRoad[i] || W.titanRoad[(i + 90) % N]) ok = false;
+    if (W.titanRoad[i] || W.titanRoad[(i + 90) % N] || nearCross(i, 110)) ok = false;
     if (ok && rollers.every(r => Math.abs(r - i) > 200)) rollers.push(i);
   }
   if (rollers.length < 2) for (let f = 0.12; f < 0.4 && rollers.length < 2; f += 0.01) { const i = Math.floor(N * f); if (!busy(f) && !busy(f + 0.04) && !(i > SA - 60 && i < SB + 30) && !nearFork(i) && !nearFork(i + 80) && rollers.every(r => Math.abs(r - i) > 200)) rollers.push(i); }
@@ -1750,7 +1820,7 @@ function buildWorld(wi) {
     if (f > 0.36 && f < 0.6) continue;
     const i = Math.floor(N * f); if (busy(f) || busy(f + 0.04) || (i > SA - 40 && i < SB + 20) || rollers.some(r => i > r - 30 && i < r + 110) || nearFork(i) || nearFork(i + 44)) continue;
     let ok = true; for (let k = 0; k < 38; k++) if (Math.abs(wrapA(TH[(i + k) % N] - TH[i])) > 0.33) { ok = false; break; }
-    if (W.titanRoad[i] || W.titanRoad[(i + 50) % N]) ok = false;
+    if (W.titanRoad[i] || W.titanRoad[(i + 50) % N] || nearCross(i, 100)) ok = false;
     if (ok && tramps.every(t => Math.abs(t - i) > 160)) tramps.push(i);
     if (tramps.length >= 2) break;
   }
@@ -1916,7 +1986,7 @@ function buildWorld(wi) {
     const nearRamp = i => [SA, ...tramps].some(r => { const d = ((i - r) % N + N) % N; return d < 48 || d > N - 30; }) || Math.min(((i - SB) % N + N) % N, ((SB - i) % N + N) % N) < 12;
     for (let i = 0; i < N; i++) { const t = turn(i); if (Math.abs(t) < 0.5) continue; const j = (i - 10 + N) % N, k2 = (i + 18) % N, inside = Math.sign((PX[k2] - PX[j]) * NX[j] + (PZ[k2] - PZ[j]) * NZ[j]); for (let q = -4; q < 46; q++) guard[(i + q) % N] = -inside; }
     for (let i = 0; i < N; i += 2) {
-      const sd = guard[i]; if (!sd || W.bridge[i] || W.titanRoad[i] || nearRamp(i) || (W.wall && W.wall[sd > 0 ? 0 : 1][i])) continue;
+      const sd = guard[i]; if (!sd || W.bridge[i] || W.titanRoad[i] || nearCross(i, 60) || nearRamp(i) || (W.wall && W.wall[sd > 0 ? 0 : 1][i])) continue;
       const o = sd * (HWA[i] + 3.2), x = PX[i] + NX[i] * o, z = PZ[i] + NZ[i] * o, xo = PX[i] + NX[i] * (o + sd * 7), zo = PZ[i] + NZ[i] * (o + sd * 7);
       if (W.alts.length && inAlt(x, z, 5)) continue;
       const so = surfaceAt(xo, zo); if (!so.haz && so.h > Y[i] - 2.5) continue;                 // only where there's a drop or a hazard beyond
@@ -1982,6 +2052,7 @@ function buildWorld(wi) {
       WG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 24, 3 - (s % 3) * 0.4, 6), bm(s % 2 ? 0xffa23a : 0xff7a1f)));
     }
   }
+  if (world.weave) buildWeave();
   if (thm.cave) buildCave();
   if (world.titan) buildTitan();
   if (world.stars) {
@@ -2355,7 +2426,7 @@ function roarSfx(vol = 0.1) { sfx(160, 55, 1.1, 'sawtooth', vol); sfx(110, 40, 1
 /* ---------- racers ---------- */
 const SHOW_Z = 440;
 const racers = DEFS.map((def, i) => {
-  const m = buildKart(def); scene.add(m.root);
+  const m = buildKart(def); scene.add(m.root); m.lod = lodPrep(m.root);
   const [sp, ac, hn] = def.stats;
   return { def, m, i, maxSpeed: (38 + sp * 2.3) * 0.98, accel: 14 + ac * 3.8, turn: 1.55 + hn * 0.14, w: def.w, x: 0, z: 0, h: 0, speed: 0, y: 0, vy: 0, idx: 0, lat: 0, lap: 0, half: false, prog: 0, prevIdx: 0,
     drifting: false, driftDir: 0, charge: 0, lvl: 0, boost: 0, spin: 0, inv: 0, item: null, ammo: 0, roll: 0, pend: null, rubber: 1, isAI: true, finished: false, ftime: 0, prevDrift: false, prevItem: false,
@@ -2846,7 +2917,7 @@ function updatePteros(dt) {
 function locate(k, full) {
   let best = 1e12, bi = k.idx;
   const wide = full || k.launched || Math.abs(k.lat) > HWA[k.idx] + 4;
-  const hy = world.store ? 36 : 0, ka = k.alt || 0;
+  const hy = world.store ? 36 : world.weave ? 6 : 0, ka = k.alt || 0;
   if (wide) { for (let i = 0; i < N; i++) { const d = (k.x - PX[i]) ** 2 + (k.z - PZ[i]) ** 2 + hy * (ka - Y[i]) ** 2; if (d < best) { best = d; bi = i; } } }
   else for (let j = -30; j <= 30; j++) { const i = ((k.idx + j) % N + N) % N; const d = (k.x - PX[i]) ** 2 + (k.z - PZ[i]) ** 2 + hy * (ka - Y[i]) ** 2; if (d < best) { best = d; bi = i; } }
   k.idx = bi; k.lat = (k.x - PX[bi]) * NX[bi] + (k.z - PZ[bi]) * NZ[bi];
@@ -3554,22 +3625,30 @@ function updateHUD() {
 // ---- Grand Prix: six cups of three tracks, points for every place, trophies saved, each cup unlocks the next ----
 const CUPS = [
   { name: 'Hatchling Cup', icon: '🥚', tracks: [0, 3, 2] },
+  { name: 'Underground Cup', icon: '⛏️', tracks: [13, 14, 15] },
+  { name: 'Titan Cup', icon: '🦕', tracks: [18, 17, 16] },
+  { name: 'Twisty Cup', icon: '🥨', tracks: [19, 20, 21] },
   { name: 'Fossil Cup', icon: '🦴', tracks: [6, 7, 8] },
-  { name: 'Fire Cup', icon: '🔥', tracks: [1, 9, 5] },
-  { name: 'Star Cup', icon: '⭐', tracks: [4, 10, 11] },
-  { name: 'Underground Cup', icon: '⛏️', tracks: [13, 14, 15], need: 0 },
-  { name: 'Titan Cup', icon: '🦕', tracks: [18, 17, 16], need: 4 }];
+  { name: 'Fire Cup', icon: '🔥', tracks: [1, 5, 9] },
+  { name: 'Star Cup', icon: '⭐', tracks: [4, 10, 11] }];
 const PTS = [12, 10, 8, 6, 5, 4, 3, 2, 1], TROC = ['#ffd23f', '#dfe6f2', '#e0915a'];
 let mode = 'gp', cupSel = 0, gp = null, cupProg = {};
 try { cupSel = +(localStorage.getItem('dinoCup') || 0) || 0; } catch (e) { }
-try { mode = localStorage.getItem('dinoMode') || 'gp'; cupProg = JSON.parse(localStorage.getItem('dinoCups') || '{}'); } catch (e) { }
+try { mode = localStorage.getItem('dinoMode') || 'gp'; cupProg = JSON.parse(localStorage.getItem('dinoCups') || '{}');
+  // the cups were reordered easiest-first: move any saved trophies (and the last cup picked) to the new order
+  const NOW = CUPS.map(c => c.name), V = localStorage.getItem('dinoCupsV'), saved = JSON.parse(localStorage.getItem('dinoCupNames') || 'null');
+  const OLD = saved || (V === '2' ? ['Hatchling Cup', 'Underground Cup', 'Titan Cup', 'Fossil Cup', 'Fire Cup', 'Star Cup'] : ['Hatchling Cup', 'Fossil Cup', 'Fire Cup', 'Star Cup', 'Underground Cup', 'Titan Cup']);
+  if (OLD.join() !== NOW.join()) { const idx = n => CUPS.findIndex(c => c.name === n), np = {};
+    for (const k in cupProg) { const j = idx(OLD[+k]); if (j >= 0) np[j] = cupProg[k]; } cupProg = np; localStorage.setItem('dinoCups', JSON.stringify(np));
+    const cs = localStorage.getItem('dinoCup'); if (cs !== null && OLD[+cs]) localStorage.setItem('dinoCup', String(Math.max(0, idx(OLD[+cs])))); cupSel = Math.max(0, idx(OLD[cupSel] || OLD[0])); }
+  localStorage.setItem('dinoCupsV', '3'); localStorage.setItem('dinoCupNames', JSON.stringify(NOW)); } catch (e) { }
 const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || kids || !!cupProg[cupNeed(i)];
 const trophySvg = (place, sz = 22) => `<svg class="tro" viewBox="0 0 100 100" width="${sz}" height="${sz}"><path d="M28 12h44v22c0 16-10 28-22 28S28 50 28 34z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><path d="M28 20H14c0 14 6 20 16 22M72 20h14c0 14-6 20-16 22" fill="none" stroke="#3a2440" stroke-width="6"/><path d="M44 62h12v14H44zM30 76h40v12H30z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><text x="50" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#3a2440">${place}</text></svg>`;
 function cupSub(i) { const c = CUPS[i]; return `${c.icon} ${c.name} · ${c.tracks.map(t => `${WORLDS[t].name} ${'★'.repeat(WORLDS[t].rate)}`).join(' → ')} · points for every place`; }
 const RATE_W = ['', 'Easy', 'Medium', 'Tricky', 'Hard', 'Expert'], RATE_C = ['', '#5fcf6a', '#9fd94a', '#ffd23f', '#ff8a2a', '#ff4d6c'];
 const rateHtml = r => `<span class="rate"><i style="color:${RATE_C[r]};font-style:normal;-webkit-text-stroke:1px #3a2440">${'★'.repeat(r)}</i><s>${'★'.repeat(5 - r)}</s> ${RATE_W[r]}</span>`;
 const cupRate = i => Math.round(CUPS[i].tracks.reduce((a, t) => a + WORLDS[t].rate, 0) / CUPS[i].tracks.length);
-const raceTracks = () => WORLDS.map((w, i) => i).filter(i => !WORLDS[i].store);
+const raceTracks = () => WORLDS.map((w, i) => i).filter(i => !WORLDS[i].store).sort((a, b) => WORLDS[a].rate - WORLDS[b].rate || a - b);
 // step to the next/previous cup or track (swipes, wheel); locked cups say no
 function stepWhere(d) {
   const nm = $('#wName');
@@ -3586,7 +3665,7 @@ function renderTrk() {
   } else {
     const L = raceTracks(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
     $('#wdots').innerHTML = L.map(i => `<i class="${i === wIdx ? 'on' : ''}"></i>`).join('');
-    $('#trk').innerHTML = WORLDS.map((w, i) => w.store ? '' : `<button data-w="${i}" aria-pressed="${i === wIdx}">${w.name}${rateHtml(w.rate)}</button>`).join('');
+    $('#trk').innerHTML = raceTracks().map(i => { const w = WORLDS[i]; return `<button data-w="${i}" aria-pressed="${i === wIdx}">${w.name}${rateHtml(w.rate)}</button>`; }).join('');
     $('#sub').textContent = world.sub;
   }
 }
@@ -3679,7 +3758,7 @@ $('#setGrid').addEventListener('click', e => { const b = e.target.closest('butto
 $('#setReset').addEventListener('click', () => { draft = { ...GS }; paintSetup(); sfx(500, 700, 0.08, 'triangle', 0.04); });
 for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = $(id).dataset.k; GS[k] = SETK[k](b.dataset.v); LS.set(k === 'laps' ? 'dinoLaps' : 'dinoItems', b.dataset.v); applySettings(GS); paintOpts(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 paintOpts(); applySettings(GS);
-$('#racerNext').addEventListener('click', () => showScr('setup'));
+$('#racerNext').addEventListener('click', () => showScr(mode === 'store' ? 'setup' : 'where'));
 const paintDrift = () => { for (const b of document.querySelectorAll('#oDrift button')) b.setAttribute('aria-pressed', b.dataset.v === GS.drift); };
 $('#oDrift').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; GS.drift = b.dataset.v; autoDrift = GS.drift === 'auto'; LS.set('dinoDrift', GS.drift); paintDrift(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintDrift();
 const paintRear = () => { for (const b of document.querySelectorAll('#oRear button')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === rearAuto); };
@@ -3690,7 +3769,7 @@ $('#go').addEventListener('click', () => { applySettings(draft || GS); mode === 
 // ---- menu screens: title → mode → cup/track → racer → race; options from the title ----
 let scr = 'title';
 const SCR_EL = { title: '#sTitle', mode: '#sMode', where: '#sWhere', racer: '#sRacer', setup: '#sSetup', opts: '#sOpts' };
-const SCR_BACK = { mode: 'title', where: 'mode', racer: () => mode === 'store' ? 'mode' : 'where', setup: 'racer', opts: 'title' };
+const SCR_BACK = { mode: 'title', racer: 'mode', where: 'racer', setup: () => mode === 'store' ? 'racer' : 'where', opts: 'title' };
 function showScr(n, quiet) {
   scr = n; const m = $('#menu'); m.dataset.scr = n; const el = $(SCR_EL[n]);
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); m.scrollTop = 0;
@@ -3712,10 +3791,10 @@ $('#menu').addEventListener('click', e => {
   else if (b.hasAttribute('data-back')) backScr();
   else if (b.dataset.mode) {
     mode = b.dataset.mode; try { localStorage.setItem('dinoMode', mode); } catch (er) { }
-    if (mode === 'store') { buildWorld(WORLDS.findIndex(w => w.store)); gp = null; showScr('racer'); } else showScr('where');
+    if (mode === 'store') { buildWorld(WORLDS.findIndex(w => w.store)); gp = null; } showScr('racer');
   }
 });
-$('#whereNext').addEventListener('click', () => showScr('racer'));
+$('#whereNext').addEventListener('click', () => showScr('setup'));
 // full screen: asked for when you tap Start on a phone (browsers only allow it right after a tap)
 const fsEl = document.documentElement, fsReq = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen, fsOK = () => !!fsReq && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -3850,7 +3929,7 @@ function showResults() {
   const single = !inGp && !world.store;
   $('#again').classList.toggle('hide', inGp); $('#pick').textContent = inGp ? 'Quit cup' : 'Change racer';
   $('#nextTrk').classList.toggle('hide', !single); $('#chTrk').classList.toggle('hide', inGp);
-  if (single) { const tr = WORLDS.map((w, i) => i).filter(i => !WORLDS[i].store), nx = tr[(tr.indexOf(wIdx) + 1) % tr.length]; $('#nextTrk').textContent = `Next: ${WORLDS[nx].name} ▶`; $('#nextTrk').dataset.w = nx; }
+  if (single) { const tr = raceTracks(), nx = tr[(tr.indexOf(wIdx) + 1) % tr.length]; $('#nextTrk').textContent = `Next: ${WORLDS[nx].name} ▶`; $('#nextTrk').dataset.w = nx; }
   $('#chTrk').textContent = world.store ? 'Change mode' : 'Change track';
   const rs = $('#results'); rs.inert = false; rs.classList.add('cool'); setTimeout(() => rs.classList.remove('cool'), 1000);
   rs.classList.remove('hide'); $('#touch').classList.add('hide'); warnEl.classList.remove('on');
@@ -3859,6 +3938,15 @@ function showResults() {
 /* ---------- visuals per racer ---------- */
 const V = new THREE.Vector3();
 const wp = (k, x, y, z) => k.m.vis.localToWorld(V.set(x, y, z));
+// detail level: smooth shapes for racers near the camera, the lighter shapes further away
+// watches the frame rate: if the device starts to struggle, the extra detail switches itself off (and back on when there's room)
+const LODQ = { on: true, avg: 1 / 60, slow: 0, fast: 0 };
+function lodWatch(rdt) { if (!(rdt > 0 && rdt < 0.25)) return; LODQ.avg += (rdt - LODQ.avg) * 0.05;
+  if (LODQ.on) { LODQ.slow = LODQ.avg > 1 / 48 ? LODQ.slow + rdt : 0; if (LODQ.slow > 2) { LODQ.on = false; LODQ.fast = 0; } }
+  else { LODQ.fast = LODQ.avg < 1 / 57 ? LODQ.fast + rdt : 0; if (LODQ.fast > 8) { LODQ.on = true; LODQ.slow = 0; } } }
+function updateLOD() { const near = raceState === 'menu' ? 80 : 42, max = !LODQ.on ? 0 : raceState === 'menu' ? 9 : 3, p = camera.position;
+  const ds = racers.map(k => [k, k.m.root.position.distanceTo(p)]).sort((a, b) => a[1] - b[1]);
+  ds.forEach(([k, d], n) => lodSet(k.m.lod, d < near && n < max)); }
 function visRacer(k, dt) {
   const m = k.m, hgt = Math.max(0, k.alt - k.gh), gl = k.def.glide;
   m.root.position.set(k.x, k.gh, k.z); m.root.rotation.y = k.h;
@@ -4141,7 +4229,7 @@ function frame(now) {
   if (useSlow > 0 && !paused) { const u = 1 - useSlow / USE_SLOW; useSlow -= dt; dt *= u < 0.15 ? lerp(1, 0.3, u / 0.15) : lerp(0.3, 1, smooth(0.15, 1, u)); }
   if (slowT > 0) { slowT -= dt; dt *= 0.2; }
   if (!paused) { update(dt); updateActionCam(Math.min(rdt, 0.05)); updateRear(Math.min(rdt, 0.05)); }
-  renderer.render(scene, camera); renderActionCam(); renderRear();
+  lodWatch(rdt); updateLOD(); renderer.render(scene, camera); renderActionCam(); renderRear();
 }
 buildWorld(0);
 toMenu();
@@ -4151,7 +4239,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
