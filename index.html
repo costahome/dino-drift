@@ -270,7 +270,7 @@ body.touchui #rev{bottom:auto;top:42%}
 #steer{position:absolute;left:0;top:96px;bottom:0;width:42%;pointer-events:auto;touch-action:none}
 #stBase{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(58,36,64,.55);background:rgba(255,246,230,.28);opacity:.55;transition:opacity .15s;left:86px;top:calc(100% - 150px)}
 #fsT{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));font:700 15px Fredoka,sans-serif;padding:8px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);box-shadow:0 3px 0 var(--ink);color:var(--ink);z-index:5}
-body:not(.touchui) .fsb,body.isfs .fsb,body.nofs .fsb{display:none}
+body:not(.touchui) #oDrift,body:not(.touchui) .fsb,body.isfs .fsb,body.nofs .fsb{display:none}
 @media(max-height:340px){#menu,#touch,#results,.modal,#fsT,#bye,#hud>*:not(.comic){zoom:.62}}
 @media(max-height:260px){#menu,#touch,#results,.modal,#fsT,#bye,#hud>*:not(.comic){zoom:.52}}
 body{--padH:min(34%,220px)}
@@ -386,6 +386,7 @@ body.touchui .thint{display:block}
     <header class="shead"><button class="back" data-back>◀ Back</button><h2>Race options</h2></header>
     <p class="setnote panel">Starting from your <b>Options</b>. Anything you change here only counts for <span id="setScope">this race</span>.</p>
     <div class="optgrid" id="setGrid">
+      <div class="seg panel" data-k="drift" id="setDrift"><span>Drifting</span><button data-v="auto">Steer hard</button><button data-v="hold">Hold Jump</button><em>changed</em></div>
       <div class="seg panel" data-k="touch" id="setTouch"><span>Touch steering</span><button data-v="stick">Drag stick</button><button data-v="tap">Tap sides</button><em>changed</em></div>
       <div class="seg panel" data-k="kidJump" id="setKidJump"><span>Kids jump</span><button data-v="1">Hop + boost</button><button data-v="0">Normal (drift)</button><em>changed</em></div>
       <div class="seg panel" data-k="level"><span>Difficulty</span><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><em>changed</em></div>
@@ -401,6 +402,7 @@ body.touchui .thint{display:block}
       <div class="seg panel" id="oLaps" data-k="laps"><span>Laps</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
       <div class="seg panel" id="oTouch"><span>Touch steering</span><button data-v="stick">Drag stick</button><button data-v="tap">Tap sides</button></div>
       <div class="seg panel" id="oRear"><span>Rear view</span><button data-v="1">Pops up</button><button data-v="0">Off</button></div>
+      <div class="seg panel" id="oDrift"><span>Phone drifting</span><button data-v="auto">Steer hard</button><button data-v="hold">Hold Jump</button></div>
       <div class="seg panel" id="oItems" data-k="items"><span>Power-ups</span><button data-v="1">On</button><button data-v="0">Off</button></div>
       <div class="diff panel" id="diff"><span>Difficulty</span><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button><small id="diffNote"></small></div>
       <div class="togs"><button class="kid" id="cuts" aria-pressed="true"><i></i><span>Action cam<small>Inset replay of hits &amp; power-ups</small></span></button><button class="kid" id="snd2" aria-pressed="true"><i></i><span>Sound<small>Music &amp; effects</small></span></button></div>
@@ -3365,6 +3367,18 @@ function kidsThrottle(k) {
   return 1;
 }
 function setKids(v, save = true) { kids = v; if (save && GS) GS.kids = v;  try { if (raceState === 'menu') renderTrk(); } catch (e) { } if (save) try { localStorage.setItem('dinoKids', v ? '1' : '0'); } catch (e) {} }
+// phone drifting made easy: steer hard at speed for a moment and the dino hops into a drift on its own;
+// ease the steering back towards the middle to let go and fire the boost
+let autoDrift = (() => { try { const v = localStorage.getItem('dinoDrift'); return v ? v === 'auto' : true; } catch (e) { return true; } })();
+const AD = { t: 0, hold: false, dir: 0, rel: 0, last: 0 };
+function autoDriftInput(st) {
+  const p = player, now = performance.now(), dt = Math.min(0.1, (now - AD.last) / 1000); AD.last = now;
+  if (!touchUI || !autoDrift || !p || raceState !== 'race' || (kids && kidJump)) { AD.hold = false; AD.t = 0; return false; }
+  if (!AD.hold) { if (Math.abs(st) > 0.7 && p.speed > 22 && p.onGround && !p.launched && !(p.spin > 0)) AD.t += dt; else AD.t = 0;
+    if (AD.t > 0.14) { AD.hold = true; AD.dir = Math.sign(st); AD.rel = 0; } }
+  else { AD.rel = Math.abs(st) < 0.22 || st * AD.dir < -0.5 ? AD.rel + dt : 0; if (AD.rel > 0.1 || p.speed < 10 || p.launched || p.spin > 0) { AD.hold = false; AD.t = 0; } }
+  return AD.hold;
+}
 function playerInput() {
   const L = keys.ArrowLeft || keys.KeyA || keys.Comma, Rt = keys.ArrowRight || keys.KeyD || keys.Period;
   const brake = keys.ArrowDown || keys.KeyS || keys.Brake;
@@ -3373,7 +3387,8 @@ function playerInput() {
   if (kids && raceState !== 'count') throttle = brake ? -1 : kidsThrottle(player);
   else if (kids) throttle = 0;
   if (tapCtl) { const now = performance.now(), dt2 = Math.min(0.1, (now - tapT) / 1000); tapT = now; tapCur = tapWant === 0 ? 0 : tapWant * Math.sign(tapCur) < 0 ? tapWant * 0.35 : clamp(tapCur + tapWant * dt2 * 5, -1, 1); if (tapWant && !tapCur) tapCur = tapWant * 0.35; }
-  return { steer: (L || Rt) ? (L ? 1 : 0) - (Rt ? 1 : 0) : tapCtl ? tapCur : touchSteer, throttle, drift: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2 || (kids && player.launched)), raw: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2), item: !!(keys.KeyE || keys.KeyX || keys.Item), back: !!brake };
+  const steer = (L || Rt) ? (L ? 1 : 0) - (Rt ? 1 : 0) : tapCtl ? tapCur : touchSteer, ad = autoDriftInput(steer);
+  return { steer, throttle, drift: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2 || ad || (kids && player.launched)), raw: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2), item: !!(keys.KeyE || keys.KeyX || keys.Item), back: !!brake };
 }
 
 /* ---------- HUD ---------- */
@@ -3598,20 +3613,22 @@ $('#nextR').addEventListener('click', () => choose(sel + 1));
 }
 choose(clamp(+LS.get('dinoRacer', 0) || 0, 0, DEFS.length - 1), true);
 // ---- settings: G = your saved Options; draft = this race's copy, edited on the Race options screen ----
-GS = { kidJump: LS.get('dinoKidJump', '1') !== '0', touch: tapCtl ? 'tap' : 'stick', level, laps: +LS.get('dinoLaps', 3) || 3, items: LS.get('dinoItems', '1') !== '0', kids, cuts: cutsOn };
+GS = { drift: autoDrift ? 'auto' : 'hold', kidJump: LS.get('dinoKidJump', '1') !== '0', touch: tapCtl ? 'tap' : 'stick', level, laps: +LS.get('dinoLaps', 3) || 3, items: LS.get('dinoItems', '1') !== '0', kids, cuts: cutsOn };
 let draft = null;
-const SETK = { kidJump: v => v === '1', touch: v => v, level: v => +v, laps: v => +v, items: v => v === '1', kids: v => v === '1', cuts: v => v === '1' };
-const segVal = (k, v) => k === 'touch' ? v : k === 'level' || k === 'laps' ? String(v) : v ? '1' : '0';
+const SETK = { drift: v => v, kidJump: v => v === '1', touch: v => v, level: v => +v, laps: v => +v, items: v => v === '1', kids: v => v === '1', cuts: v => v === '1' };
+const segVal = (k, v) => k === 'touch' || k === 'drift' ? v : k === 'level' || k === 'laps' ? String(v) : v ? '1' : '0';
 function paintSeg(el, k, v, base) { for (const b of el.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === segVal(k, v)); if (base) el.classList.toggle('changed', segVal(k, v) !== segVal(k, base[k])); }
-function paintSetup() { for (const el of document.querySelectorAll('#setGrid .seg')) paintSeg(el, el.dataset.k, draft[el.dataset.k], GS); $('#setKidJump').style.display = draft.kids ? '' : 'none'; $('.setnote').innerHTML = kidsRun ? `🦕 <b>Kids mode</b>: gas and brakes are done for you, Easy and tap steering are picked, and jumps give a little push instead of drifting (switch that under Kids jump). Change anything you like.` : `Starting from your <b>Options</b>. Anything you change here only counts for <span id="setScope">${mode === 'gp' ? 'this cup' : 'this race'}</span>.`; $('#setTouch').style.display = touchUI ? '' : 'none'; $('#setGrid [data-k=laps]').style.display = world.store ? 'none' : ''; }
+function paintSetup() { for (const el of document.querySelectorAll('#setGrid .seg')) paintSeg(el, el.dataset.k, draft[el.dataset.k], GS); $('#setKidJump').style.display = draft.kids ? '' : 'none'; $('.setnote').innerHTML = kidsRun ? `🦕 <b>Kids mode</b>: gas and brakes are done for you, Easy and tap steering are picked, and jumps give a little push instead of drifting (switch that under Kids jump). Change anything you like.` : `Starting from your <b>Options</b>. Anything you change here only counts for <span id="setScope">${mode === 'gp' ? 'this cup' : 'this race'}</span>.`; $('#setTouch').style.display = touchUI ? '' : 'none'; $('#setDrift').style.display = touchUI ? '' : 'none'; $('#setGrid [data-k=laps]').style.display = world.store ? 'none' : ''; }
 function paintOpts() { paintSeg($('#oLaps'), 'laps', GS.laps); paintSeg($('#oItems'), 'items', GS.items); }
 // make the live game use these settings (without saving them)
-function applySettings(o) { kidJump = o.kidJump !== false; setTapCtl(o.touch === 'tap', false); setLevel(o.level, false); setKids(o.kids, false); cutsOn = o.cuts; LAPS = o.laps; itemsOn = o.items; $('#cuts').setAttribute('aria-pressed', GS.cuts); }
+function applySettings(o) { kidJump = o.kidJump !== false; autoDrift = o.drift !== 'hold'; setTapCtl(o.touch === 'tap', false); setLevel(o.level, false); setKids(o.kids, false); cutsOn = o.cuts; LAPS = o.laps; itemsOn = o.items; $('#cuts').setAttribute('aria-pressed', GS.cuts); }
 $('#setGrid').addEventListener('click', e => { const b = e.target.closest('button'), el = e.target.closest('.seg'); if (!b || !el) return; draft[el.dataset.k] = SETK[el.dataset.k](b.dataset.v); if (el.dataset.k === 'kidJump') { GS.kidJump = draft.kidJump; LS.set('dinoKidJump', b.dataset.v); } if (el.dataset.k === 'kids' && draft.kids) { draft.level = 0; draft.touch = 'tap'; } paintSetup(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 $('#setReset').addEventListener('click', () => { draft = { ...GS }; paintSetup(); sfx(500, 700, 0.08, 'triangle', 0.04); });
 for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = $(id).dataset.k; GS[k] = SETK[k](b.dataset.v); LS.set(k === 'laps' ? 'dinoLaps' : 'dinoItems', b.dataset.v); applySettings(GS); paintOpts(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 paintOpts(); applySettings(GS);
 $('#racerNext').addEventListener('click', () => showScr('setup'));
+const paintDrift = () => { for (const b of document.querySelectorAll('#oDrift button')) b.setAttribute('aria-pressed', b.dataset.v === GS.drift); };
+$('#oDrift').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; GS.drift = b.dataset.v; autoDrift = GS.drift === 'auto'; LS.set('dinoDrift', GS.drift); paintDrift(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintDrift();
 const paintRear = () => { for (const b of document.querySelectorAll('#oRear button')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === rearAuto); };
 $('#oRear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rearAuto = b.dataset.v === '1'; LS.set('dinoRear', b.dataset.v); paintRear(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintRear();
 $('#oTouch').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTapCtl(b.dataset.v === 'tap'); sfx(600, 800, 0.06, 'triangle', 0.04); });
@@ -3906,8 +3923,9 @@ function updateCamera(dt) {
   }
   // rear-view mirror up: slide the picture down (a lens shift) so the road ahead shows below the mirror,
   // trading away some of the ground right behind your kart at the bottom of the screen
-  { const want = raceState === 'race' && rearEl.classList.contains('on') ? 1 : 0; rearShift += (want - rearShift) * Math.min(1, 6 * dt);
-    if (rearShift > 0.01) { const r = rearEl.getBoundingClientRect(), H0 = innerHeight; camera.setViewOffset(innerWidth, H0, 0, -rearShift * Math.min(r.bottom * 0.55, H0 * 0.17), innerWidth, H0); viewOff = true; }
+  { const want = raceState === 'race' && rearEl.classList.contains('on') ? 1 : 0; rearShift = want > rearShift ? Math.min(1, rearShift + dt / 0.7) : Math.max(0, rearShift - dt / 0.9);
+    const e = rearShift * rearShift * (3 - 2 * rearShift);
+    if (e > 0.002) { const r = rearEl.getBoundingClientRect(), H0 = innerHeight; camera.setViewOffset(innerWidth, H0, 0, -e * Math.min(r.bottom * 0.55, H0 * 0.17), innerWidth, H0); viewOff = true; }
     else if (viewOff) { camera.clearViewOffset(); viewOff = false; } }
   if (CUT.on && CUT.k) {
     const k = CUT.k, u = CUT.t / CUT.dur, base = k.h + (CUT.style === 'front' ? 0 : Math.PI / 2 * CUT.side), a = base + CUT.side * (0.55 - u * 0.9);
