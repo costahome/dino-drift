@@ -2,13 +2,41 @@
 
 A dino and dragon kart racer that runs in the browser: one HTML file, built with Three.js.
 
-**Play:** open `index.html`, or the GitHub Pages site for this repo.
+### ▶ [Play it now: costahome.github.io/dino-drift](https://costahome.github.io/dino-drift/)
 
-- 12 tracks plus the Shopping Kart store race, grouped into cups
-- 6 racers, each with its own glider
-- Drifting, ramps and shortcuts, items (shells, oil slicks, tar buckets and more)
-- Touch controls (drag stick or tap sides) and keyboard
-- Kids Start: automatic gas, Easy, tap steering and a boost on every jump
+Works on phones (sideways or upright), tablets and desktop. On Android, open it in Chrome and tap **Start** for full screen. On iPhone, use **Share → Add to Home Screen**.
+
+![Dino Drift gameplay](docs/demo.gif)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Title screen](docs/title.png) | ![Volcano Valley, with the rear-view mirror up](docs/race-volcano-valley.png) |
+| ![Pick your racer](docs/pick-racer.png) | ![Pick a cup](docs/pick-cup.png) |
+| ![Magma Mountain](docs/race-magma-mountain.png) | ![Frosty Peaks](docs/race-frosty-peaks.png) |
+| ![Cloud Kingdom](docs/race-cloud-kingdom.png) | ![Dragon Castle](docs/race-dragon-castle.png) |
+
+## What's in it
+
+- **12 tracks** plus the Shopping Kart store race, each rated 1–5 stars and grouped into cups (Grand Prix with points and trophies)
+- **6 racers**, each with their own glider: flaps, sails or a ground slam
+- **Drifting** with mini-turbo boosts, ramps, gliding shortcuts and side roads; any route round the course counts
+- **Items**: green and red eggs that work like shells, the Blue Comet, oil slicks, tar buckets, Chili Dash, Mega Roar and more, plus a backup item slot. Hold an egg behind you as a shield
+- **Rear-view mirror** that pops up when someone's right behind you or an egg is closing in
+- **Minimap**, action-replay inset, track sections with their own colours, and chevron signs on tight bends
+- **Touch controls**: a drag stick or tap-the-sides steering, with buttons that grow when you have an item
+- **Kids Start**: gas and brakes done for you, Easy, tap steering, and a little push on every jump
 
 ## Controls (keyboard)
-Arrows / WASD to drive · Space to jump and hold to drift or glide · X or E for items · V toggles the minimap · Esc pauses
+
+| Key | Action |
+|---|---|
+| ← → or A D | Steer |
+| ↑ or W | Gas |
+| ↓ or S | Brake / reverse |
+| Space | Jump; hold to drift or glide |
+| X or E | Use item |
+| C (hold) | Look behind |
+| V | Switch minimap view |
+| Esc | Pause |

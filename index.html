@@ -2465,7 +2465,7 @@ function endCut() {
   flashEl.style.opacity = 0.35; setTimeout(() => flashEl.style.opacity = 0, 70);
 }
 // ---- action cam: a picture-in-picture panel that shows the moment live (follows your egg, shows who it got) plus a little map ----
-const acamEl = $('#acam'), acamMap = acamEl.querySelector('canvas'), acamCam = new THREE.PerspectiveCamera(50, 1.6, 0.5, 1400);
+const acamEl = $('#acam'), acamMap = acamEl.querySelector('canvas'), acamCam = new THREE.PerspectiveCamera(50, 1.6, 0.5, 2400);
 const ACAM = { on: false, t: 0, dur: 2, pri: 0, k: null, shot: null, view: 'orbit', ang: 0, P: new THREE.Vector3(), L: new THREE.Vector3(), fresh: true };
 function actionCam(o) {
   if (!cutsOn || raceState !== 'race' || player.finished) return;
@@ -2502,7 +2502,7 @@ function updateActionCam(dt) {
   dot(player.x, player.z, '#ffffff', 7); dot(ACAM.L.x, ACAM.L.z, getComputedStyle(acamEl).getPropertyValue('--cc') || '#ffd23f', 9 + Math.sin(T * 10) * 2);
 }
 // ---- rear view: pops up when a racer is right behind you or a shell is closing in (hold C to look back any time) ----
-const rearEl = $('#rear'), rearLbl = rearEl.querySelector('.rl'), rearCam = new THREE.PerspectiveCamera(58, 2.2, 0.5, 900);
+const rearEl = $('#rear'), rearLbl = rearEl.querySelector('.rl'), rearCam = new THREE.PerspectiveCamera(58, 2.2, 0.5, 2400);
 const REAR = { hold: 0, kind: '', txt: '', P: new THREE.Vector3(), L: new THREE.Vector3(), fresh: true, look: false };
 let rearAuto = (() => { try { return localStorage.getItem('dinoRear') !== '0'; } catch (e) { return true; } })();
 function rearThreat(p) {
@@ -2533,7 +2533,8 @@ function updateRear(dt) {
   rearEl.classList.toggle('shell', on && REAR.kind === 'shell');
   if (!on) return;
   const fx = Math.sin(p.h), fz = Math.cos(p.h);
-  V.set(p.x + fx * 1.2, p.alt + 2.7, p.z + fz * 1.2); if (REAR.fresh) REAR.P.set(V.x, V.y, V.z); else REAR.P.lerp(V, 1 - Math.exp(-20 * dt));
+  // camera sits just behind and above your kart, so your own dino isn't in the way
+  V.set(p.x - fx * 2.4, p.alt + 3.3, p.z - fz * 2.4); if (REAR.fresh) REAR.P.set(V.x, V.y, V.z); else REAR.P.lerp(V, 1 - Math.exp(-20 * dt));
   V.set(p.x - fx * 26, p.alt + 0.6, p.z - fz * 26); if (REAR.fresh) REAR.L.set(V.x, V.y, V.z); else REAR.L.lerp(V, 1 - Math.exp(-20 * dt));
   REAR.fresh = false; rearCam.position.copy(REAR.P); rearCam.lookAt(REAR.L);
 }
@@ -3962,7 +3963,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
