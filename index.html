@@ -298,6 +298,10 @@ body.tapctl #tBrake{right:auto!important;left:calc(124px + env(safe-area-inset-l
 #tJump{right:calc(16px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));width:104px;height:104px;background:var(--yolk);font-size:20px}
 #tItem{right:calc(24px + env(safe-area-inset-right));bottom:calc(188px + env(safe-area-inset-bottom));width:88px;height:88px;background:#fff;font-size:17px}
 #tItem svg{width:40px;height:40px;display:block;margin:0 auto -2px}
+#tItem{transform-origin:100% 100%;transition:scale .18s cubic-bezier(.2,1.6,.4,1),background .18s}
+#tItem.ready{scale:1.42;background:radial-gradient(circle at 50% 40%,#fff 30%,#ffd23f 100%);z-index:2;animation:itemGlow 1s ease-in-out infinite alternate}
+#tItem.ready svg{width:50px;height:50px}#tItem.ready small{display:none}
+@keyframes itemGlow{from{box-shadow:0 5px 0 var(--ink),0 0 0 0 rgba(255,210,63,.7)}to{box-shadow:0 5px 0 var(--ink),0 0 0 10px rgba(255,210,63,0)}}
 #tBrake{right:calc(134px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px;background:#ffd0d6;font-size:14px}
 #tPause small{display:block;font-size:9px;font-weight:700;line-height:1;margin-top:-2px}
 #tPause.hold{background:var(--yolk);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -310,7 +314,7 @@ body.touchui #kidtag{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));le
 body.touchui #lap{top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
 body.touchui #item{top:calc(14px + env(safe-area-inset-top))}body.touchui #item2{top:calc(30px + env(safe-area-inset-top))}
 body.touchui #meter{bottom:calc(150px + env(safe-area-inset-bottom))}
-@media(max-height:520px){body.touchui #pos{top:calc(10px + env(safe-area-inset-top));right:calc(76px + env(safe-area-inset-right));font-size:46px}body.touchui #shop{top:calc(14px + env(safe-area-inset-top));left:auto;right:calc(150px + env(safe-area-inset-right));transform:none}#item{width:88px;height:88px;margin-left:-44px}#item2{margin-left:52px;width:50px;height:50px;top:22px}#item2 svg{width:36px;height:36px}#item svg{width:62px;height:62px}#tItem{bottom:calc(176px + env(safe-area-inset-bottom))!important;right:calc(130px + env(safe-area-inset-right))!important}#tJump{bottom:calc(40px + env(safe-area-inset-bottom))!important}#tBrake{bottom:calc(150px + env(safe-area-inset-bottom))!important;right:calc(40px + env(safe-area-inset-right))!important}}
+@media(max-height:520px){body.touchui #pos{top:calc(10px + env(safe-area-inset-top));right:calc(76px + env(safe-area-inset-right));font-size:46px}body.touchui #shop{top:calc(14px + env(safe-area-inset-top));left:auto;right:calc(150px + env(safe-area-inset-right));transform:none}#item{width:88px;height:88px;margin-left:-44px}#item2{margin-left:52px;width:50px;height:50px;top:22px}#item2 svg{width:36px;height:36px}#item svg{width:62px;height:62px}#tItem{bottom:calc(26px + env(safe-area-inset-bottom))!important;right:calc(140px + env(safe-area-inset-right))!important}#tJump{bottom:calc(40px + env(safe-area-inset-bottom))!important}#tBrake{bottom:calc(150px + env(safe-area-inset-bottom))!important;right:calc(40px + env(safe-area-inset-right))!important}}
 body.touchui #toast{bottom:auto;top:40%}
 body.touchui .keys{display:none}
 .thint{display:none;margin:0;padding:8px 12px;font-size:14px;line-height:1.4;max-width:520px}
@@ -3360,7 +3364,7 @@ function updateHUD() {
     const ww = player.wrongT > 1, rk = rv ? 'r' : ww ? 'w' : '';
     if (revEl.dataset.k !== rk) { revEl.dataset.k = rk; revEl.classList.toggle('hide', !rk); revEl.classList.toggle('wrong', rk === 'w'); revEl.textContent = rk === 'r' ? '◀◀ REVERSING' : rk === 'w' ? 'WRONG WAY! Turn around' : ''; }
     if (rv && Math.floor(raceT * 2) !== Math.floor((raceT - 1 / 60) * 2)) sfx(1100, 1100, 0.12, 'square', 0.03); }
-  if (touchUI) { const ic = player.item ? ITEMS[player.item].svg : ''; if (tItemIc.dataset.k !== (player.item || '')) { tItemIc.innerHTML = ic; tItemIc.dataset.k = player.item || ''; } tItemBtn.style.opacity = player.item || player.roll > 0 ? 1 : 0.55; }
+  if (touchUI) { const ic = player.item ? ITEMS[player.item].svg : ''; if (tItemIc.dataset.k !== (player.item || '')) { tItemIc.innerHTML = ic; tItemIc.dataset.k = player.item || ''; } tItemBtn.style.opacity = player.item || player.roll > 0 ? 1 : 0.55; tItemBtn.classList.toggle('ready', !!player.item && !(player.roll > 0)); }
   warnEl.classList.toggle('on', blueWarnT > 0 && !player.finished);
   if (player.drifting) { const lv = lvlOf(player.charge); meterEl.classList.remove('hide'); mlbl.textContent = 'Drift'; segs.forEach((e, i) => { e.style.background = i < lv ? '#' + LCOL[lv].toString(16).padStart(6, '0') : '#fff'; }); gbar.classList.add('hide'); segBox.classList.remove('hide'); }
   else if (player.launched) { meterEl.classList.remove('hide'); mlbl.textContent = player.def.glide.name; gbar.classList.remove('hide'); segBox.classList.add('hide'); gfill.style.width = clamp(player.fuel / player.def.glide.fuel, 0, 1) * 100 + '%'; }
