@@ -815,6 +815,56 @@ function flowerBush() { const g = new THREE.Group(); mk(G.sph, 0x3f9a4a, { y: 0.
 function fountain(x, z) { const g = new THREE.Group(); island(g, 2.6); mk(new THREE.TorusGeometry(1.6, 0.6, 8, 14), 0x4a3a52, { y: 0.9, rx: Math.PI / 2, p: g }); mk(G.cyl, bm(0xffc23a), { y: 0.95, sx: 1.2, sy: 0.1, sz: 1.2, o: 0, p: g }); W.fountains.push({ x, z }); return g; }
 
 /* ---------- big dragons ---------- */
+// ---- newer racers ----
+function buildRaptor(ch) {
+  const C = 0xffb627, B = 0xfff3d6, S = 0x8a4fd8, F = 0x3fd1c8;
+  mk(G.sph, C, { y: 0.6, sx: 0.6, sy: 0.72, sz: 0.62, rx: -0.15, p: ch });
+  mk(G.sph, B, { y: 0.52, z: 0.32, sx: 0.4, sy: 0.5, sz: 0.28, o: 0, p: ch });
+  for (const [y, z] of [[0.95, -0.22], [0.7, -0.42], [0.42, -0.5]]) mk(G.sph, S, { y, z, sx: 0.5, sy: 0.07, sz: 0.2, rx: 0.5, o: 0, p: ch });
+  const head = new THREE.Group(); head.position.set(0, 1.4, 0.2); ch.add(head);
+  mk(G.sph, C, { sx: 0.5, sy: 0.46, sz: 0.56, p: head });
+  mk(G.sph, C, { y: -0.08, z: 0.55, sx: 0.32, sy: 0.24, sz: 0.5, p: head });
+  eyes(head, 0.22, 0.14, 0.36, 0.17); cheeks(head, 0.34, -0.08, 0.4); smile(head, -0.2, 0.96, 0.1); nostrils(head, 0.02, 1.02, 0.08, 0.8);
+  for (let i = 0; i < 4; i++) mk(G.cone, F, { y: 0.4 - i * 0.04, z: 0.1 - i * 0.2, rx: -0.9 - i * 0.15, sx: 0.08, sy: 0.38 - i * 0.04, sz: 0.04, o: 0, p: head });
+  for (const s of [-1, 1]) { mk(G.sph, C, { x: s * 0.4, y: 0.8, z: 0.46, sx: 0.1, sy: 0.1, sz: 0.24, rx: 0.3, p: ch }); mk(G.cone, 0xffffff, { x: s * 0.42, y: 0.74, z: 0.66, rx: 1.9, sx: 0.04, sy: 0.14, sz: 0.04, o: 0, p: ch }); }
+  const tail = new THREE.Group(); tail.position.set(0, 0.5, -0.45); ch.add(tail);
+  mk(G.cone, C, { z: -0.8, rx: -Math.PI / 2 - 0.1, sx: 0.28, sy: 1.7, sz: 0.28, p: tail });
+  for (let i = 0; i < 3; i++) mk(G.cone, F, { y: 0.1, z: -1.2 - i * 0.18, rx: -1.3, sx: 0.07, sy: 0.3, sz: 0.03, o: 0, p: tail });
+  return (t, k) => { head.rotation.y = k.steerVis * 0.45; head.rotation.x = Math.sin(t * 8) * 0.05; head.position.z = 0.2 + Math.sin(t * 8) * 0.03; tail.rotation.y = Math.sin(t * 9) * 0.25 - k.steerVis * 0.2; };
+}
+function buildAnkylo(ch) {
+  const C = 0x8a9a5a, B = 0xe8e0b0, A = 0x6a5a3a, S = 0xfff1c4;
+  mk(G.sph, C, { y: 0.55, sx: 0.95, sy: 0.62, sz: 0.9, p: ch });
+  mk(G.sph, A, { y: 0.72, z: -0.08, sx: 0.98, sy: 0.5, sz: 0.92, p: ch, o: 0.04 });
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2, r = 0.62; mk(G.cone, S, { x: Math.cos(a) * r, y: 0.98, z: Math.sin(a) * r - 0.08, sx: 0.09, sy: 0.22, sz: 0.09, o: 0, p: ch }); }
+  for (const s of [-1, 1]) for (const z of [0.2, -0.3]) mk(G.cone, S, { x: s * 0.95, y: 0.6, z, rz: s * -1.4, sx: 0.1, sy: 0.3, sz: 0.1, o: 0, p: ch });
+  const head = new THREE.Group(); head.position.set(0, 1.12, 0.62); ch.add(head);
+  mk(G.sph, C, { sx: 0.5, sy: 0.4, sz: 0.48, p: head });
+  mk(G.sph, A, { y: 0.2, z: -0.05, sx: 0.48, sy: 0.18, sz: 0.4, o: 0, p: head });
+  for (const s of [-1, 1]) mk(G.cone, S, { x: s * 0.42, y: 0.2, z: -0.2, rz: s * -1.2, sx: 0.08, sy: 0.22, sz: 0.08, o: 0, p: head });
+  eyes(head, 0.2, 0.06, 0.34, 0.15); cheeks(head, 0.34, -0.12, 0.34, 0.8); smile(head, -0.18, 0.46, 0.12); nostrils(head, -0.02, 0.48, 0.08, 0.8);
+  const tail = new THREE.Group(); tail.position.set(0, 0.5, -0.8); ch.add(tail);
+  mk(G.cone, C, { z: -0.55, rx: -Math.PI / 2, sx: 0.26, sy: 1.1, sz: 0.26, p: tail });
+  const club = mk(G.sph, A, { z: -1.15, sx: 0.36, sy: 0.26, sz: 0.3, p: tail });
+  for (const s of [-1, 1]) mk(G.sph, A, { x: s * 0.26, z: -1.12, sx: 0.18, sy: 0.16, sz: 0.2, p: tail });
+  return (t, k) => { head.rotation.y = k.steerVis * 0.3; head.position.y = 1.12 + Math.sin(t * 4) * 0.02; tail.rotation.y = Math.sin(t * 3.5) * 0.45; };
+}
+function buildPara(ch) {
+  const C = 0xff6f91, B = 0xffe6ee, Cr = 0xffd23f, S = 0xd64f77;
+  mk(G.sph, C, { y: 0.6, sx: 0.72, sy: 0.78, sz: 0.66, p: ch });
+  mk(G.sph, B, { y: 0.52, z: 0.38, sx: 0.46, sy: 0.54, sz: 0.28, o: 0, p: ch });
+  for (const [x, y, z] of [[0.3, 1.0, -0.3], [-0.35, 0.8, -0.35], [0.1, 1.15, -0.1]]) mk(G.sph, S, { x, y, z, sx: 0.14, sy: 0.06, sz: 0.14, o: 0, p: ch });
+  const head = new THREE.Group(); head.position.set(0, 1.45, 0.16); ch.add(head);
+  mk(G.sph, C, { sx: 0.52, sy: 0.5, sz: 0.54, p: head });
+  mk(G.sph, B, { y: -0.14, z: 0.5, sx: 0.36, sy: 0.16, sz: 0.36, p: head });                  // duck bill
+  mk(G.cyl, Cr, { y: 0.55, z: -0.5, rx: -1.0, sx: 0.12, sy: 1.25, sz: 0.16, p: head });        // the long hollow crest
+  mk(G.sph, Cr, { y: 0.88, z: -1.0, sx: 0.15, sy: 0.15, sz: 0.18, p: head });
+  eyes(head, 0.24, 0.1, 0.38, 0.18); cheeks(head, 0.38, -0.08, 0.38); nostrils(head, -0.06, 0.82, 0.08, 0.8);
+  for (const s of [-1, 1]) mk(G.sph, C, { x: s * 0.44, y: 0.82, z: 0.5, sx: 0.12, sy: 0.12, sz: 0.26, rx: 0.3, p: ch });
+  const tail = new THREE.Group(); tail.position.set(0, 0.4, -0.5); ch.add(tail);
+  mk(G.cone, C, { z: -0.7, rx: -Math.PI / 2, sx: 0.34, sy: 1.4, sz: 0.34, p: tail });
+  return (t, k) => { const honk = k.flapped && (k.launched || !k.onGround); head.rotation.x = honk ? -0.35 : Math.sin(t * 4) * 0.05; head.rotation.y = k.steerVis * 0.35; tail.rotation.y = Math.sin(t * 4.5) * 0.3; };
+}
 function eyes(h, x, y, z, r) {
   for (const s of [-1, 1]) {
     mk(G.sph, 0xffffff, { x: s * x, y, z, sx: r, sy: r * 1.12, sz: r * 0.8, o: 0.1, p: h });
@@ -2170,6 +2220,9 @@ const DEFS = [
   { name: 'Tops', species: 'Triceratops', blurb: 'Zippy off the line and corners like a dream.', color: '#5ab0ff', kart: 0xffcf3f, kart2: 0xff6fa8, stats: [2, 4, 5, 2], w: 0.85, build: buildTops, glide: { name: 'Flutter Flap', note: 'short glide + one extra mid-air flap (tap Space)', g: 0.42, fall: 3.8, fuel: 1.4, steer: 0.9, flap: true, flaps: 1, color: 0xff9f43 } },
   { name: 'Spike', species: 'Stegosaurus', blurb: 'Steady and sturdy. Back plates catch the wind.', color: '#ff8a5c', kart: 0x5a7fe0, kart2: 0xffd23f, stats: [4, 3, 3, 3], w: 1.25, build: buildSteg, glide: { name: 'Plate Sail', note: 'picks up speed while gliding', g: 0.32, fall: 2.8, fuel: 1.9, steer: 0.75, flap: false, sail: true, color: 0xffd23f } },
   { name: 'Pip', species: 'Pteranodon', blurb: 'Tiny flyer. Quick off the line, born to glide.', color: '#ff7eb6', kart: 0x7ee0c8, kart2: 0xb48cff, stats: [2, 5, 3, 5], w: 0.7, build: buildPip, glide: { name: 'Sky Surf', note: 'best air steering + two mid-air flaps', g: 0.26, fall: 2.3, fuel: 2.5, steer: 1.15, flap: true, flaps: 2, color: 0xb48cff } },
+  { name: 'Zip', species: 'Velociraptor', blurb: 'Feathered speed demon. Lightning off the line and sharp in the corners.', color: '#ffb627', kart: 0x8a4fd8, kart2: 0x3fd1c8, stats: [3, 5, 4, 3], w: 0.8, build: buildRaptor, glide: { name: 'Feather Dash', note: 'quick glide + one mid-air dash forward (tap Space)', g: 0.36, fall: 3.1, fuel: 1.6, steer: 1.0, flap: true, flaps: 1, dash: true, color: 0x3fd1c8 } },
+  { name: 'Clubby', species: 'Ankylosaurus', blurb: 'Armoured tank with a tail club. Shrugs off bumps, hard to knock around.', color: '#8a9a5a', kart: 0xff6f3c, kart2: 0x4a3a2a, stats: [4, 2, 2, 2], w: 1.7, build: buildAnkylo, glide: { name: 'Steady Shell', note: 'short, stable glide that holds its line', g: 0.34, fall: 2.9, fuel: 1.7, steer: 0.6, flap: false, color: 0xe8e0b0 } },
+  { name: 'Honk', species: 'Parasaurolophus', blurb: 'Sings through her crest. Smooth all-rounder and a lovely glider.', color: '#ff6f91', kart: 0x5ab0ff, kart2: 0xffd23f, stats: [3, 3, 4, 4], w: 1.0, build: buildPara, glide: { name: 'Honk Hover', note: 'gentle glide; tap Space to honk and float a bit longer (2 honks)', g: 0.28, fall: 2.5, fuel: 2.2, steer: 0.85, flap: true, flaps: 2, honk: true, color: 0xffd23f } },
   { name: 'Bronty', species: 'Brontosaurus', blurb: 'Big, gentle and hard to push around. Slow to get going.', color: '#4fd1b0', kart: 0xff9f43, kart2: 0x5a3a6a, stats: [5, 1, 3, 1], w: 1.8, build: buildBronto, glide: { name: 'Belly Flop', note: 'short hop, but landing makes a shockwave that spins out racers nearby', g: 0.45, fall: 4.2, fuel: 1.0, steer: 0.6, flap: false, slam: true, color: 0x4fd1b0 } }
 ];
 
@@ -2304,7 +2357,7 @@ const SHOW_Z = 440;
 const racers = DEFS.map((def, i) => {
   const m = buildKart(def); scene.add(m.root);
   const [sp, ac, hn] = def.stats;
-  return { def, m, i, maxSpeed: 38 + sp * 2.3, accel: 14 + ac * 3.8, turn: 1.55 + hn * 0.14, w: def.w, x: 0, z: 0, h: 0, speed: 0, y: 0, vy: 0, idx: 0, lat: 0, lap: 0, half: false, prog: 0, prevIdx: 0,
+  return { def, m, i, maxSpeed: (38 + sp * 2.3) * 0.98, accel: 14 + ac * 3.8, turn: 1.55 + hn * 0.14, w: def.w, x: 0, z: 0, h: 0, speed: 0, y: 0, vy: 0, idx: 0, lat: 0, lap: 0, half: false, prog: 0, prevIdx: 0,
     drifting: false, driftDir: 0, charge: 0, lvl: 0, boost: 0, spin: 0, inv: 0, item: null, ammo: 0, roll: 0, pend: null, rubber: 1, isAI: true, finished: false, ftime: 0, prevDrift: false, prevItem: false,
     lane: 0, seed: Math.random() * 10, aiT: 0, aiDrift: false, squash: 0, steerVis: 0, yawVis: 0, spinAng: 0, inpSteer: 0, offroad: false, bumpCD: 0, padCD: 0, stuck: 0, rank: 1, dunk: 0, alt: 0, gh: 0, onGround: true, launched: false, gliding: false, trick: false, trickAng: 0, fuel: 0, airT: 0, bmul: 1, bcol: 0xff7a2f, holding: false, aiHold: false, onRamp: false, launchIdx: 0 };
 });
@@ -2913,7 +2966,7 @@ function updateRacer(k, inp, dt) {
     if (k.onRamp) k.trickReady = 0.5;                                     // jump on a ramp = higher launch + trick
     else if (grounded && k.spin <= 0 && k.speed > 8 && k.dunk <= 0) { k.vy = HOP + Math.max(0, k.gvy || 0) * 0.6; k.hop = true; k.onGround = false; if (me) sfx(320, 520, 0.08, 'sine', 0.05); if (me && kids && kidJump && !(k.kidHopCD > 0)) { k.kidHopCD = 0.35; k.speed = Math.min(k.speed + 3, Math.max(k.speed, k.maxSpeed * 1.04)); burst(k.x, k.alt + 0.5, k.z, 10, [0x7fe08a, 0xffffff], 7, 0.5, 0.3, P1); } }
     else if (k.launched && k.airT < 0.35) doTrick(k);
-    else if (k.launched && (gl.flaps || 0) > (k.flaps || 0)) { k.flaps = (k.flaps || 0) + 1; k.flapped = true; k.vy = Math.max(k.vy, 6.5); burst(k.x, k.alt + 1, k.z, 12, [gl.color, 0xffffff], 6, 0.5, 0.3, P1, 4); if (me) sfx(500, 900, 0.12, 'sine', 0.06); }
+    else if (k.launched && (gl.flaps || 0) > (k.flaps || 0)) { k.flaps = (k.flaps || 0) + 1; k.flapped = true; if (gl.dash) { k.speed += 10; setBoost(k, 0.5, 1.15, gl.color); k.vy = Math.max(k.vy, 2); } else k.vy = Math.max(k.vy, 6.5); if (gl.honk && me) sfx(220, 330, 0.25, 'sawtooth', 0.05); burst(k.x, k.alt + 1, k.z, 12, [gl.color, 0xffffff], 6, 0.5, 0.3, P1, 4); if (me) sfx(500, 900, 0.12, 'sine', 0.06); }
   }
   if (k.drifting && (!inp.drift || k.speed < 12 || k.spin > 0)) {
     const lv = lvlOf(k.charge);
@@ -3395,7 +3448,7 @@ function playerInput() {
 const hud = $('#hud'), lapEl = $('#lap'), itemEl = $('#item'), posEl = $('#pos'), bigEl = $('#big'), toastEl = $('#toast'), linesEl = $('#lines'), flashEl = $('#flash'), warnEl = $('#warn');
 function pop(el, txt) { el.textContent = txt; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 function toast(t) { pop(toastEl, t); }
-const ORD = ['st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th'];
+const ORD = ['st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th', 'th', 'th', 'th'];
 const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
 function mapPaths() {
   const m = new Path2D(); for (let i = 0; i <= N; i++) { const j = i % N; i ? m.lineTo(PX[j], PZ[j]) : m.moveTo(PX[j], PZ[j]); } m.closePath(); W.mpMain = m;
@@ -3506,7 +3559,7 @@ const CUPS = [
   { name: 'Star Cup', icon: '⭐', tracks: [4, 10, 11] },
   { name: 'Underground Cup', icon: '⛏️', tracks: [13, 14, 15], need: 0 },
   { name: 'Titan Cup', icon: '🦕', tracks: [18, 17, 16], need: 4 }];
-const PTS = [10, 8, 6, 4, 2, 1], TROC = ['#ffd23f', '#dfe6f2', '#e0915a'];
+const PTS = [12, 10, 8, 6, 5, 4, 3, 2, 1], TROC = ['#ffd23f', '#dfe6f2', '#e0915a'];
 let mode = 'gp', cupSel = 0, gp = null, cupProg = {};
 try { cupSel = +(localStorage.getItem('dinoCup') || 0) || 0; } catch (e) { }
 try { mode = localStorage.getItem('dinoMode') || 'gp'; cupProg = JSON.parse(localStorage.getItem('dinoCups') || '{}'); } catch (e) { }

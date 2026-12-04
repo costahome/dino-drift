@@ -24,7 +24,7 @@ Works on phones (sideways or upright), tablets and desktop. On Android, open it 
 ## What's in it
 
 - **18 tracks** plus the Shopping Kart store race, each rated 1–5 stars and grouped into 6 cups (Grand Prix with points and trophies). Two of them are underground, and one runs along the back of a giant sleeping dinosaur
-- **6 racers**, each with their own glider: flaps, sails or a ground slam
+- **9 racers**, each with their own glider: flaps, sails, a mid-air dash, a honk hover or a ground slam
 - **Drifting** with mini-turbo boosts, ramps, gliding shortcuts and side roads; any route round the course counts
 - **Items**: green and red eggs that work like shells, the Blue Comet, oil slicks, tar buckets, Chili Dash, Mega Roar and more, plus a backup item slot. Hold an egg behind you as a shield
 - **Rear-view mirror** that pops up when someone's right behind you or an egg is closing in
