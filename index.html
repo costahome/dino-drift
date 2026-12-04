@@ -117,7 +117,7 @@ body.touchui.store #item .lbl{display:none}
 #item.got{animation:gotA .5s cubic-bezier(.2,1.8,.4,1)}@keyframes gotA{0%{transform:scale(.6)}60%{transform:scale(1.25);box-shadow:0 5px 0 var(--ink),0 0 0 10px rgba(255,210,63,.6)}100%{transform:scale(1)}}
 #shop span.new{animation:newA .6s cubic-bezier(.2,1.8,.4,1)}@keyframes newA{0%{transform:scale(2) rotate(-20deg)}100%{transform:scale(1)}}
 #splat i{animation:drip 3.6s ease-in forwards}@keyframes drip{0%{transform:scale(.3)}10%{transform:scale(1.08)}20%{transform:scale(1)}100%{transform:translateY(14vh) scaleY(1.25)}}
-#tarFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:2}#tarFx i{position:absolute;border-radius:46% 54% 42% 58%/55% 45% 55% 45%;background:radial-gradient(circle at 32% 30%,#4a3c34,#16110f 55%,#0d0a09);box-shadow:0 0 0 4px #000,inset 6px 8px 0 rgba(255,255,255,.08);animation:drip 4s ease-in forwards}
+#tarFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:2}#tarFx i{position:absolute;border-radius:46% 54% 42% 58%/55% 45% 55% 45%;background:radial-gradient(circle at 32% 30%,#4a3c34,#16110f 55%,#0d0a09);box-shadow:0 0 0 4px #000,inset 6px 8px 0 rgba(255,255,255,.08);animation:drip 3.2s ease-in forwards}
 #splat{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:2}#splat i{position:absolute;border-radius:48% 52% 45% 55%;background:radial-gradient(circle at 35% 35%,#a8744a,#6a4024 70%);box-shadow:0 0 0 3px #4a2a16}
 #whiteout{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.96),rgba(250,246,240,.9));z-index:2}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;transition:opacity .3s}
@@ -647,7 +647,43 @@ const WORLDS = [
     sky: [0x0a0a2a, 0x3a2a7a, 0xff9ec4], fog: [0x3a2a5a, 260, 900], hemi: [0xd8c8ff, 0x5a4a8a, 0.8], sun: 0xe0d0ff, bg: '#3a2a5a', mtn: [0xffffff, 0xffffff, 0xffffff], cloud: 0x8a7ab8, curb: [0xffd23f, 0x9b7bff], dragons: [{ body: 0x2a2a6a, belly: 0xffe0f0, wing: 0xff9ec4, horn: 0xffd23f }, { body: 0xffd23f, belly: 0xfff6e0, wing: 0x9fe7ff, horn: 0xffffff }] },
   { name: 'Shopping Kart', rate: 2, sub: 'Shopping Kart at Dino Mart · grab a bag, collect your list, first through checkout wins', seed: 7, store: true, lava: false, elev: [0, 0, 0], short: null, carves: [], alts: [],
     cp: [[-95, -84], [-40, -84], [40, -84], [100, -82], [130, -55], [134, 0], [130, 55], [105, 85], [65, 88], [42, 68], [40, 20], [40, -22], [30, -44], [0, -46], [-40, -46], [-68, -40], [-78, -15], [-78, 22], [-78, 48], [-78, 70], [-79, 90], [-86, 100], [-112, 101], [-133, 90], [-137, 60], [-137, 20], [-137, -20], [-137, -45], [-137, -66], [-128, -82]],
-    sky: [0xfff3e0, 0xfff3e0, 0xfff3e0], fog: [0xfff3e0, 220, 640], hemi: [0xffffff, 0xe8d6bf, 0.95], sun: 0xffffff, bg: '#f5e6c8', mtn: [0, 0, 0], cloud: 0xffffff, curb: [0, 0], dragons: [] }
+    sky: [0xfff3e0, 0xfff3e0, 0xfff3e0], fog: [0xfff3e0, 220, 640], hemi: [0xffffff, 0xe8d6bf, 0.95], sun: 0xffffff, bg: '#f5e6c8', mtn: [0, 0, 0], cloud: 0xffffff, curb: [0, 0], dragons: [] },
+  { name: 'Mushroom Grove', rate: 2, sub: 'Mushroom Grove · giant toadstools and a spore trail', theme: 'jungle', seed: 151, lava: false, elev: [3, 12, 7],
+    cp: [[-210, -40], [-190, -150], [-100, -210], [0, -180], [90, -215], [190, -170], [215, -70], [150, -10], [210, 70], [200, 170], [120, 215], [58, 185], [0, 95], [-58, 185], [-120, 215], [-200, 190], [-170, 110], [-220, 40]],
+    short: [[52, 170], [-52, 170]], carves: [[0, 115, 13], [0, 127, 13], [0, 139, 13], [0, 151, 13], [0, 163, 13], [0, 175, 13], [0, 187, 13], [0, 199, 13], [0, 211, 13]],
+    alts: [{ name: 'SPORE TRAIL', a: [-190, -150], b: [0, -180], via: [[-150, -235], [-60, -238]], rise: -3, bw: 10, perk: 'eggs' }],
+    boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.3, shroomy: true, flies: true,
+    sky: [0x6ab8e8, 0xd8f0d0, 0xffe0f0], fog: [0xd8ecd0, 220, 760], hemi: [0xfff4f0, 0x5a8a4a, 0.85], sun: 0xfff4e8, bg: '#d8ecd0', mtn: [0x4f9a6a, 0x5fa874, 0x3f8a5f], cloud: 0xffffff, curb: [0xff5d6c, 0xfff1d6], dragons: [{ body: 0xff7eb6, belly: 0xfff0c0, wing: 0x9fe7ff, horn: 0xfff1c4 }] },
+  { name: 'Crystal Caverns', rate: 3, sub: 'Crystal Caverns · deep underground, glowing gems and an underground river', theme: 'cave', seed: 163, lava: false, elev: [3, 14, 7],
+    cp: [[-60, -200], [50, -215], [150, -160], [200, -60], [170, 40], [210, 120], [150, 205], [50, 200], [10, 130], [-60, 190], [-160, 200], [-215, 120], [-185, 58], [-95, 0], [-185, -58], [-215, -120], [-170, -190], [-110, -150]],
+    short: [[-170, 52], [-170, -52]], carves: [[-115, 0, 13], [-127, 0, 13], [-139, 0, 13], [-151, 0, 13], [-163, 0, 13], [-175, 0, 13], [-187, 0, 13], [-199, 0, 13], [-211, 0, 13]],
+    alts: [{ name: 'GEODE TUNNEL', a: [200, -60], b: [210, 120], via: [[238, -10], [240, 70]], rise: -2, bw: 10, perk: 'pads' }],
+    boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.62, dark: true, sparkle: true,
+    sky: [0x0a0818, 0x1a1438, 0x2a2050], fog: [0x1c1838, 150, 560], hemi: [0xc8c0ff, 0x3a3060, 1.0], sun: 0xb8d8ff, bg: '#1c1838', mtn: [0x3a3058, 0x433864, 0x30284a], cloud: 0x3a3058, curb: [0x4fe0ff, 0x2a2048], dragons: [] },
+  { name: 'Lava Tubes', rate: 5, sub: 'Lava Tubes · racing through the roots of the volcano', theme: 'cavelava', seed: 173, lava: true, elev: [5, 18, 8],
+    cp: [[190, -100], [215, 0], [180, 100], [100, 170], [10, 140], [-60, 200], [-160, 190], [-215, 110], [-160, 40], [-210, -40], [-200, -140], [-120, -205], [-58, -175], [0, -85], [58, -175], [120, -205], [200, -180]],
+    short: [[-52, -160], [52, -160]], carves: [[0, -105, 13], [0, -117, 13], [0, -129, 13], [0, -141, 13], [0, -153, 13], [0, -165, 13], [0, -177, 13], [0, -189, 13], [0, -201, 13]],
+    alts: [{ name: 'MAGMA TUBE', a: [180, 100], b: [10, 140], via: [[150, 200], [60, 215]], rise: -1, bw: 8, perk: 'pads', shelf: 0.25 }],
+    boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.42, dark: true,
+    sky: [0x120608, 0x3a1010, 0x6a2010], fog: [0x3a140e, 140, 520], hemi: [0xffc0a0, 0xff5a2a, 0.95], sun: 0xff9a6a, bg: '#3a140e', mtn: [0x2a1a1e, 0x34202a, 0x221418], cloud: 0x3a2a2e, curb: [0xff7a2f, 0x2a1a1e], dragons: [] },
+  { name: "Titan's Back", rate: 4, sub: "Titan's Back · ride along the spine of a sleeping giant", theme: 'titan', seed: 181, lava: false, elev: [2, 6, 4],
+    cp: [[-200, 0], [-205, -110], [-150, -170], [-60, -180], [30, -180], [120, -175], [200, -130], [210, -40], [150, 10], [205, 80], [190, 170], [120, 210], [58, 180], [0, 90], [-58, 180], [-120, 210], [-190, 170], [-160, 80]],
+    short: [[52, 165], [-52, 165]], carves: [[0, 110, 13], [0, 122, 13], [0, 134, 13], [0, 146, 13], [0, 158, 13], [0, 170, 13], [0, 182, 13], [0, 194, 13], [0, 206, 13]],
+    alts: [{ name: 'BELLY BOG', a: [210, -40], b: [205, 80], via: [[245, 0], [242, 50]], rise: -2, bw: 9, perk: 'eggs' }],
+    boxF: [0.12, 0.42, 0.62, 0.86], padF: [0.2, 0.5, 0.73, 0.95], ribF: 0.7, flies: true, titan: { a: [-165, -176], b: [125, -176], h: 24 },
+    sky: [0x5ab0e0, 0xcfeccc, 0xfff0c0], fog: [0xcfe4c0, 220, 760], hemi: [0xfff8e0, 0x4a7a3a, 0.85], sun: 0xfff2d0, bg: '#cfe4c0', mtn: [0x5f8a5a, 0x6a9a64, 0x4f7a4f], cloud: 0xffffff, curb: [0xffb627, 0x3a5a2a], dragons: [{ body: 0x4fbf9f, belly: 0xfff0c0, wing: 0xffd23f, horn: 0xfff1c4 }] },
+  { name: 'Thunder Canyon', rate: 4, sub: 'Thunder Canyon · storm clouds, red rock and a dry gulch', theme: 'desert', seed: 191, lava: false, elev: [3, 15, 7],
+    cp: [[40, 210], [-80, 200], [-180, 140], [-210, 40], [-170, -60], [-210, -150], [-120, -215], [-40, -170], [50, -215], [150, -195], [210, -120], [180, -58], [90, 0], [180, 58], [210, 120], [180, 190], [110, 150]],
+    short: [[165, -52], [165, 52]], carves: [[110, 0, 13], [122, 0, 13], [134, 0, 13], [146, 0, 13], [158, 0, 13], [170, 0, 13], [182, 0, 13], [194, 0, 13], [206, 0, 13]],
+    alts: [{ name: 'DRY GULCH', a: [-180, 140], b: [-170, -60], via: [[-238, 80], [-240, -10]], rise: -5, bw: 10, perk: 'eggs' }],
+    boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.55, storm: true,
+    sky: [0x2a2a4a, 0x6a5a7a, 0xc89070], fog: [0x8a6a6a, 200, 700], hemi: [0xffe0d0, 0x8a5a4a, 0.75], sun: 0xffd8c0, bg: '#8a6a6a', mtn: [0xa04a3a, 0x8a3e32, 0xb4583f], cloud: 0x6a6a80, curb: [0xffd23f, 0x5a2a2a], dragons: [{ body: 0x5a5aa8, belly: 0xffe08a, wing: 0x9fe7ff, horn: 0xfff1c4 }] },
+  { name: 'Sunset Savanna', rate: 2, sub: 'Sunset Savanna · golden grass and an acacia ridge', theme: 'meadow', seed: 199, lava: false, elev: [3, 14, 7],
+    cp: [[215, -20], [200, -130], [120, -200], [20, -170], [-50, -215], [-150, -200], [-210, -120], [-200, -20], [-140, 30], [-90, -20], [-30, 20], [-80, 90], [-180, 100], [-210, 180], [-150, 235], [-58, 200], [0, 110], [58, 200], [130, 235], [200, 190], [160, 110], [210, 60]],
+    short: [[-52, 185], [52, 185]], carves: [[0, 130, 13], [0, 142, 13], [0, 154, 13], [0, 166, 13], [0, 178, 13], [0, 190, 13], [0, 202, 13], [0, 214, 13], [0, 226, 13]],
+    alts: [{ name: 'ACACIA RIDGE', a: [200, -130], b: [20, -170], via: [[170, -225], [80, -238]], rise: 6, bw: 9, perk: 'pads' }],
+    boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.45,
+    sky: [0x6a5aa8, 0xff9a6a, 0xffd08a], fog: [0xffc898, 240, 800], hemi: [0xffe0c0, 0x8a7a4a, 0.85], sun: 0xffd0a0, bg: '#ffc898', mtn: [0xc88a5a, 0xb87a4f, 0xd89a6a], cloud: 0xffe0d0, curb: [0xff7a2f, 0xfff0d6], dragons: [{ body: 0xffa23a, belly: 0xfff0c0, wing: 0xff5a7a, horn: 0xfff1c4 }] }
 ];
 let LAPS = 3, itemsOn = true, GS = null;          // GS: your saved Options (set up with the menu)
 const N = 900, HW = 13, WALL = HW + 8, LAVA_EDGE = HW + 6.5;
@@ -710,6 +746,12 @@ function snowDino() {
   for (const s of [-1, 1]) mk(G.cyl, 0x8a5a3a, { x: s * 1.4, y: 3.2, rz: s * 1.0, sx: 0.08, sy: 1.6, sz: 0.08, o: 0, p: g });
   return g;
 }
+// underground props: glowing gems and mushrooms (unlit, so they shine in the dark), and stalagmites
+function glowCrystal() { const g = new THREE.Group(), cs = [[0x4fe0ff, 0x9b7bff], [0xff5ad1, 0xffd23f], [0x7affc0, 0x4fa8ff]][Math.floor(R() * 3)]; mk(G.ico, 0x2a2440, { y: 0.4, sx: 2.4, sy: 0.9, sz: 2.2, p: g });
+  for (let i = 0; i < 5; i++) mk(G.ico, bm(cs[i % 2]), { x: rr(-1.2, 1.2), y: rr(1.4, 2.6), z: rr(-1.2, 1.2), sx: 0.5, sy: rr(1.6, 3.4), sz: 0.5, rx: rr(-0.5, 0.5), rz: rr(-0.5, 0.5), p: g, o: 0.05 }); return g; }
+function glowShroom() { const g = new THREE.Group(), c = [0x6affd8, 0xff7af0, 0xffd23f, 0x9fe7ff][Math.floor(R() * 4)];
+  for (let i = 0; i < 3; i++) { const h = rr(1.4, 3.4), x = rr(-1.4, 1.4), z = rr(-1.4, 1.4), r = rr(0.8, 1.6); mk(G.cyl, 0xe8e0f0, { x, y: h / 2, z, sx: 0.25 * r, sy: h, sz: 0.25 * r, p: g, o: 0 }); mk(G.sph, bm(c), { x, y: h, z, sx: r, sy: r * 0.55, sz: r, p: g, o: 0.05 }); } return g; }
+function stalag() { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const h = rr(4, 13); mk(G.cone, i % 2 ? 0x4a3f63 : 0x3a3052, { x: rr(-1.5, 1.5), y: h / 2, z: rr(-1.5, 1.5), sx: rr(1, 2), sy: h, sz: rr(1, 2), p: g, o: 0.06 }); } return g; }
 function iceSpire() { const g = new THREE.Group(); mk(G.sph, 0xffffff, { sx: 2.6, sy: 0.9, sz: 2.6, o: 0.03, p: g }); for (let i = 0; i < 4; i++) mk(G.ico, i % 2 ? 0x9fe7ff : 0xd8f6ff, { x: rr(-1, 1), y: rr(1.6, 2.6), z: rr(-1, 1), sx: 0.6, sy: rr(2, 3.4), sz: 0.6, rx: rr(-0.4, 0.4), rz: rr(-0.4, 0.4), o: 0.06, p: g }); return g; }
 function snowRock() { const g = rock(0xa9b8cc, 0xc3cfde); mk(G.sph, 0xffffff, { y: 2.1, sx: 1.8, sy: 0.5, sz: 1.5, o: 0.03, p: g }); return g; }
 // cloud kingdom
@@ -839,7 +881,7 @@ function buildTerrain() {
   const H = TER.h = new Float32Array(n * n);
   // every road sample (main loop + side roads) with its height, half-width and how wide its shoulder is
   const RX = [], RZ = [], RY = [], RW = [], RS = [];
-  for (let i = 0; i < N; i++) { RX.push(PX[i]); RZ.push(PZ[i]); RY.push(Y[i]); RW.push(HWA[i]); RS.push(W.bridge && W.bridge[i] ? 0.1 : 1); }
+  for (let i = 0; i < N; i++) { RX.push(PX[i]); RZ.push(PZ[i]); RY.push(Y[i]); RW.push(HWA[i]); RS.push((W.bridge && W.bridge[i]) || (W.titanRoad && W.titanRoad[i]) ? 0.1 : 1); }
   for (const a of W.alts) for (let i = 0; i < a.n; i++) { RX.push(a.x[i]); RZ.push(a.z[i]); RY.push(a.y[i]); RW.push(a.bw); RS.push(a.shelf); }
   // bucket the samples so nearest-road lookups are quick
   const B = 30, bk = new Map(), key = (a, b) => a * 10007 + b;
@@ -911,7 +953,9 @@ function hitCols(k) {
     if (d2 > rr2 * rr2 || d2 < 1e-6) continue;
     const d = Math.sqrt(d2), nx = dx / d, nz = dz / d; k.x = c.x + nx * rr2; k.z = c.z + nz * rr2;
     let vx = Math.sin(k.h), vz = Math.cos(k.h); const on = -(vx * nx + vz * nz);
-    if (on > 0) { vx += nx * on * 1.4; vz += nz * on * 1.4; k.h = k.vh = Math.atan2(vx, vz); k.speed *= 1 - 0.55 * on; }
+    // head-on: a quick tumble backwards, then carry on the way you were going; glancing: slide along it
+    if (on > 0.75) { if (k.speed > 14 && !(k.tumble > 0)) { k.tumble = 0.6; k.vy = Math.max(k.vy, 5); k.onGround = false; } k.speed = Math.min(k.speed * 0.3, 8); k.x += nx * 1.2; k.z += nz * 1.2; }
+    else if (on > 0) { vx += nx * on; vz += nz * on; k.h = k.vh = Math.atan2(vx, vz); k.speed *= 1 - 0.45 * on; }
     if (k.bumpCD <= 0 && on > 0.2) { k.bumpCD = 0.4; k.squash = 1; k.drifting = false; burst(k.x - nx, k.alt + 1, k.z - nz, 8, [0xfff3e0, 0xffd23f], 6, 0.4, 0.3, P1); if (k === player && !k.isAI) { sfx(140, 60, 0.15, 'square', 0.06); shake = 0.25; buzz(30); } }
   }
 }
@@ -1433,6 +1477,16 @@ const THEMES = {
     corner: () => R() < 0.5 ? [pastelCrystal(), rr(1, 1.5), 1.8] : [candyTree(), rr(1, 1.4), 1.2],
     farProp: () => R() < 0.5 ? candyTree() : cloudTuft(), stage: () => [cloudTuft(), candyTree(), pastelCrystal()] }
 };
+THEMES.cave = Object.assign({}, THEMES.ice, { haz: 'ice', gtex: () => TEX.basalt2, ftex: () => TEX.basalt, road: () => TEX.basalt, roadCol: 0xc8bcff,
+  ground: (nz, h) => h < -0.5 ? [0.55, 0.45, 0.32] : [0.71 + nz * 0.02, 0.22, clamp(0.26 + h * 0.004 + nz * 0.04, 0.18, 0.36)],
+  pole: 0x5a4a7a, stage: 0x3a3050, dust: [0x8a7aa8, 0x9fe7ff], off: () => 0x5a4a7a, gust: 0x9fe7ff, map: '#d8ccff', drip: 0x9fe7ff,
+  bubble: 0x9fe7ff, arch: 'ice', bone: 0xd8ccff, skull: false, snow: false, sparkle: true, cave: true, volc: null,
+  corner: () => R() < 0.5 ? [glowCrystal(), rr(1.2, 1.8), 1.8] : [stalag(), rr(1, 1.6), 2.4],
+  scatter: r => r < 0.3 ? [glowCrystal(), rr(1, 1.8), 1.8] : r < 0.55 ? [stalag(), rr(1, 1.8), 2.4] : r < 0.8 ? [glowShroom(), rr(1, 1.8), 1.2] : [rock(0x4a4060, 0x5a5070), rr(1, 1.6), 2.2],
+  farProp: () => R() < 0.6 ? stalag() : glowCrystal(), stage: () => [glowCrystal(), glowShroom(), stalag()] });
+THEMES.cavelava = Object.assign({}, THEMES.lava, { cave: true, volc: null, gtex: () => TEX.basalt2, road: () => TEX.basalt,
+  corner: () => [R() < 0.5 ? stalag() : R() < 0.5 ? spike() : crystal(), rr(1, 1.4), 2.6], farProp: () => R() < 0.5 ? stalag() : pillar(), stage: () => [crystal(), stalag(), pillar()] });
+THEMES.titan = Object.assign({}, THEMES.jungle, { pit: true, haz: 'swamp', hazY: HAZ_TAR, far: -8, carve: -8, ftex: () => TEX.swamp, volc: null, skull: false });
 let thm = THEMES.meadow;
 const mapC = $('#map'), mg = mapC.getContext('2d');
 const mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = 300;
@@ -1533,6 +1587,52 @@ function secPaint(sn, col) {
     if (sn === 4) { g.globalAlpha = .8; g.lineWidth = 6; for (const x0 of [6, w - 18]) { g.beginPath(); for (let y = 0; y <= h; y += 16) g.lineTo(x0 + ((y / 16) % 2 ? 12 : 0), y); g.stroke(); } } // zigzags
   }, true);
 }
+// Titan's Back: the road climbs the tail, runs along the spine and drops off the shoulders
+function titanProfile(t) { return t < 0.12 ? smooth(-0.28, 0.12, t) : t > 0.86 ? 1 - smooth(0.86, 1.16, t) : 0.94 + 0.06 * Math.sin(Math.PI * (t - 0.12) / 0.74); }
+function titanAt(x, z) { const T = world.titan, ax = T.a[0], az = T.a[1], dx = T.b[0] - ax, dz = T.b[1] - az, L2 = dx * dx + dz * dz, t = ((x - ax) * dx + (z - az) * dz) / L2, lat = ((x - ax) * dz - (z - az) * dx) / Math.sqrt(L2); return { t, lat }; }
+function titanHeights() {
+  const T = world.titan;
+  for (let i = 0; i < N; i++) { const { t, lat } = titanAt(PX[i], PZ[i]); if (t < -0.3 || t > 1.18 || Math.abs(lat) > 40) continue;
+    const pr = titanProfile(t), w = 1 - smooth(24, 40, Math.abs(lat)); Y[i] = lerp(Y[i], Math.max(Y[i], 3 + T.h * pr), w); if (pr * w > 0.3) W.titanRoad[i] = 1; }
+}
+function buildTitan() {
+  const T = world.titan, ax = T.a[0], az = T.a[1], dx = T.b[0] - ax, dz = T.b[1] - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz);
+  const skin = tm(0x6a8fe8), skin2 = tm(0x587ad8), belly = tm(0xffe0b8), plate = tm(0xff7a2f), plate2 = tm(0xffc84a);
+  const at = t => [ax + dx * t, az + dz * t];
+  // body: overlapping blobs whose tops sit just under the road
+  for (let t = -0.26; t <= 1.12; t += 0.025) { const pr = titanProfile(t), [x, z] = at(t), [ni, nd] = nearestIdx(x, z), top = (nd < 30 && W.titanRoad[ni] ? Y[ni] : 3 + T.h * pr) - 0.8, r = 7 + 19 * Math.min(1, pr * 1.15), sy = (top + 9) / 2;
+    if (top < -0.5) continue; mk(G.sphL, (Math.round(t * 40) % 3) ? skin : skin2, { x, y: top - sy, z, sx: r, sy, sz: r * 1.05, ry: yaw, p: WG, o: 0.04 }); }
+  // legs and belly
+  for (const t of [0.2, 0.74]) for (const sd of [1, -1]) { const [x, z] = at(t); mk(G.cyl, skin2, { x: x + uz * sd * 17, y: 0, z: z - ux * sd * 17, sx: 6, sy: 18, sz: 6, p: WG, o: 0.04 }); mk(G.sph, belly, { x: x + uz * sd * 17 + ux * 4, y: -8, z: z - ux * sd * 17 + uz * 4, sx: 7, sy: 3, sz: 8, p: WG }); }
+  // tail curling down into the swamp behind the climb
+  { let [x, z] = at(-0.26), y = 3, r = 6; for (let k = 0; k < 14; k++) { x -= ux * 7 + uz * k * 0.9; z -= uz * 7 - ux * k * 0.9; y -= 0.5; r *= 0.9; mk(G.sphL, k % 2 ? skin : skin2, { x, y, z, sx: r, sy: r * 0.8, sz: r, p: WG, o: 0.04 }); } }
+  // neck rising off the shoulders to a big sleepy head, off to the outside of the course
+  { const [sx, sz] = at(1.06), side = -1; let x = sx, z = sz, y = 3 + T.h * 0.6, r = 9; const head = new THREE.Group();
+    for (let k = 0; k < 16; k++) { x += ux * 3.2 + uz * side * 3.6; z += uz * 3.2 - ux * side * 3.6; y += 2.4 - k * 0.06; r = Math.max(5.2, r * 0.97); mk(G.sphL, k % 2 ? skin : skin2, { x, y, z, sx: r, sy: r, sz: r, p: WG, o: 0.04 }); }
+    head.position.set(x + ux * 6, y + 3, z + uz * 6); head.rotation.y = yaw + 0.6; WG.add(head); W.titanHead = head; W.titanHeadY = y + 3;
+    mk(G.sph, skin, { sx: 9, sy: 7, sz: 12, p: head, o: 0.05 }); mk(G.sph, skin2, { z: 9, y: -1, sx: 7, sy: 5, sz: 6, p: head, o: 0.05 });
+    for (const s2 of [1, -1]) { mk(G.box, 0x3a2440, { x: s2 * 6.4, y: 2, z: 4, sx: 0.5, sy: 0.7, sz: 4, ry: s2 * 0.25, p: head }); mk(G.sph, 0x2a3a7a, { x: s2 * 2.4, y: 0.5, z: 14.5, sx: 0.8, sy: 0.6, sz: 0.5, p: head }); } }
+  // stegosaur plates down the spine, either side of the road: solid, with gaps
+  for (let i = 0; i < N; i += 7) { if (!W.titanRoad[i] || !W.titanRoad[(i + 7) % N] || !W.titanRoad[(i - 7 + N) % N]) continue;
+    for (const sd of [1, -1]) { const o = sd * (HWA[i] + 3.4), x = PX[i] + NX[i] * o, z = PZ[i] + NZ[i] * o, big = (i / 7) % 2;
+      mk(G.cone, big ? plate : plate2, { x, y: Y[i] + (big ? 3.4 : 2.4), z, sx: big ? 3.2 : 2.4, sy: big ? 8 : 5.5, sz: 0.7, ry: TH[i] + Math.PI / 2, p: WG, o: 0.05 }); W.cols.push({ x, z, r: 2.1, y: Y[i] }); } }
+}
+// underground: a rock ceiling with stalactites and glowing gems, propped up by columns
+function buildCave() {
+  const R0 = 760, H0 = 125, cx = W.cx || 0, cz = W.cz || 0, rockC = world.mtn[0];
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 14, 0, TAU, 0, Math.PI / 2), new THREE.MeshToonMaterial({ color: rockC, gradientMap: grad, side: THREE.BackSide }));
+  dome.scale.set(R0, H0, R0); dome.position.set(cx, -2, cz); WG.add(dome);
+  const ceil = (x, z) => { const d = Math.hypot(x - cx, z - cz) / R0; return d >= 1 ? 0 : H0 * Math.sqrt(1 - d * d) - 2; };
+  const gem = [0x4fe0ff, 0xff5ad1, 0x9b7bff, 0xffd23f];
+  for (let n = 0; n < 220; n++) { const a = rr(0, TAU), d = Math.sqrt(R()) * 690, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, cy = ceil(x, z), L = rr(8, 34), w = rr(2.5, 7);
+    if (cy - L < 46) continue;                                                   // keep the air above the road clear for gliding
+    mk(G.cone, n % 3 ? rockC : world.mtn[1], { x, y: cy - L / 2, z, sx: w, sy: L, sz: w, rx: Math.PI, p: WG, o: 0.04 });
+    if (n % 4 === 0) mk(G.ico, bm(gem[n % 4 === 0 ? (n / 4) % 4 | 0 : 0]), { x, y: cy - L - 1.2, z, sx: 1.2, sy: 2.4, sz: 1.2, p: WG }); }
+  for (let n = 0; n < 60; n++) { const a = rr(0, TAU), d = rr(80, 680), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (nearestDist(x, z) < HW + 30) continue;
+    const cy = ceil(x, z), r = rr(5, 11); if (cy < 30) continue; mk(G.cyl, n % 2 ? rockC : world.mtn[2], { x, y: cy / 2, z, sx: r, sy: cy + 4, sz: r * 1.1, p: WG, o: 0.04 });
+    mk(G.cone, rockC, { x, y: 4, z, sx: r * 1.8, sy: 10, sz: r * 1.8, p: WG }); mk(G.cone, rockC, { x, y: cy - 5, z, sx: r * 1.8, sy: 10, sz: r * 1.8, rx: Math.PI, p: WG });
+    if (n % 3 === 0) addCol(x, z, r + 1); }
+}
 function buildWidths() {
   // how hard the road is bending here (looking a little ahead, so it opens up before you turn in)
   let t = new Float32Array(N);
@@ -1552,7 +1652,7 @@ function buildWorld(wi) {
   if (WG) scene.remove(WG);
   WG = new THREE.Group(); scene.add(WG);
   for (const k in W) if (Array.isArray(W[k])) W[k].length = 0;
-  W.icy = new Uint8Array(N); W.bridge = new Uint8Array(N); W.wall = null;
+  W.icy = new Uint8Array(N); W.bridge = new Uint8Array(N); W.wall = null; W.titanRoad = new Uint8Array(N); W.titanHead = null;
   // track centre line
   const curve = new THREE.CatmullRomCurve3(world.cp.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
   const pts = curve.getSpacedPoints(N);
@@ -1566,11 +1666,12 @@ function buildWorld(wi) {
   trackLen = DIST[N];
   buildWidths();
   { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < N; i++) { x0 = Math.min(x0, PX[i]); x1 = Math.max(x1, PX[i]); z0 = Math.min(z0, PZ[i]); z1 = Math.max(z1, PZ[i]); } W.cx = (x0 + x1) / 2; W.cz = (z0 + z1) / 2; W.rad = Math.max(x1 - x0, z1 - z0) / 2; }
-  sun.intensity = world.stars ? 0.45 : 0.7;
+  sun.intensity = world.dark ? 0.35 : world.stars ? 0.45 : 0.7; W.flash = 0;
   if (world.store) { HWA.fill(HW); SEC.fill(0); for (let i = 0; i < N; i++) Y[i] = storeFloor(PX[i], PZ[i]); buildStore(); mapPaths(); return; }
   // elevation: rolling hills, the whole road rides on a raised causeway
   const [eb, ea1, ea2] = world.elev, p1 = rr(0, TAU), p2 = rr(0, TAU);
   for (let i = 0; i < N; i++) { const d = DIST[i] / trackLen; Y[i] = eb + ea1 * (0.5 + 0.5 * Math.sin(TAU * 2 * d + p1)) + ea2 * (0.5 + 0.5 * Math.sin(TAU * 5 * d + p2)); }
+  if (world.titan) titanHeights();
   // jump ramps on straights, with a dip after them so the air feels big
   const nearIdx = (x, z) => mainNear(x, z)[0];
   const SA = nearIdx(...world.short[0]), SB = nearIdx(...world.short[1]);
@@ -1586,6 +1687,7 @@ function buildWorld(wi) {
   for (let f = 0.5; f < 0.97 && rollers.length < 2; f += 0.01) {
     const i = Math.floor(N * f); if ([0, 1, 2, 3].some(n => busy(f + n * 0.02)) || (i > SA - 60 && i < SB + 30) || nearFork(i) || nearFork(i + 40) || nearFork(i + 80)) continue;
     let ok = true; for (let k = 0; k < 80; k++) if (Math.abs(wrapA(TH[(i + k) % N] - TH[i])) > 0.45) { ok = false; break; }
+    if (W.titanRoad[i] || W.titanRoad[(i + 90) % N]) ok = false;
     if (ok && rollers.every(r => Math.abs(r - i) > 200)) rollers.push(i);
   }
   if (rollers.length < 2) for (let f = 0.12; f < 0.4 && rollers.length < 2; f += 0.01) { const i = Math.floor(N * f); if (!busy(f) && !busy(f + 0.04) && !(i > SA - 60 && i < SB + 30) && !nearFork(i) && !nearFork(i + 80) && rollers.every(r => Math.abs(r - i) > 200)) rollers.push(i); }
@@ -1596,6 +1698,7 @@ function buildWorld(wi) {
     if (f > 0.36 && f < 0.6) continue;
     const i = Math.floor(N * f); if (busy(f) || busy(f + 0.04) || (i > SA - 40 && i < SB + 20) || rollers.some(r => i > r - 30 && i < r + 110) || nearFork(i) || nearFork(i + 44)) continue;
     let ok = true; for (let k = 0; k < 38; k++) if (Math.abs(wrapA(TH[(i + k) % N] - TH[i])) > 0.33) { ok = false; break; }
+    if (W.titanRoad[i] || W.titanRoad[(i + 50) % N]) ok = false;
     if (ok && tramps.every(t => Math.abs(t - i) > 160)) tramps.push(i);
     if (tramps.length >= 2) break;
   }
@@ -1603,6 +1706,7 @@ function buildWorld(wi) {
   if (!tramps.length) for (let f = 0.12; f < 0.93 && !tramps.length; f += 0.01) {
     const i = Math.floor(N * f); if (busy(f) || (i > SA - 40 && i < SB + 20) || rollers.some(r => i > r - 30 && i < r + 110) || nearFork(i) || nearFork(i + 44)) continue;
     let ok = true; for (let k = 0; k < 34; k++) if (Math.abs(wrapA(TH[(i + k) % N] - TH[i])) > 0.5) { ok = false; break; }
+    if (W.titanRoad[i] || W.titanRoad[(i + 50) % N]) ok = false;
     if (ok) tramps.push(i);
   }
   for (const i of tramps) { let mn = 99; for (let k = 6; k < 44; k++) mn = Math.min(mn, Y[(i + k) % N]); const depth = clamp(mn - 1.2, 0, 5); for (let k = 6; k < 44; k++) Y[(i + k) % N] -= depth * Math.sin(Math.PI * (k - 6) / 38); }
@@ -1760,7 +1864,7 @@ function buildWorld(wi) {
     const nearRamp = i => [SA, ...tramps].some(r => { const d = ((i - r) % N + N) % N; return d < 48 || d > N - 30; }) || Math.min(((i - SB) % N + N) % N, ((SB - i) % N + N) % N) < 12;
     for (let i = 0; i < N; i++) { const t = turn(i); if (Math.abs(t) < 0.5) continue; const j = (i - 10 + N) % N, k2 = (i + 18) % N, inside = Math.sign((PX[k2] - PX[j]) * NX[j] + (PZ[k2] - PZ[j]) * NZ[j]); for (let q = -4; q < 46; q++) guard[(i + q) % N] = -inside; }
     for (let i = 0; i < N; i += 2) {
-      const sd = guard[i]; if (!sd || W.bridge[i] || nearRamp(i) || (W.wall && W.wall[sd > 0 ? 0 : 1][i])) continue;
+      const sd = guard[i]; if (!sd || W.bridge[i] || W.titanRoad[i] || nearRamp(i) || (W.wall && W.wall[sd > 0 ? 0 : 1][i])) continue;
       const o = sd * (HWA[i] + 3.2), x = PX[i] + NX[i] * o, z = PZ[i] + NZ[i] * o, xo = PX[i] + NX[i] * (o + sd * 7), zo = PZ[i] + NZ[i] * (o + sd * 7);
       if (W.alts.length && inAlt(x, z, 5)) continue;
       const so = surfaceAt(xo, zo); if (!so.haz && so.h > Y[i] - 2.5) continue;                 // only where there's a drop or a hazard beyond
@@ -1798,7 +1902,9 @@ function buildWorld(wi) {
     } else if (thm.haz === 'sky') {
       if (terrainH(x, z) < hz + 0.5) { if (r < 0.35) place(cloudTuft(R() < 0.5 ? 0xffffff : 0xffeaf6), x, z, rr(1.4, 2.4)); }
       else if (r < 0.35) place(candyTree(), x, z, rr(1, 1.5), 1.2); else if (r < 0.6) place(pastelCrystal(), x, z, rr(1, 1.5), 1.8); else if (r < 0.8) place(cloudTuft(), x, z, rr(0.8, 1.2)); else place(shroom(), x, z, rr(1, 1.5), 1);
-    } else { const [o, sc, cr] = thm.scatter(r); place(o, x, z, sc, cr); }
+    } else if (thm.pit && terrainH(x, z) < hz + 0.5) { continue; }
+    else if (world.shroomy && r < 0.4) place(shroom(), x, z, rr(2.2, 4.4), 2.8);
+    else { const [o, sc, cr] = thm.scatter(r); place(o, x, z, sc, cr); }
   }
   for (let n = 0; n < 70; n++) {
     const a = rr(0, TAU), d = rr(290, 470), x = Math.cos(a) * d, z = Math.sin(a) * d * 0.85;
@@ -1824,6 +1930,8 @@ function buildWorld(wi) {
       WG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 24, 3 - (s % 3) * 0.4, 6), bm(s % 2 ? 0xffa23a : 0xff7a1f)));
     }
   }
+  if (thm.cave) buildCave();
+  if (world.titan) buildTitan();
   if (world.stars) {
     const sp = []; for (let i = 0; i < 900; i++) { const a = rr(0, TAU), e = rr(0.12, 1.45), r = 1100; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
@@ -2341,7 +2449,7 @@ function bustBucket(b, by) { window.__busts = (window.__busts || 0) + 1;
 }
 function tarHit(k, by) {
   if (k.star > 0 || k.rescue || k.dunk > 0 || (k.finished && k !== player)) return false;
-  k.tar = 4; k.speed *= 0.75; k.drifting = false; k.aiDrift = false;
+  k.tar = 3.2; k.speed *= 0.75; k.drifting = false; k.aiDrift = false;
   burst(k.x, k.alt + 2.4, k.z, 30, [0x1a1418, 0x3a2a20, 0x5a4636], 11, 0.8, 0.45, P1); noise(0.3, 0.12, 400);
   if (Math.hypot(k.x - camera.position.x, k.z - camera.position.z) < 90) comic(k.x, k.alt + 3.2, k.z, 'GLOOP!', 0x5a4636);
   if (k === player && !k.isAI) { tarScreen(); sfx(140, 50, 0.5, 'sawtooth', 0.06); toast("Tarred! Can't see!"); }
@@ -2825,6 +2933,7 @@ function updateRacer(k, inp, dt) {
   k.landT = (k.landT ?? 9) + dt;
   if (k.drifting) { k.charge += dt * (0.85 + 0.95 * Math.max(0, inp.steer * k.driftDir)); const l = lvlOf(k.charge); if (l > k.lvl) { k.lvl = l; if (me) sfx(600 + l * 200, 900 + l * 250, 0.1, 'sine', 0.04); } }
   if (k.kidHopCD > 0) k.kidHopCD -= dt;
+  if (k.tumble > 0) k.tumble -= dt;
   if (k.tar > 0) { k.tar -= dt; if (Math.random() < 0.5) P1.spawn(k.x + rnd(-1, 1), k.alt + 2.6, k.z + rnd(-1, 1), 0, -3, 0, 0.6, 0.3, 0x1a1418, 0); }
   if (k.spin > 0) { k.spin -= dt; if (k.oiled > 0) { k.oiled -= dt; k.speed *= 1 - 0.55 * dt; k.spinAng += dt * 17; if (Math.random() < 0.6) P1.spawn(k.x, k.alt + 0.2, k.z, rnd(-2, 2), rnd(0.5, 2), rnd(-2, 2), 0.4, 0.3, 0x9b7bff, 6); } else { k.speed *= 1 - 2.2 * dt; k.spinAng += dt * 14; } }
   else if (k.dunk <= 0) {
@@ -2842,7 +2951,7 @@ function updateRacer(k, inp, dt) {
   const top = (world.store ? storePhys(k, dt) : 1) * (k.tar > 0 ? 0.88 : 1) * k.maxSpeed * (k.offroad && !boosting && grounded ? 0.5 : 1) * (boosting ? k.bmul : 1) * k.rubber * (1 + Math.max(0, -slope) * (thm.pit ? 0.45 : 0.8) - Math.max(0, slope) * 0.35);
   if (k.spin <= 0 && k.dunk <= 0 && !k.launched) {
     if (boosting) k.speed = Math.min(top, k.speed + 70 * dt);
-    else if (inp.throttle > 0) { if (k.speed < top) k.speed = Math.min(top, k.speed + k.accel * dt * (1 - 0.45 * clamp(k.speed / top, 0, 1))); }
+    else if (inp.throttle > 0 && !(k.tumble > 0)) { if (k.speed < top) k.speed = Math.min(top, k.speed + k.accel * dt * (1 - 0.45 * clamp(k.speed / top, 0, 1))); }
     else if (inp.throttle < 0) k.speed = Math.max(-14, k.speed - (k.speed > 0 ? 45 : 16) * dt);
     else k.speed *= 1 - 0.9 * dt;
   }
@@ -3374,17 +3483,19 @@ function updateHUD() {
 }
 
 /* ---------- menu ---------- */
-// ---- Grand Prix: four cups of three tracks, points for every place, trophies saved, each cup unlocks the next ----
+// ---- Grand Prix: six cups of three tracks, points for every place, trophies saved, each cup unlocks the next ----
 const CUPS = [
   { name: 'Hatchling Cup', icon: '🥚', tracks: [0, 3, 2] },
   { name: 'Fossil Cup', icon: '🦴', tracks: [6, 7, 8] },
   { name: 'Fire Cup', icon: '🔥', tracks: [1, 9, 5] },
-  { name: 'Star Cup', icon: '⭐', tracks: [4, 10, 11] }];
+  { name: 'Star Cup', icon: '⭐', tracks: [4, 10, 11] },
+  { name: 'Underground Cup', icon: '⛏️', tracks: [13, 14, 15], need: 0 },
+  { name: 'Titan Cup', icon: '🦕', tracks: [18, 17, 16], need: 4 }];
 const PTS = [10, 8, 6, 4, 2, 1], TROC = ['#ffd23f', '#dfe6f2', '#e0915a'];
 let mode = 'gp', cupSel = 0, gp = null, cupProg = {};
 try { cupSel = +(localStorage.getItem('dinoCup') || 0) || 0; } catch (e) { }
 try { mode = localStorage.getItem('dinoMode') || 'gp'; cupProg = JSON.parse(localStorage.getItem('dinoCups') || '{}'); } catch (e) { }
-const cupOpen = i => i === 0 || kids || !!cupProg[i - 1];
+const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || kids || !!cupProg[cupNeed(i)];
 const trophySvg = (place, sz = 22) => `<svg class="tro" viewBox="0 0 100 100" width="${sz}" height="${sz}"><path d="M28 12h44v22c0 16-10 28-22 28S28 50 28 34z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><path d="M28 20H14c0 14 6 20 16 22M72 20h14c0 14-6 20-16 22" fill="none" stroke="#3a2440" stroke-width="6"/><path d="M44 62h12v14H44zM30 76h40v12H30z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><text x="50" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#3a2440">${place}</text></svg>`;
 function cupSub(i) { const c = CUPS[i]; return `${c.icon} ${c.name} · ${c.tracks.map(t => `${WORLDS[t].name} ${'★'.repeat(WORLDS[t].rate)}`).join(' → ')} · points for every place`; }
 const RATE_W = ['', 'Easy', 'Medium', 'Tricky', 'Hard', 'Expert'], RATE_C = ['', '#5fcf6a', '#9fd94a', '#ffd23f', '#ff8a2a', '#ff4d6c'];
@@ -3394,7 +3505,7 @@ const raceTracks = () => WORLDS.map((w, i) => i).filter(i => !WORLDS[i].store);
 // step to the next/previous cup or track (swipes, wheel); locked cups say no
 function stepWhere(d) {
   const nm = $('#wName');
-  if (mode === 'gp') { const n = cupSel + d; if (n < 0 || n >= CUPS.length) return; if (!cupOpen(n)) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🔒 Win a trophy in ${CUPS[n - 1].name} first`); return; } pickCup(n); }
+  if (mode === 'gp') { const n = cupSel + d; if (n < 0 || n >= CUPS.length) return; if (!cupOpen(n)) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🔒 Win a trophy in ${CUPS[cupNeed(n)].name} first`); return; } pickCup(n); }
   else { const L = raceTracks(), n = L.indexOf(wIdx) + d; if (n < 0 || n >= L.length) return; buildWorld(L[n]); LS.set('dinoTrack', L[n]); renderTrk(); }
   nm.classList.remove('pop'); void nm.offsetWidth; nm.classList.add('pop'); sfx(420, 700, 0.1, 'sine', 0.045); $('#wcard .swh').style.display = 'none';
 }
@@ -3436,12 +3547,12 @@ function showPodium() {
   const tro = $('#trophy'); let msg;
   if (pp <= 3) {
     tro.innerHTML = trophySvg(pp, 120).replace(/^<svg[^>]*>|<\/svg>$/g, ''); tro.classList.remove('hide');
-    const prev = cupProg[gp.cup], newly = !cupProg[gp.cup] && gp.cup < CUPS.length - 1;
+    const prev = cupProg[gp.cup], newly = !cupProg[gp.cup] ? CUPS.filter((c, i) => i > 0 && cupNeed(i) === gp.cup && !kids) : [];
     if (!prev || pp < prev.best) cupProg[gp.cup] = { best: pp, lv: Math.max(level, prev ? prev.lv : 0) }; else if (level > prev.lv) prev.lv = level;
     try { localStorage.setItem('dinoCups', JSON.stringify(cupProg)); } catch (e) { }
-    msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly ? ` ${CUPS[gp.cup + 1].icon} ${CUPS[gp.cup + 1].name} unlocked!` : gp.cup === CUPS.length - 1 && pp === 1 ? ' You beat the whole Grand Prix!' : ''}`;
+    msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly.length ? ' ' + newly.map(c => `${c.icon} ${c.name}`).join(' and ') + ' unlocked!' : pp === 1 && CUPS.every((c, i) => cupProg[i]) ? ' You beat the whole Grand Prix!' : ''}`;
     arp([523, 659, 784, 1047, 1319, 1568], 0.1, 'triangle', 0.06); confetti(pp === 1 ? 90 : 50);
-  } else { tro.classList.add('hide'); msg = `You finished ${pp}${ORD[pp - 1]}. Finish in the top 3 for a trophy${gp.cup < CUPS.length - 1 && !cupProg[gp.cup] ? ' and to unlock the next cup' : ''}!`; sfx(400, 300, 0.3, 'triangle', 0.05); }
+  } else { tro.classList.add('hide'); msg = `You finished ${pp}${ORD[pp - 1]}. Finish in the top 3 for a trophy${!cupProg[gp.cup] && CUPS.some((c, i) => i > 0 && cupNeed(i) === gp.cup) ? ' and to unlock the next cup' : ''}!`; sfx(400, 300, 0.3, 'triangle', 0.05); }
   $('#podMsg').textContent = msg;
   $('#podTable').innerHTML = st.map((k, i) => `<tr class="${k === player ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${k.def.color}"></i>${k.def.name}</td><td>${gp.pts[k.def.name]} pts</td></tr>`).join('');
   const pd = $('#podium'); pd.inert = false; pd.classList.remove('hide');
@@ -3601,7 +3712,7 @@ function toMenu() {
   $('#menu').inert = false; gp = null; $('#podium').classList.add('hide');
   raceState = 'menu'; hud.classList.add('hide'); $('#touch').classList.add('hide'); $('#results').classList.add('hide'); $('#menu').classList.remove('hide'); linesEl.style.opacity = 0;
   clearRaceStuff();
-  racers.forEach((k, i) => { k.x = (i - (racers.length - 1) / 2) * 5.6; k.z = SHOW_Z; k.h = 0; k.alt = 0; k.gh = 0; k.vy = 0; k.onGround = true; k.launched = false; k.gliding = false; k.holding = false; k.hop = false; k.gvy = 0; k.trick = false; k.trickAng = 0; k.speed = 0; k.spin = 0; k.oiled = 0; k.tar = 0; k.spinAng = 0; k.drifting = false; k.boost = 0; k.offroad = false; k.item = null; k.ammo = 0; k.roll = 0; k.dunk = 0; k.star = 0; k.slip = 0; k.goo = 0; k.blind = 0; k.hasBag = false; k.got = []; k.vh = 0; k.next = null; k.nroll = 0; });
+  racers.forEach((k, i) => { k.x = (i - (racers.length - 1) / 2) * 5.6; k.z = SHOW_Z; k.h = 0; k.alt = 0; k.gh = 0; k.vy = 0; k.onGround = true; k.launched = false; k.gliding = false; k.holding = false; k.hop = false; k.gvy = 0; k.trick = false; k.trickAng = 0; k.speed = 0; k.spin = 0; k.oiled = 0; k.tar = 0; k.tumble = 0; k.spinAng = 0; k.drifting = false; k.boost = 0; k.offroad = false; k.item = null; k.ammo = 0; k.roll = 0; k.dunk = 0; k.star = 0; k.slip = 0; k.goo = 0; k.blind = 0; k.hasBag = false; k.got = []; k.vh = 0; k.next = null; k.nroll = 0; });
   shopEl.classList.add('hide'); item2El.classList.add('hide'); item2El.dataset.k = ''; document.body.classList.remove('store'); revEl.classList.add('hide'); revEl.dataset.k = '';
   if (engGain) engGain.gain.value = 0;
 }
@@ -3695,7 +3806,7 @@ function visRacer(k, dt) {
   else pitch = clamp(-k.vy * 0.03, -0.35, 0.35);
   if (k.trick) k.trickAng = Math.min(TAU, k.trickAng + dt * 11);
   k.pitchVis = lerp(k.pitchVis || 0, pitch, Math.min(1, 10 * dt));
-  m.vis.rotation.x = k.pitchVis + k.trickAng + (k.boost > 0 ? -0.04 : 0);
+  m.vis.rotation.x = k.pitchVis + k.trickAng + (k.boost > 0 ? -0.04 : 0) + (k.tumble > 0 ? -TAU * (1 - k.tumble / 0.6) : 0);
   k.squash = Math.max(0, k.squash - dt * 4); const s = 1 - Math.sin(k.squash * Math.PI) * 0.16;
   m.vis.scale.set(1 + (1 - s) * 0.6, s, 1 + (1 - s) * 0.6);
   for (const w of m.spin) w.rotation.x += k.speed * dt / 0.55;
@@ -3849,6 +3960,9 @@ function update(dt) {
     if ((thm.flies || world.flies) && Math.random() < dt * (world.stars ? 22 : 10)) P2.spawn(cx + rnd(-40, 40), cy + rnd(-4, 6), cz + rnd(-40, 40), rnd(-1, 1), rnd(-0.3, 0.6), rnd(-1, 1), 2.6, rnd(0.1, 0.16), Math.random() < 0.6 ? 0xdfff7a : 0xffd23f, 0);
   }
   if (thm.embers && !world.store && Math.random() < dt * 25) P2.spawn(camera.position.x + rnd(-40, 40), rnd(0.5, 3), camera.position.z + rnd(-40, 40), rnd(-1, 1), rnd(1.5, 4), rnd(-1, 1), rnd(1.5, 3), rnd(0.08, 0.16), Math.random() < 0.7 ? 0xff8a2a : 0xffd23f, -0.3);
+  if (world.storm && !world.store) { if (raceState === 'race' && Math.random() < dt * 0.1) { W.flash = 0.35; setTimeout(() => noise(1.4, 0.12, 160), 400 + Math.random() * 900); }
+    if (W.flash > 0) { W.flash -= dt; hemi.intensity = world.hemi[2] + Math.max(0, W.flash) * 4 * (Math.sin(T * 60) > -0.3 ? 1 : 0.3); } else hemi.intensity = world.hemi[2]; }
+  if (W.titanHead) W.titanHead.position.y = W.titanHeadY + Math.sin(T * 0.6) * 0.8;
   updateDragons(dt); updateBombs(dt); updateCastle(dt);
   for (const h of W.hints) h.rotation.z += dt * 2;
   for (const t of W.tars) if (Math.random() < dt * 4) P1.spawn(t.x + rnd(-t.r, t.r) * 0.6, 0.3, t.z + rnd(-t.r, t.r) * 0.6, 0, rnd(0.5, 1.5), 0, 0.8, rnd(0.4, 0.9), thm.bubble, 0, 0.8);
@@ -3963,7 +4077,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
