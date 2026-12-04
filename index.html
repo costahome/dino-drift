@@ -2705,9 +2705,9 @@ function locate(k, full) {
   // A lap counts when you roll over the line having been round the far half of the course.
   let d = pi - (k.pidx ?? pi); if (d > N / 2) d -= N; if (d < -N / 2) d += N;
   const prev = k.pidx ?? pi; k.pidx = pi;
-  if (pi > N * 0.3 && pi < N * 0.7) k.half = true;   // wide window, so a shortcut can't jump right over it
-  if (prev > N * 0.8 && pi < N * 0.2 && k.half && Math.abs(d) < 80) { k.lap++; k.half = false; onLap(k); }
-  else if (prev > N * 0.8 && pi < N * 0.2 && !k.half && k === player && !k.isAI && raceState === 'race' && !(k.lapWarnT > T)) { k.lapWarnT = T + 4; toast("Lap didn't count: you skipped part of the track"); }
+  if (pi > N * 0.2 && pi < N * 0.8) k.half = true;   // anywhere away from the finish counts: any route round, shortcuts and cross-country cuts included
+  if (prev > N * 0.8 && pi < N * 0.2 && k.half) { k.lap++; k.half = false; onLap(k); }
+  else if (prev > N * 0.8 && pi < N * 0.2 && !k.half && k === player && !k.isAI && raceState === 'race' && !(k.lapWarnT > T)) { k.lapWarnT = T + 4; toast("Lap didn't count: go round the course first"); }
   k.prog = k.lap * N + ((pi > N / 2 && !k.half) ? pi - N : pi);
 }
 // height of the road under a point, interpolated between samples; terrain off the road
