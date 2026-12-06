@@ -3576,6 +3576,17 @@ function mapPaths() {
   W.mpAlts = W.alts.map(a => { const q = new Path2D(); for (let i = 0; i < a.n; i++) i ? q.lineTo(a.x[i], a.z[i]) : q.moveTo(a.x[i], a.z[i]); return q; });
 }
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+// Ask the browser to keep saved progress (trophies, unlocks, options) even when the phone is low on storage.
+// Chrome on Android decides silently, with no pop-up; we ask on the first tap or key press and again after a cup is won.
+let savesKept = false;
+function keepSaves() {
+  try {
+    if (savesKept || !navigator.storage || !navigator.storage.persist) return;
+    navigator.storage.persisted().then(already => already || navigator.storage.persist()).then(ok => { savesKept = !!ok; }).catch(() => { });
+  } catch (e) { }
+}
+function keepSavesOnFirstInput() { removeEventListener('pointerdown', keepSavesOnFirstInput, true); removeEventListener('keydown', keepSavesOnFirstInput, true); keepSaves(); }
+addEventListener('pointerdown', keepSavesOnFirstInput, true); addEventListener('keydown', keepSavesOnFirstInput, true);
 let mapMode = (() => { try { return localStorage.getItem('dinoMap') || 'near'; } catch (e) { return 'near'; } })();
 function toggleMap() { mapMode = mapMode === 'near' ? 'all' : 'near'; try { localStorage.setItem('dinoMap', mapMode); } catch (e) { } mapC.classList.toggle('all', mapMode === 'all'); sfx(600, 900, 0.06, 'triangle', 0.04); }
 mapC.classList.toggle('all', mapMode === 'all');
@@ -3776,6 +3787,7 @@ function showPodium() {
     const prev = cupProg[gp.cup], before = unlockSnap();
     if (!prev || pp < prev.best) cupProg[gp.cup] = { best: pp, lv: Math.max(level, prev ? prev.lv : 0) }; else if (level > prev.lv) prev.lv = level;
     try { localStorage.setItem('dinoCups', JSON.stringify(cupProg)); } catch (e) { }
+    keepSaves();
     const after = unlockSnap(), newly = CUPS.filter((c, i) => after.c[i] && !before.c[i]), newR = DEFS.filter((d, i) => after.r[i] && !before.r[i]), newT = after.t.filter((v, i) => v && !before.t[i]).length;
     showUnlocks(newR, newly, newT);
     msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly.length || newR.length ? ' Unlocked: ' + newR.map(d => d.name).concat(newly.map(c => `${c.icon} ${c.name}`)).join(', ') + (newT ? ` and ${newT} new tracks` : '') + '!' : pp === 1 && CUPS.every((c, i) => cupProg[i]) ? ' You beat the whole Grand Prix!' : ''}`;
