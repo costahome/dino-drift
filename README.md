@@ -46,3 +46,7 @@ Works on phones (sideways or upright), tablets and desktop. On Android, open it 
 | C (hold) | Look behind |
 | V | Switch minimap view |
 | Esc | Pause |
+
+## Tests
+
+`node tests/menu-locks.test.js` checks the locked racer/track menus: Shopping Kart stays hidden, unlocked items come first, and arrows, swipes, keys and taps never select something locked. It needs Playwright and Chrome (set `CHROME` to the browser path if it isn't `/usr/bin/google-chrome`).

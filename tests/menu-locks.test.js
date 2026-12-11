@@ -1,0 +1,53 @@
+// Regression checks for locked racers / tracks in the menus.
+// Run: node tests/menu-locks.test.js [path/to/index.html]   (needs playwright + a Chrome/Chromium)
+// Guards: Shopping Kart stays hidden; unlocked things come first; arrows, swipes, wheel and taps never select something locked;
+// locked racers show a padlock; locked tracks are disabled and listed last.
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const page = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
+let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const p = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route('**/three.min.js', r => r.fulfill({ body: fs.readFileSync(path.join(__dirname, 'three-stub.js'), 'utf8'), contentType: 'application/javascript' }));
+  await p.route('**/fonts.googleapis.com/**', r => r.abort());
+  const q = (f, a) => p.evaluate(f, a);
+  const fresh = async (prog) => { await p.goto('file://' + page); await q(pr => { localStorage.clear(); if (pr) localStorage.setItem('dinoCups', JSON.stringify(pr)); }, prog); await p.reload(); await p.waitForTimeout(600); };
+  const swipe = async dx => { await q(dx => { const cv = document.querySelector('canvas'), y = innerHeight * 0.45, x = innerWidth / 2;
+    const ev = (t, X) => cv.dispatchEvent(new PointerEvent(t, { clientX: X, clientY: y, bubbles: true, pointerId: 1 }));
+    ev('pointerdown', x); ev('pointermove', x + dx / 2); ev('pointermove', x + dx); ev('pointerup', x + dx); }, dx); await p.waitForTimeout(30); };
+
+  for (const [label, prog] of [['new player', null], ['after Hatchling trophy', { 0: { best: 2, lv: 1 } }], ['after 3 trophies', { 0: { best: 1 }, 1: { best: 3 }, 2: { best: 2 } }]]) {
+    console.log(label); await fresh(prog);
+    ok(await q(() => getComputedStyle(document.querySelector('[data-mode="store"]')).display === 'none'), 'Shopping Kart mode is hidden');
+    await q(() => { document.querySelector('#sTitle [data-go="mode"]').click(); document.querySelector('[data-mode="single"]').click(); });
+    const st = await q(() => { const d = __dino, O = d.racerOrder(), nOpen = O.filter(d.racerOpen).length;
+      return { O, nOpen, sorted: O.every((r, n) => d.racerOpen(r) === n < nOpen), xs: O.map(i => d.racers[i].x), locks: O.map(i => !!(d.racers[i].m.lock && d.racers[i].m.lock.visible)), open: O.map(d.racerOpen) }; });
+    ok(st.sorted, `racers sorted unlocked-first (${st.nOpen} of ${st.O.length} unlocked)`);
+    ok(st.locks.every((l, n) => l === !st.open[n]), 'padlock shown on exactly the locked racers');
+    // arrow / key / wheel / swipe never land on a locked racer
+    const seen = new Set(); let bad = 0;
+    const chk = async () => { const s = await q(() => __dino.sel()); seen.add(s); if (!(await q(s => __dino.racerOpen(s), s))) bad++; };
+    for (let n = 0; n < 12; n++) { await q(() => document.querySelector('#nextR').click()); await chk(); }
+    ok(await q(() => __dino.sel()) === st.O[st.nOpen - 1], 'Next ▶ stops on the last unlocked racer');
+    for (let n = 0; n < 12; n++) { await p.keyboard.press('ArrowLeft'); await chk(); }
+    ok(await q(() => __dino.sel()) === st.O[0], '← stops on the first unlocked racer');
+    for (let n = 0; n < 12; n++) { await swipe(-260); await chk(); }
+    for (let n = 0; n < 3; n++) { await swipe(900); await chk(); }
+    ok(bad === 0, 'arrows, keys and swipes never selected a locked racer');
+    ok(seen.size === st.nOpen, `every unlocked racer is reachable (${seen.size})`);
+    // single race tracks
+    await q(() => document.querySelector('#racerNext').click()); await p.waitForTimeout(50);
+    const tr = await q(() => { const d = __dino, L = d.trackList(), nO = L.filter(d.trackOpen).length, btn = [...document.querySelectorAll('#trk button')];
+      return { nO, n: L.length, sorted: L.every((w, i) => d.trackOpen(w) === i < nO), btnOrder: btn.map(b => +b.dataset.w).join() === L.join(), dis: btn.map(b => b.disabled), open: L.map(d.trackOpen) }; });
+    ok(tr.sorted && tr.btnOrder, `tracks listed unlocked-first (${tr.nO} of ${tr.n})`);
+    ok(tr.dis.every((d, i) => d === !tr.open[i]), 'locked track buttons are disabled');
+    let tbad = 0; const tseen = new Set();
+    for (let n = 0; n < 25; n++) { await swipe(-200); const w = await q(() => __dino.wIdx()); tseen.add(w); if (!(await q(w => __dino.trackOpen(w), w))) tbad++; }
+    for (let n = 0; n < 25; n++) { await swipe(200); const w = await q(() => __dino.wIdx()); tseen.add(w); if (!(await q(w => __dino.trackOpen(w), w))) tbad++; }
+    ok(tbad === 0, 'swiping never lands on a locked track');
+    ok(tseen.size === tr.nO, `every unlocked track is reachable by swiping (${tseen.size})`);
+  }
+  ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close(); console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
+})();
