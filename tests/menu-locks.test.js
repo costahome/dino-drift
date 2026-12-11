@@ -1,7 +1,7 @@
 // Regression checks for locked racers / tracks in the menus.
 // Run: node tests/menu-locks.test.js [path/to/index.html]   (needs playwright + a Chrome/Chromium)
 // Guards: Shopping Kart stays hidden; unlocked things come first; arrows, swipes, wheel and taps never select something locked;
-// locked racers show a padlock; locked tracks are disabled and listed last.
+// locked racers sit in a mystery egg; locked tracks are disabled and listed last.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const page = path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
@@ -22,9 +22,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     ok(await q(() => getComputedStyle(document.querySelector('[data-mode="store"]')).display === 'none'), 'Shopping Kart mode is hidden');
     await q(() => { document.querySelector('#sTitle [data-go="mode"]').click(); document.querySelector('[data-mode="single"]').click(); });
     const st = await q(() => { const d = __dino, O = d.racerOrder(), nOpen = O.filter(d.racerOpen).length;
-      return { O, nOpen, sorted: O.every((r, n) => d.racerOpen(r) === n < nOpen), xs: O.map(i => d.racers[i].x), locks: O.map(i => !!(d.racers[i].m.lock && d.racers[i].m.lock.visible)), open: O.map(d.racerOpen) }; });
+      return { O, nOpen, sorted: O.every((r, n) => d.racerOpen(r) === n < nOpen), xs: O.map(i => d.racers[i].x), locks: O.map(i => !!(d.racers[i].m.egg && d.racers[i].m.egg.visible) && !d.racers[i].m.root.children[0].visible === !!(d.racers[i].m.egg && d.racers[i].m.egg.visible)), open: O.map(d.racerOpen) }; });
     ok(st.sorted, `racers sorted unlocked-first (${st.nOpen} of ${st.O.length} unlocked)`);
-    ok(st.locks.every((l, n) => l === !st.open[n]), 'padlock shown on exactly the locked racers');
+    ok(st.locks.every((l, n) => l === !st.open[n]), 'locked racers (and only those) sit in a mystery egg with the dino hidden');
     // arrow / key / wheel / swipe never land on a locked racer
     const seen = new Set(); let bad = 0;
     const chk = async () => { const s = await q(() => __dino.sel()); seen.add(s); if (!(await q(s => __dino.racerOpen(s), s))) bad++; };
@@ -48,6 +48,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     ok(tbad === 0, 'swiping never lands on a locked track');
     ok(tseen.size === tr.nO, `every unlocked track is reachable by swiping (${tseen.size})`);
   }
+  console.log('hatching');
+  await fresh(null); await q(() => { document.querySelector('#sTitle [data-go="mode"]').click(); document.querySelector('[data-mode="single"]').click(); });
+  await q(() => document.querySelector('#oUnlock [data-v="1"]').click());
+  ok(await q(() => __dino.racers.every(k => !(k.m.egg && k.m.egg.visible) && k.m.root.children[0].visible)), 'switching on "All unlocked" hatches every egg');
+  await q(() => document.querySelector('#oUnlock [data-v="0"]').click());
+  ok(await q(() => __dino.racers.filter(k => k.m.egg && k.m.egg.visible).length) === 5, 'switching it back puts the 5 locked racers back in eggs');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close(); console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
 })();
