@@ -47,8 +47,27 @@ Works on phones (sideways or upright), tablets and desktop. On Android, open it 
 | V | Switch minimap view |
 | Esc | Pause |
 
+## Controls (game controller)
+
+Laid out like Mario Kart 8 Deluxe, with PlayStation's ✕-to-confirm. Works with DualSense, DualShock 4, Xbox and Switch Pro controllers (the game shows the right button names for each).
+
+| DualSense | Xbox | Action |
+|---|---|---|
+| Left stick / d-pad | Left stick / d-pad | Steer |
+| ✕ (or right stick ↑) | A | Gas |
+| □ (or right stick ↓) | X | Brake / reverse |
+| R1 / R2 | RB / RT | Hop; hold to drift or glide |
+| L1 / L2 | LB / LT | Use item (hold to drag a shield; stick ↓ to throw backwards) |
+| △ (hold) | Y | Look behind |
+| Touchpad / Create | View | Switch minimap view |
+| Options | Menu | Pause |
+
+In menus: d-pad or stick to move, ✕ to pick, ○ to go back, L1/R1 to flip racers and tracks. Rumble can be turned off in Options.
+
 ## Tests
 
 `node tests/menu-fit.test.js` checks that every menu screen fits phones, tablets and laptops without scrolling and its Next/Race button is fully on screen.
+
+`node tests/gamepad.test.js` drives the game with a fake DualSense: menus, every racing button, pause, rumble and unplugging.
 
 `node tests/menu-locks.test.js` checks the locked racer/track menus: Shopping Kart stays hidden, unlocked items come first, and arrows, swipes, keys and taps never select something locked. It needs Playwright and Chrome (set `CHROME` to the browser path if it isn't `/usr/bin/google-chrome`).

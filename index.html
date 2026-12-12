@@ -372,6 +372,19 @@ body.touchui .thint{display:block}
   .shead .back{padding:4px 12px;font-size:16px}.setnote{font-size:12px;padding:4px 10px}#sRacer #cdesc{padding:6px 12px}}
 @media(max-height:400px){.shead h2{font-size:24px}#wdots{display:none}}
 @media(max-width:600px){#sMode .cards{flex-direction:column;align-items:stretch;flex-wrap:nowrap}#sMode .mcard{width:auto}.sfoot{flex-wrap:wrap}.sfoot>p{flex-basis:100%}#sRacer .sfoot{flex-wrap:nowrap}}
+
+/* controller button glyphs (PlayStation colours on ✕ ○ □ △) */
+.pg{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#2b2238;color:#fff;font-size:12px;font-weight:800;line-height:1;vertical-align:middle;margin:0 1px;font-family:system-ui,sans-serif}
+.pg-ps.pg-cross{color:#8fb4ff}.pg-ps.pg-circle{color:#ff7d8a}.pg-ps.pg-square{color:#f59ee8}.pg-ps.pg-triangle{color:#4fe3c1}
+.pg-xbox.pg-cross{background:#5fb33b}.pg-xbox.pg-circle{background:#e2453c}.pg-xbox.pg-square{background:#3a86d6}.pg-xbox.pg-triangle{background:#e8b41f;color:#2b2238}
+#padHelp{line-height:1.9}
+body.padui #touch{display:none!important}
+body.padui button:focus-visible,body.padui button:focus{outline:4px solid #ffd23f;outline-offset:3px}
+
+#toast{position:fixed;z-index:40;pointer-events:none}
+#menu:not(.hide) ~ #toast{top:auto;bottom:calc(16% + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,720px);font-size:clamp(16px,2.4vw,24px);color:var(--ink);-webkit-text-stroke:0;text-shadow:none;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:8px 16px;box-shadow:0 5px 0 var(--ink);white-space:normal}
+#menu:not(.hide) ~ #toast.pop{animation:mpop 3.2s ease-out forwards}
+@keyframes mpop{0%{transform:translateX(-50%) scale(.5);opacity:0}8%{transform:translateX(-50%) scale(1.06);opacity:1}14%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -456,10 +469,12 @@ body.touchui .thint{display:block}
       <div class="seg panel" id="oRear"><span>Rear view</span><button data-v="1">Pops up</button><button data-v="0">Off</button></div>
       <div class="seg panel" id="oDrift"><span>Phone drifting</span><button data-v="auto">Steer hard</button><button data-v="hold">Hold Jump</button></div>
       <div class="seg panel" id="oUnlock"><span>Racers &amp; tracks</span><button data-v="0">Win them in cups</button><button data-v="1">All unlocked</button><button class="rst" id="resetProg">↺ Reset progress</button></div>
+      <div class="seg panel" id="oRumble"><span>Controller rumble</span><button data-v="1">On</button><button data-v="0">Off</button></div>
       <div class="seg panel" id="oItems" data-k="items"><span>Power-ups</span><button data-v="1">On</button><button data-v="0">Off</button></div>
       <div class="diff panel" id="diff"><span>Difficulty</span><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button><small id="diffNote"></small></div>
       <div class="togs"><button class="kid" id="cuts" aria-pressed="true"><i></i><span>Action cam<small>Inset replay of hits &amp; power-ups</small></span></button><button class="kid" id="snd2" aria-pressed="true"><i></i><span>Sound<small>Music &amp; effects</small></span></button></div>
       <p class="keys panel"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>WASD</kbd> drive (<kbd>,</kbd> <kbd>.</kbd> also steer) · <kbd>Space</kbd> hop &amp; drift: hold while turning, release for a boost · off a ramp, hold <kbd>Space</kbd> to glide (tap it at take-off for a trick) · tap <kbd>X</kbd> to use an item, hold <kbd>X</kbd> to keep an egg or goo behind you as a shield (hold <kbd>↓</kbd> to throw backward) · look for <b>GLIDE!</b> signs: secret shortcuts · blue signs mark side roads · <kbd>Esc</kbd> pause · <kbd>M</kbd> sound (in menus). Tap gas just before GO for a rocket start.</p>
+      <p class="keys panel" id="padHelp"></p>
       <p class="thint panel"><b>Phone controls:</b> drag on the left side to steer · it drives itself forward · tap <b>Jump</b> to hop, hold it while steering to drift, hold it in the air to glide · tap <b>Item</b> to use, swipe it down to stick an egg behind you as a shield (tap to throw it) · tap <b>Jump</b> just before GO for a rocket start.</p>
     </div>
   </section>
@@ -2753,7 +2768,7 @@ function itemFx(k, it) {
   const u = $('#useFx'), e = $('#edge');
   u.innerHTML = ITEMS[it] ? ITEMS[it].svg : ''; u.classList.remove('go'); void u.offsetWidth; u.classList.add('go');
   e.style.setProperty('--ec', hexs(col)); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
-  camKick = 1; shake = Math.max(shake, 0.15); buzz(25); sfx(520, 1040, 0.09, 'triangle', 0.05);
+  camKick = 1; shake = Math.max(shake, 0.15); buzz(25); PAD.rumble(0.15, 0.7, 180); sfx(520, 1040, 0.09, 'triangle', 0.05);
   const rear = /^(amber|milk|pb|oil|tar)$/.test(it);
   actionCam({ k, view: rear ? 'rear' : 'front', pri: 0, dur: 2, col, icon: ITEMS[it] && ITEMS[it].svg, title: ITEMS[it] ? ITEMS[it].name + '!' : 'Go!', sub: USE_LINES[it] || '' });
 }
@@ -3584,20 +3599,100 @@ function autoDriftInput(st) {
   return AD.hold;
 }
 function playerInput() {
-  const L = keys.ArrowLeft || keys.KeyA || keys.Comma, Rt = keys.ArrowRight || keys.KeyD || keys.Period;
-  const brake = keys.ArrowDown || keys.KeyS || keys.Brake;
-  const gas = keys.ArrowUp || keys.KeyW || (touchUI && !brake);
+  const L = keys.ArrowLeft || keys.KeyA || keys.Comma || keys.PadLeft, Rt = keys.ArrowRight || keys.KeyD || keys.Period || keys.PadRight;
+  const brake = keys.ArrowDown || keys.KeyS || keys.Brake || keys.PadBrake;
+  const gas = keys.ArrowUp || keys.KeyW || keys.PadGas || (touchUI && !brake);
   let throttle = (gas ? 1 : 0) - (brake ? 1 : 0);
   if (kids && raceState !== 'count') throttle = brake ? -1 : kidsThrottle(player);
   else if (kids) throttle = 0;
   if (tapCtl) { const now = performance.now(), dt2 = Math.min(0.1, (now - tapT) / 1000); tapT = now; tapCur = tapWant === 0 ? 0 : tapWant * Math.sign(tapCur) < 0 ? tapWant * 0.35 : clamp(tapCur + tapWant * dt2 * 5, -1, 1); if (tapWant && !tapCur) tapCur = tapWant * 0.35; }
-  const steer = (L || Rt) ? (L ? 1 : 0) - (Rt ? 1 : 0) : tapCtl ? tapCur : touchSteer, ad = autoDriftInput(steer);
-  return { steer, throttle, drift: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2 || ad || (kids && player.launched)), raw: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2), item: !!(keys.KeyE || keys.KeyX || keys.Item), back: !!brake };
+  const steer = (L || Rt) ? (L ? 1 : 0) - (Rt ? 1 : 0) : PAD.steer ? PAD.steer : tapCtl ? tapCur : touchSteer, ad = autoDriftInput(steer);
+  return { steer, throttle, drift: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2 || keys.PadDrift || ad || (kids && player.launched)), raw: !!(keys.Space || keys.ShiftLeft || keys.ShiftRight || keys.Drift || keys.Drift2 || keys.PadDrift), item: !!(keys.KeyE || keys.KeyX || keys.Item || keys.PadItem), back: !!brake || !!keys.PadBack };
 }
+
+/* ---------- game controllers (DualSense, DualShock, Xbox, Switch Pro…) ----------
+   Laid out like Mario Kart 8 Deluxe, with PlayStation's usual ✕-to-confirm:
+   steer: left stick / d-pad · accelerate: ✕ (or right stick ↑) · brake/reverse: □ (or right stick ↓)
+   hop & drift: R1 / R2 (MK's R/ZR) · use item: L1 / L2 (MK's L/ZL; hold to drag a shield, ↓ + item throws backwards)
+   look back: △ (MK's X) · pause: Options · map: touchpad / Create
+   menus: d-pad / stick to move, ✕ select, ○ back, L1/R1 flip pages, Options to start */
+const PAD = (() => {
+  const S = { steer: 0, idx: -1, kind: 'ps', prev: [], rep: {}, active: false, lastShake: 0, rumble: (() => { try { return localStorage.getItem('dinoRumble') !== '0'; } catch (e) { return true; } })() };
+  const B = { CROSS: 0, CIRCLE: 1, SQUARE: 2, TRIANGLE: 3, L1: 4, R1: 5, L2: 6, R2: 7, CREATE: 8, OPTIONS: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15, PS: 16, PAD: 17 };
+  const kindOf = id => /054c|dualsense|dualshock|playstation|wireless controller/i.test(id) ? 'ps' : /045e|xbox|xinput/i.test(id) ? 'xbox' : /057e|nintendo|pro controller|joy-con/i.test(id) ? 'switch' : 'ps';
+  const GLYPH = {
+    ps: { CROSS: '✕', CIRCLE: '○', SQUARE: '□', TRIANGLE: '△', L1: 'L1', R1: 'R1', L2: 'L2', R2: 'R2', OPTIONS: 'Options', CREATE: 'Create', PAD: 'Touchpad' },
+    xbox: { CROSS: 'A', CIRCLE: 'B', SQUARE: 'X', TRIANGLE: 'Y', L1: 'LB', R1: 'RB', L2: 'LT', R2: 'RT', OPTIONS: 'Menu', CREATE: 'View', PAD: 'View' },
+    switch: { CROSS: 'B', CIRCLE: 'A', SQUARE: 'Y', TRIANGLE: 'X', L1: 'L', R1: 'R', L2: 'ZL', R2: 'ZR', OPTIONS: '+', CREATE: '−', PAD: '−' } };
+  const g = n => `<b class="pg pg-${S.kind} pg-${n.toLowerCase()}">${GLYPH[S.kind][n]}</b>`;
+  const pressed = (pad, i) => !!(pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.35));
+  const dz = (v, d = 0.18) => Math.abs(v) < d ? 0 : Math.sign(v) * ((Math.abs(v) - d) / (1 - d));
+  function key(code) { // menus/overlays reuse the keyboard handlers
+    dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code, key: code, bubbles: true })); }
+  const openModal = () => [...document.querySelectorAll('.modal')].find(m => !m.classList.contains('hide') && m.offsetParent !== null);
+  function modalNav(m, d) { const list = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!list.length) return;
+    const i = list.indexOf(document.activeElement); const nx = list[i < 0 ? 0 : (i + d + list.length) % list.length]; nx.focus(); sfx(700, 760, 0.04, 'sine', 0.025); }
+  function confirm(m) { const a = document.activeElement;
+    if (!m && a && a.closest && a.closest('#trk') && a.getAttribute('aria-pressed') === 'true' && scr === 'where') { $('#whereNext').click(); return; }
+    if (a && a.tagName === 'BUTTON' && a.offsetParent && (!m || m.contains(a))) { a.click(); return; }
+    if (m) { const vis = [...m.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled), b = vis.find(b => b.classList.contains('p')) || vis[0]; if (b) b.click(); return; }
+    key('Enter'); }
+  function edge(name, pad, now) {
+    const racingNow = (raceState === 'race' || raceState === 'count') && !paused, m = openModal();
+    if (name === 'OPTIONS') { if (raceState === 'race' || raceState === 'count') { if (!m || paused) setPause(!paused); } else if (raceState === 'menu' && scr === 'title' && !m) showScr('mode'); else confirm(m); return; }
+    if (racingNow) { if (name === 'PAD' || name === 'CREATE') toggleMap(); return; }
+    if (name === 'CROSS') confirm(m);
+    else if (name === 'CIRCLE') { if (paused) setPause(false); else if (m) { const bk = m.querySelector('#podBack, #rBack, .back'); if (bk) bk.click(); } else key('Escape'); }
+    else if (name === 'UP' || name === 'DOWN' || name === 'LEFT' || name === 'RIGHT') { if (m) modalNav(m, name === 'UP' || name === 'LEFT' ? -1 : 1); else key('Arrow' + name[0] + name.slice(1).toLowerCase()); }
+    else if ((name === 'L1' || name === 'R1') && raceState === 'menu' && !m) { const d = name === 'L1' ? -1 : 1; if (scr === 'racer') stepRacer(d); else if (scr === 'where') stepWhere(d); }
+  }
+  function poll() {
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; let pad = pads[S.idx];
+    if (!pad || !pad.connected) { pad = pads.find(p => p && p.connected && p.mapping === 'standard') || pads.find(p => p && p.connected); S.idx = pad ? pad.index : -1; }
+    const clear = () => { S.steer = 0; keys.PadLeft = keys.PadRight = keys.PadGas = keys.PadBrake = keys.PadDrift = keys.PadItem = keys.PadBack = false; };
+    if (!pad) { clear(); return; }
+    const now = performance.now(), bt = n => pressed(pad, B[n]);
+    const lx = dz(pad.axes[0] || 0), ly = dz(pad.axes[1] || 0), ry = dz(pad.axes[3] || 0, 0.3);
+    const any = pad.buttons.some(b => b && b.pressed) || Math.abs(lx) > 0 || Math.abs(ly) > 0 || Math.abs(ry) > 0;
+    if (any && !S.active) { S.active = true; S.kind = kindOf(pad.id); document.body.classList.add('padui'); if (touchUI) setTouchUI(false); paintHelp(); }
+    // virtual d-pad from the stick, for menus (with key-repeat)
+    const dir = { UP: bt('UP') || ly < -0.55, DOWN: bt('DOWN') || ly > 0.55, LEFT: bt('LEFT') || lx < -0.55, RIGHT: bt('RIGHT') || lx > 0.55 };
+    const names = ['CROSS', 'CIRCLE', 'SQUARE', 'TRIANGLE', 'L1', 'R1', 'L2', 'R2', 'CREATE', 'OPTIONS', 'PAD'];
+    for (const n of names) { const v = bt(n); if (v && !S.prev[n]) edge(n, pad, now); S.prev[n] = v; }
+    for (const n in dir) { const v = dir[n];
+      if (v && !S.prev[n]) { S.rep[n] = now + 380; edge(n, pad, now); } else if (v && now > S.rep[n] && raceState === 'menu') { S.rep[n] = now + 140; edge(n, pad, now); }
+      S.prev[n] = v; }
+    // driving
+    if ((raceState === 'race' || raceState === 'count') && !paused) {
+      S.steer = bt('LEFT') || bt('RIGHT') ? 0 : -Math.sign(lx) * Math.pow(Math.abs(lx), 1.25);
+      keys.PadLeft = bt('LEFT'); keys.PadRight = bt('RIGHT');
+      keys.PadGas = bt('CROSS') || ry < -0.4; keys.PadBrake = bt('SQUARE') || ry > 0.4;
+      keys.PadDrift = bt('R1') || bt('R2'); keys.PadItem = bt('L1') || bt('L2');
+      keys.PadBack = ly > 0.6;
+      const lookBack = bt('TRIANGLE'); if (lookBack !== S.prevLook) { REAR.look = lookBack; S.prevLook = lookBack; }
+      if (S.rumble && shake > S.lastShake + 0.08) rumble(Math.min(1, shake * 1.6), Math.min(1, shake * 2), 90 + shake * 260);
+      S.lastShake = shake;
+    } else clear();
+  }
+  // "throw backwards" in MK is stick-down + item: feed that through as brake-held so useItem(k, back) sees it
+  function rumble(strong, weak, ms) { if (!S.rumble || S.idx < 0) return; const pad = navigator.getGamepads()[S.idx], va = pad && pad.vibrationActuator; if (!va) return;
+    try { va.playEffect(va.type || 'dual-rumble', { startDelay: 0, duration: ms | 0, strongMagnitude: strong, weakMagnitude: weak }); } catch (e) { } }
+  function paintHelp() { const el = $('#padHelp'); if (!el) return;
+    el.innerHTML = `<b>🎮 Controller</b> ${g('CROSS')} gas · ${g('SQUARE')} brake / reverse · left stick steer · ${g('R1')} / ${g('R2')} hop &amp; drift · ${g('L1')} / ${g('L2')} item (hold to drag, stick ↓ to throw back) · ${g('TRIANGLE')} look back · ${g('OPTIONS')} pause · ${g('PAD')} map<br><small>Menus: ${g('CROSS')} pick · ${g('CIRCLE')} back · ${g('L1')} ${g('R1')} flip</small>`; }
+  addEventListener('gamepadconnected', e => { S.idx = e.gamepad.index; S.kind = kindOf(e.gamepad.id); paintHelp();
+    toast(`🎮 ${S.kind === 'ps' ? 'PlayStation controller' : S.kind === 'xbox' ? 'Xbox controller' : 'Controller'} ready! ${GLYPH[S.kind].CROSS} gas · ${GLYPH[S.kind].R1} drift · ${GLYPH[S.kind].L1} item`);
+    rumble(0.4, 0.6, 160); });
+  addEventListener('gamepaddisconnected', e => { if (e.gamepad.index === S.idx) { S.idx = -1; S.active = false; document.body.classList.remove('padui'); if (raceState === 'race' && !paused) setPause(true); } });
+  // touch screen used again → give the touch controls back
+  addEventListener('touchstart', () => { if (S.active) { S.active = false; document.body.classList.remove('padui'); } }, { passive: true });
+  return { poll, rumble, paintHelp, get steer() { return S.steer; }, S, B, kindOf, setRumble(v) { S.rumble = v; try { localStorage.setItem('dinoRumble', v ? '1' : '0'); } catch (e) { } } };
+})();
 
 /* ---------- HUD ---------- */
 const hud = $('#hud'), lapEl = $('#lap'), itemEl = $('#item'), posEl = $('#pos'), bigEl = $('#big'), toastEl = $('#toast'), linesEl = $('#lines'), flashEl = $('#flash'), warnEl = $('#warn');
 function pop(el, txt) { el.textContent = txt; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+// the toast lives outside the race HUD so menu messages (locked tracks, controllers…) are seen too
+if (toastEl.parentNode !== document.body) document.body.appendChild(toastEl);
 function toast(t) { pop(toastEl, t); }
 const ORD = ['st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th', 'th', 'th', 'th'];
 const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
@@ -3949,6 +4044,8 @@ $('#oUnlock').addEventListener('click', e => {
   }
   unlockAll = b.dataset.v === '1'; LS.set('dinoUnlockAll', b.dataset.v); paintUnlock(); paintLocks(); sfx(600, 800, 0.06, 'triangle', 0.04);
 }); paintUnlock();
+const paintRumble = () => { for (const b of document.querySelectorAll('#oRumble button')) b.setAttribute('aria-pressed', (b.dataset.v === '1') === PAD.S.rumble); };
+$('#oRumble').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; PAD.setRumble(b.dataset.v === '1'); paintRumble(); if (PAD.S.rumble) PAD.rumble(0.5, 0.5, 150); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintRumble(); PAD.paintHelp();
 $('#oRear').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rearAuto = b.dataset.v === '1'; LS.set('dinoRear', b.dataset.v); paintRear(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintRear();
 $('#oTouch').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTapCtl(b.dataset.v === 'tap'); sfx(600, 800, 0.06, 'triangle', 0.04); });
 setTapCtl(tapCtl);
@@ -4454,6 +4551,7 @@ function update(dt) {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  try { PAD.poll(); } catch (e) { }
   let dt = Math.min(1 / 30, (now - last) / 1000); last = now; const rdt = dt;
   if (CUT.on && !paused) { CUT.t += dt; if (CUT.t >= CUT.dur || raceState !== 'race') endCut(); else dt *= 0.14; }
   if (useSlow > 0 && !paused) { const u = 1 - useSlow / USE_SLOW; useSlow -= dt; dt *= u < 0.15 ? lerp(1, 0.3, u / 0.15) : lerp(0.3, 1, smooth(0.15, 1, u)); }
@@ -4469,7 +4567,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
