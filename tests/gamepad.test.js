@@ -30,11 +30,20 @@ const FAKE = () => {
   // menus: Options starts, d-pad moves, ✕ picks, ○ goes back
   await tap('OPTIONS'); ok(await q(() => __dino.scr()) === 'mode', 'Options on the title opens the mode screen');
   await tap('CIRCLE'); ok(await q(() => __dino.scr()) === 'title', '○ goes back');
-  await tap('OPTIONS'); await tap('RIGHT'); await tap('CROSS');
-  ok(await q(() => __dino.scr()) === 'racer', 'd-pad + ✕ picks a mode');
+  await tap('OPTIONS'); await p.waitForTimeout(600);
+  const guideOn = () => q(() => { const x = document.querySelector('#padX'), bar = document.querySelector('#padbar'), a = document.activeElement;
+    return { badge: x.checkVisibility(), bar: bar.checkVisibility() ? bar.textContent : '', focus: a && a.tagName === 'BUTTON' ? (a.id || a.textContent.trim().slice(0, 20)) : '' }; });
+  let gd = await guideOn();
+  ok(gd.badge && gd.focus && /✕/.test(gd.bar) && /○/.test(gd.bar), `mode screen: a button is already picked, marked with ✕, and the legend shows ✕/○ (focus: ${gd.focus})`);
+  await tap('CROSS');
+  ok(await q(() => __dino.scr()) === 'racer', '✕ picks a mode straight away (no d-pad needed first)');
+  gd = await guideOn(); ok(/change racer/.test(gd.bar), 'racer screen legend says ◀ ▶ change racer');
   const s0 = await q(() => __dino.sel()); await tap('R1'); ok(await q(() => __dino.sel()) !== s0, 'R1 flips to the next racer');
   await tap('L1'); ok(await q(() => __dino.sel()) === s0, 'L1 flips back');
   await tap('CROSS'); ok(await q(() => __dino.scr()) === 'where', '✕ confirms the racer');
+  await tap('RIGHT'); await p.waitForTimeout(150);
+  ok(await q(() => { const t = document.querySelector('#toast'); return t.checkVisibility() && /trophy|top 3|open/i.test(t.textContent); }), 'd-pad ▶ onto a locked cup explains (visibly) how to unlock it');
+  ok(await q(() => document.activeElement && document.activeElement.id === 'whereNext'), '✕ stays on Next while changing cups');
   await tap('CROSS'); ok(await q(() => __dino.scr()) === 'setup', '✕ confirms the track');
   await tap('CROSS'); await p.waitForTimeout(300);
   ok(['count', 'race'].includes(await q(() => __dino.raceState())), '✕ starts the race');
@@ -56,6 +65,15 @@ const FAKE = () => {
   await tap('OPTIONS'); ok(await q(() => __dino.paused()), 'Options pauses');
   await tap('CIRCLE'); ok(!(await q(() => __dino.paused())), '○ resumes');
   await tap('OPTIONS'); await tap('DOWN'); await tap('UP'); await tap('CROSS'); ok(!(await q(() => __dino.paused())), 'pause menu: d-pad + ✕ picks Resume');
+  // finishing a race: results card must be driveable with ✕ and say so
+  await q(() => __dino.showResults()); await p.waitForTimeout(300);
+  await tap('CROSS'); ok(await q(() => __dino.raceState()) === 'done', 'presses right as the results appear are ignored (no accidental skip)');
+  await p.waitForTimeout(1000);
+  gd = await guideOn(); ok(gd.badge && /✕/.test(gd.bar) && gd.focus, `results: the main button is picked and marked ✕ (${gd.focus}); legend: ${gd.bar}`);
+  await tap('CROSS'); await p.waitForTimeout(300);
+  ok(['count', 'race'].includes(await q(() => __dino.raceState())), '✕ on the results goes on to the next race');
+  await p.waitForFunction(() => __dino.raceState() === 'race', null, { timeout: 15000 });
+  ok(!(await q(() => document.querySelector('#padbar').checkVisibility())), 'the button legend hides while racing');
   await q(() => __dino.PAD.rumble(0.5, 0.5, 100)); ok(await q(() => __pad.rumbles.length > 0), 'rumble reaches the controller');
   await q(() => { __dino.PAD.setRumble(false); __pad.rumbles = []; __dino.PAD.rumble(1, 1, 100); }); ok(await q(() => __pad.rumbles.length === 0), 'rumble can be switched off');
   await q(() => { const e = new Event('gamepaddisconnected'); Object.defineProperty(e, 'gamepad', { value: __pad }); dispatchEvent(e); });

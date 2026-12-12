@@ -385,6 +385,14 @@ body.padui button:focus-visible,body.padui button:focus{outline:4px solid #ffd23
 #menu:not(.hide) ~ #toast{top:auto;bottom:calc(16% + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,720px);font-size:clamp(16px,2.4vw,24px);color:var(--ink);-webkit-text-stroke:0;text-shadow:none;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:8px 16px;box-shadow:0 5px 0 var(--ink);white-space:normal}
 #menu:not(.hide) ~ #toast.pop{animation:mpop 3.2s ease-out forwards}
 @keyframes mpop{0%{transform:translateX(-50%) scale(.5);opacity:0}8%{transform:translateX(-50%) scale(1.06);opacity:1}14%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%)}}
+
+#padbar,#padX{position:fixed;z-index:45;pointer-events:none}
+#padbar{left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;background:rgba(43,34,56,.88);color:#fff;font-weight:700;font-size:15px;padding:6px 14px;border-radius:999px;border:3px solid #fff3dc}
+#padbar i{width:2px;height:16px;background:rgba(255,255,255,.35)}#padbar .pg{background:#fff3dc;color:#2b2238}#padbar .pg-ps.pg-cross{color:#3b6fe0}#padbar .pg-ps.pg-circle{color:#e0384a}
+#padbar .dp{font-size:18px}
+body.padguide #menu{padding-bottom:calc(54px + env(safe-area-inset-bottom))}body.padguide .modal .panel{margin-bottom:50px}
+#padX{transform:translate(-50%,0);animation:padBob 1s ease-in-out infinite}#padX .pg{min-width:30px;height:30px;font-size:17px;border:3px solid #fff3dc;box-shadow:0 3px 0 #2b2238}
+@keyframes padBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
 </style>
 </head>
 <body>
@@ -405,6 +413,7 @@ body.padui button:focus-visible,body.padui button:focus{outline:4px solid #ffd23
   <div id="pos">3<sup>rd</sup></div>
   <div id="big"></div>
   <div id="toast"></div>
+  <div id="padbar" class="hide" aria-hidden="true"></div><div id="padX" class="hide" aria-hidden="true"></div>
   <div id="warn" class="panel">Blue Comet incoming!</div>
   <div id="rev" class="hide"></div>
   <div id="meter" class="panel hide"><b id="mlbl">Drift</b><span id="segs"><i></i><i></i><i></i></span><span id="gbar" class="hide"><i></i></span></div>
@@ -3621,15 +3630,15 @@ const PAD = (() => {
   const B = { CROSS: 0, CIRCLE: 1, SQUARE: 2, TRIANGLE: 3, L1: 4, R1: 5, L2: 6, R2: 7, CREATE: 8, OPTIONS: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15, PS: 16, PAD: 17 };
   const kindOf = id => /054c|dualsense|dualshock|playstation|wireless controller/i.test(id) ? 'ps' : /045e|xbox|xinput/i.test(id) ? 'xbox' : /057e|nintendo|pro controller|joy-con/i.test(id) ? 'switch' : 'ps';
   const GLYPH = {
-    ps: { CROSS: '✕', CIRCLE: '○', SQUARE: '□', TRIANGLE: '△', L1: 'L1', R1: 'R1', L2: 'L2', R2: 'R2', OPTIONS: 'Options', CREATE: 'Create', PAD: 'Touchpad' },
-    xbox: { CROSS: 'A', CIRCLE: 'B', SQUARE: 'X', TRIANGLE: 'Y', L1: 'LB', R1: 'RB', L2: 'LT', R2: 'RT', OPTIONS: 'Menu', CREATE: 'View', PAD: 'View' },
-    switch: { CROSS: 'B', CIRCLE: 'A', SQUARE: 'Y', TRIANGLE: 'X', L1: 'L', R1: 'R', L2: 'ZL', R2: 'ZR', OPTIONS: '+', CREATE: '−', PAD: '−' } };
+    ps: { LEFT: '◀', RIGHT: '▶', CROSS: '✕', CIRCLE: '○', SQUARE: '□', TRIANGLE: '△', L1: 'L1', R1: 'R1', L2: 'L2', R2: 'R2', OPTIONS: 'Options', CREATE: 'Create', PAD: 'Touchpad' },
+    xbox: { LEFT: '◀', RIGHT: '▶', CROSS: 'A', CIRCLE: 'B', SQUARE: 'X', TRIANGLE: 'Y', L1: 'LB', R1: 'RB', L2: 'LT', R2: 'RT', OPTIONS: 'Menu', CREATE: 'View', PAD: 'View' },
+    switch: { LEFT: '◀', RIGHT: '▶', CROSS: 'B', CIRCLE: 'A', SQUARE: 'Y', TRIANGLE: 'X', L1: 'L', R1: 'R', L2: 'ZL', R2: 'ZR', OPTIONS: '+', CREATE: '−', PAD: '−' } };
   const g = n => `<b class="pg pg-${S.kind} pg-${n.toLowerCase()}">${GLYPH[S.kind][n]}</b>`;
   const pressed = (pad, i) => !!(pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.35));
   const dz = (v, d = 0.18) => Math.abs(v) < d ? 0 : Math.sign(v) * ((Math.abs(v) - d) / (1 - d));
   function key(code) { // menus/overlays reuse the keyboard handlers
     dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code, key: code, bubbles: true })); }
-  const openModal = () => [...document.querySelectorAll('.modal')].find(m => !m.classList.contains('hide') && m.offsetParent !== null);
+  const openModal = () => [...document.querySelectorAll('.modal')].find(m => !m.classList.contains('hide') && getComputedStyle(m).display !== 'none');
   function modalNav(m, d) { const list = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent); if (!list.length) return;
     const i = list.indexOf(document.activeElement); const nx = list[i < 0 ? 0 : (i + d + list.length) % list.length]; nx.focus(); sfx(700, 760, 0.04, 'sine', 0.025); }
   function confirm(m) { const a = document.activeElement;
@@ -3639,12 +3648,37 @@ const PAD = (() => {
     key('Enter'); }
   function edge(name, pad, now) {
     const racingNow = (raceState === 'race' || raceState === 'count') && !paused, m = openModal();
+    if (m && m.classList.contains('cool') && name !== 'OPTIONS') return;
     if (name === 'OPTIONS') { if (raceState === 'race' || raceState === 'count') { if (!m || paused) setPause(!paused); } else if (raceState === 'menu' && scr === 'title' && !m) showScr('mode'); else confirm(m); return; }
     if (racingNow) { if (name === 'PAD' || name === 'CREATE') toggleMap(); return; }
     if (name === 'CROSS') confirm(m);
     else if (name === 'CIRCLE') { if (paused) setPause(false); else if (m) { const bk = m.querySelector('#podBack, #rBack, .back'); if (bk) bk.click(); } else key('Escape'); }
+    else if ((name === 'LEFT' || name === 'RIGHT') && !m && raceState === 'menu' && scr === 'where') { stepWhere(name === 'LEFT' ? -1 : 1); $('#whereNext').focus(); }
     else if (name === 'UP' || name === 'DOWN' || name === 'LEFT' || name === 'RIGHT') { if (m) modalNav(m, name === 'UP' || name === 'LEFT' ? -1 : 1); else key('Arrow' + name[0] + name.slice(1).toLowerCase()); }
     else if ((name === 'L1' || name === 'R1') && raceState === 'menu' && !m) { const d = name === 'L1' ? -1 : 1; if (scr === 'racer') stepRacer(d); else if (scr === 'where') stepWhere(d); }
+  }
+  const label = b => { const c = b.cloneNode(true); c.querySelectorAll('small,.rate,.need,svg,.padlock').forEach(x => x.remove());
+    const ln = (c.innerText || c.textContent || '').split(/\n/).map(t => t.replace(/[▶◀]/g, '').trim()).filter(t => /[a-z]/i.test(t)); return (ln[0] || '').slice(0, 24); };
+  function guide() {
+    const bar = $('#padbar'), badge = $('#padX'), racingNow = (raceState === 'race' || raceState === 'count') && !paused;
+    const show = S.active && !racingNow && raceState !== 'done' || (S.active && openModal());
+    document.body.classList.toggle('padguide', !!show);
+    if (!show) { bar.classList.add('hide'); badge.classList.add('hide'); return; }
+    const m = openModal(); let ctx = m || (raceState === 'menu' ? $(SCR_EL[scr]) : null);
+    if (!ctx) { bar.classList.add('hide'); badge.classList.add('hide'); return; }
+    let a = document.activeElement;
+    const ok = a && a.tagName === 'BUTTON' && ctx.contains(a) && a.offsetParent && !a.disabled && getComputedStyle(a).visibility !== 'hidden' && !(!m && scr === 'where' && a.closest('#trk'));
+    if (!ok) { let d = null;
+      if (m) { const vis = [...m.querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled); d = vis.find(b => b.classList.contains('p')) || vis[0]; }
+      else d = scr === 'where' ? $('#whereNext') : defFocus(scr);
+      if (d) { d.focus({ preventScroll: true }); a = d; } }
+    if (a && a.tagName === 'BUTTON' && a.offsetParent) { const r = a.getBoundingClientRect(); badge.innerHTML = g('CROSS'); badge.style.left = Math.min(innerWidth - 30, r.right - 12) + 'px'; badge.style.top = Math.max(4, r.top - 14) + 'px'; badge.classList.remove('hide'); }
+    else badge.classList.add('hide');
+    const back = m ? (paused ? 'Resume' : '') : (raceState === 'menu' && scr !== 'title' ? 'Back' : '');
+    const flip = !m && raceState === 'menu' && (scr === 'racer' || scr === 'where');
+    const what = !m && scr === 'racer' ? 'racer' : !m && scr === 'where' ? (mode === 'gp' ? 'cup' : 'track') : '';
+    bar.innerHTML = [flip ? `${g('LEFT')}${g('RIGHT')} change ${what}` : `<span class="dp">✥</span> move`, a ? `${g('CROSS')} ${label(a) || 'select'}` : '', back ? `${g('CIRCLE')} ${back}` : '', paused || m ? '' : (scr === 'title' ? `${g('OPTIONS')} start` : '')].filter(Boolean).join('<i></i>');
+    bar.classList.remove('hide');
   }
   function poll() {
     const pads = navigator.getGamepads ? [...navigator.getGamepads()] : []; let pad = pads[S.idx];
@@ -3673,6 +3707,7 @@ const PAD = (() => {
       if (S.rumble && shake > S.lastShake + 0.08) rumble(Math.min(1, shake * 1.6), Math.min(1, shake * 2), 90 + shake * 260);
       S.lastShake = shake;
     } else clear();
+    if (S.active) guide();
   }
   // "throw backwards" in MK is stick-down + item: feed that through as brake-held so useItem(k, back) sees it
   function rumble(strong, weak, ms) { if (!S.rumble || S.idx < 0) return; const pad = navigator.getGamepads()[S.idx], va = pad && pad.vibrationActuator; if (!va) return;
@@ -3682,10 +3717,10 @@ const PAD = (() => {
   addEventListener('gamepadconnected', e => { S.idx = e.gamepad.index; S.kind = kindOf(e.gamepad.id); paintHelp();
     toast(`🎮 ${S.kind === 'ps' ? 'PlayStation controller' : S.kind === 'xbox' ? 'Xbox controller' : 'Controller'} ready! ${GLYPH[S.kind].CROSS} gas · ${GLYPH[S.kind].R1} drift · ${GLYPH[S.kind].L1} item`);
     rumble(0.4, 0.6, 160); });
-  addEventListener('gamepaddisconnected', e => { if (e.gamepad.index === S.idx) { S.idx = -1; S.active = false; document.body.classList.remove('padui'); if (raceState === 'race' && !paused) setPause(true); } });
+  addEventListener('gamepaddisconnected', e => { if (e.gamepad.index === S.idx) { S.idx = -1; S.active = false; document.body.classList.remove('padui'); $('#padbar').classList.add('hide'); $('#padX').classList.add('hide'); if (raceState === 'race' && !paused) setPause(true); } });
   // touch screen used again → give the touch controls back
-  addEventListener('touchstart', () => { if (S.active) { S.active = false; document.body.classList.remove('padui'); } }, { passive: true });
-  return { poll, rumble, paintHelp, get steer() { return S.steer; }, S, B, kindOf, setRumble(v) { S.rumble = v; try { localStorage.setItem('dinoRumble', v ? '1' : '0'); } catch (e) { } } };
+  addEventListener('touchstart', () => { if (S.active) { S.active = false; document.body.classList.remove('padui'); $('#padbar').classList.add('hide'); $('#padX').classList.add('hide'); } }, { passive: true });
+  return { poll, guide, rumble, paintHelp, get steer() { return S.steer; }, S, B, kindOf, setRumble(v) { S.rumble = v; try { localStorage.setItem('dinoRumble', v ? '1' : '0'); } catch (e) { } } };
 })();
 
 /* ---------- HUD ---------- */
@@ -3693,6 +3728,7 @@ const hud = $('#hud'), lapEl = $('#lap'), itemEl = $('#item'), posEl = $('#pos')
 function pop(el, txt) { el.textContent = txt; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 // the toast lives outside the race HUD so menu messages (locked tracks, controllers…) are seen too
 if (toastEl.parentNode !== document.body) document.body.appendChild(toastEl);
+document.body.append($('#padbar'), $('#padX'));
 function toast(t) { pop(toastEl, t); }
 const ORD = ['st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th', 'th', 'th', 'th'];
 const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
