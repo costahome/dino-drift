@@ -11,7 +11,7 @@ const SIZES = [[844, 390, 'phone landscape'], [667, 375, 'small phone landscape'
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.route('**/three.min.js', r => r.fulfill({ body: fs.readFileSync(path.join(__dirname, 'three-stub.js'), 'utf8'), contentType: 'application/javascript' }));
     await p.route('**/fonts.googleapis.com/**', r => r.abort());
-    await p.goto('file://' + page); await p.evaluate(pr => { localStorage.clear(); if (pr) localStorage.setItem('dinoCups', JSON.stringify(pr)); }, prog); await p.reload(); await p.waitForTimeout(400);
+    await p.goto('file://' + page); await p.evaluate(pr => { const names = localStorage.getItem('dinoCupNames'); localStorage.clear(); if (pr) { localStorage.setItem('dinoCups', JSON.stringify(pr)); localStorage.setItem('dinoCupsV', '3'); localStorage.setItem('dinoCupNames', names); /* saved in the current cup order */ } }, prog); await p.reload(); await p.waitForTimeout(400);
     if (touch) await p.evaluate(() => __dino.setTouchUI && __dino.setTouchUI(true));
     const tag = `${label} ${w}x${h}${touch ? ' touch' : ''}${prog ? ' 3 trophies' : ''}`;
     const fit = async (scr, btn) => { await p.waitForTimeout(700); /* let the slide-in animation finish */ const r = await p.evaluate(btn => { const m = document.querySelector('#menu'), e = document.querySelector(btn), rc = e.getBoundingClientRect();

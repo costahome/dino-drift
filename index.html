@@ -404,6 +404,16 @@ body.padui #item:empty::after{display:none}
 body.padui #item[data-hint]:not([data-hint=""])::before{content:attr(data-hint);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:36px;white-space:nowrap;font:800 13px system-ui,sans-serif;color:#fff;background:rgba(43,34,56,.85);padding:3px 10px;border-radius:10px}
 body.padui #pauseBtn::after{content:attr(data-key);position:absolute;right:-8px;bottom:-10px;font:800 10px system-ui,sans-serif;background:#2b2238;color:#fff;border-radius:8px;padding:2px 5px}
 #padbar.race{bottom:calc(14% + env(safe-area-inset-bottom));font-size:16px}
+
+#paints{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 8px;pointer-events:auto}
+#paints>span{font-size:12px;font-weight:800;opacity:.75;writing-mode:horizontal-tb;max-width:44px;line-height:1.05}
+#paints button{position:relative;width:46px;height:46px;border-radius:14px;border:3px solid var(--ink);background:#fff;font-size:20px;display:grid;place-items:center;padding:0;line-height:1;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+#paints button small{font-size:9px;font-weight:800;display:block;margin-top:-4px}
+#paints button[aria-pressed=true]{background:var(--yolk);transform:translateY(-2px)}
+#paints button.lk{background:#e9e3ee;opacity:.75;border-style:dashed}
+#paints button.shake{animation:lkShake .4s}
+.unl.paint b{color:#fff}
+@media(max-height:520px){#paints{padding:3px 6px;gap:4px;bottom:4px}#paints button{width:36px;height:36px;font-size:16px;border-radius:11px}#paints button small{display:none}#paints>span{display:none}}
 </style>
 </head>
 <body>
@@ -464,7 +474,7 @@ body.padui #pauseBtn::after{content:attr(data-key);position:absolute;right:-8px;
   </section>
   <section class="scr" id="sRacer">
     <header class="shead"><button class="back" data-back>◀ Back</button><h2>Pick your racer</h2></header>
-    <div id="stagebox"><p class="goal panel" id="rgoal"></p><button class="arr btn" id="prevR" aria-label="Previous racer">◀</button><button class="arr btn" id="nextR" aria-label="Next racer">▶</button><div id="rdots"></div><p id="swipeHint"><span class="t">👆 Swipe to change racer</span><span class="d">Drag, scroll or ← → to change racer</span></p></div>
+    <div id="stagebox"><p class="goal panel" id="rgoal"></p><div id="paints" class="panel"></div><button class="arr btn" id="prevR" aria-label="Previous racer">◀</button><button class="arr btn" id="nextR" aria-label="Next racer">▶</button><div id="rdots"></div><p id="swipeHint"><span class="t">👆 Swipe to change racer</span><span class="d">Drag, scroll or ← → to change racer</span></p></div>
     <div class="sfoot"><div id="roster"><div id="cdesc" class="panel" aria-live="polite"></div></div><button class="mbtn p" id="racerNext">Next ▶</button></div>
   </section>
   <section class="scr" id="sSetup">
@@ -3914,11 +3924,28 @@ let unlockAll = LS.get('dinoUnlockAll', '0') === '1';
 const allOpen = () => unlockAll || kids;   // Kids mode: every racer, cup and track is open
 const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || allOpen() || !!cupProg[cupNeed(i)];
 const RACER_CUP = { Spike: 0, Zip: 1, Clubby: 2, Honk: 3, Ember: 4 };
+// kart paint jobs: the last two cups win flashy paint for your kart (any racer can use them)
+const PAINTS = [
+  { id: 'std', name: 'Classic', icon: '🎨' },
+  { id: 'flame', name: 'Flame', icon: '🔥', cup: 5, kart: 0xe8361e, kart2: 0xffb627, fx: [0xff7a2f, 0xffd23f, 0xff3d1f] },
+  { id: 'gold', name: 'Gold', icon: '⭐', cup: 6, kart: 0xffc83a, kart2: 0xfff6c2, fx: [0xffffff, 0xffe27a, 0xfff3c0] }];
+const paintOpen = p => p.cup === undefined || allOpen() || !!cupProg[p.cup];
+let paintSel = LS.get('dinoPaint', 'std'); if (!PAINTS.some(p => p.id === paintSel)) paintSel = 'std';
+const curPaint = () => { const p = PAINTS.find(x => x.id === paintSel); return p && paintOpen(p) ? p : PAINTS[0]; };
+function paintKart(k, pid) {
+  const def = DEFS[k.i], P = PAINTS.find(x => x.id === pid) || PAINTS[0]; if (k.m.paint === P.id) return; k.m.paint = P.id; k.paint = P.id;
+  const a = tm(def.kart), b = tm(def.kart2);
+  k.m.kartBody.traverse(o => { if (!o.isMesh || o.material === OUT) return; if (o.userData.base === undefined) o.userData.base = o.material;
+    const base = o.userData.base; o.material = P.id === 'std' ? base : base === a ? tm(P.kart) : base === b ? tm(P.kart2) : base; });
+}
+function paintRacers() { for (const k of racers) paintKart(k, raceState === 'menu' ? (k.i === sel ? curPaint().id : 'std') : (k === player ? curPaint().id : 'std')); paintChips(); }
+function paintChips() { const el = $('#paints'); if (!el) return;
+  el.innerHTML = `<span>Kart paint</span>` + PAINTS.map(p => { const o = paintOpen(p); return `<button data-p="${p.id}" class="${o ? '' : 'lk'}" aria-pressed="${p.id === curPaint().id}" title="${o ? p.name : 'Finish top 3 in the ' + CUPS[p.cup].name}">${o ? p.icon : '🔒'}<small>${p.name}</small></button>`; }).join(''); }
 const racerOpen = i => { const c = RACER_CUP[DEFS[i].name]; return c === undefined || allOpen() || !!cupProg[c]; };
 const trackCup = w => CUPS.findIndex(c => c.tracks.includes(w));
 const trackOpen = w => allOpen() || cupOpen(Math.max(0, trackCup(w)));
 const openTracks = () => raceTracks().filter(trackOpen);
-const unlockSnap = () => ({ r: DEFS.map((d, i) => racerOpen(i)), t: WORLDS.map((w, i) => trackOpen(i)), c: CUPS.map((c, i) => cupOpen(i)) });
+const unlockSnap = () => ({ r: DEFS.map((d, i) => racerOpen(i)), t: WORLDS.map((w, i) => trackOpen(i)), c: CUPS.map((c, i) => cupOpen(i)), p: PAINTS.map(paintOpen) });
 const SIL = new THREE.MeshBasicMaterial({ color: 0x2b2238 });
 // locked racers show as dark mystery silhouettes in the menus
 function silhouette(k, on, hatch) {
@@ -3932,7 +3959,7 @@ function silhouette(k, on, hatch) {
   if (on) k.m.seenEgg = true;
 }
 // what does each cup give for a top-3 finish, and what's the very next thing to win?
-function cupReward(i) { const r = DEFS.filter(d => RACER_CUP[d.name] === i).map(d => `🦖 ${d.name}`), c = CUPS.filter((x, j) => j > 0 && cupNeed(j) === i).map(x => `${x.icon} ${x.name} + its 3 tracks`); return r.concat(c); }
+function cupReward(i) { const r = DEFS.filter(d => RACER_CUP[d.name] === i).map(d => `🦖 ${d.name}`).concat(PAINTS.filter(p => p.cup === i).map(p => `${p.icon} ${p.name} kart paint`)), c = CUPS.filter((x, j) => j > 0 && cupNeed(j) === i).map(x => `${x.icon} ${x.name} + its 3 tracks`); return r.concat(c); }
 function goalHtml() {
   if (kids) return '';
   if (unlockAll) return '🔓 Everything is unlocked (change this in Options)';
@@ -4038,20 +4065,21 @@ function showPodium() {
     if (!prev || pp < prev.best) cupProg[gp.cup] = { best: pp, lv: Math.max(level, prev ? prev.lv : 0) }; else if (level > prev.lv) prev.lv = level;
     try { localStorage.setItem('dinoCups', JSON.stringify(cupProg)); } catch (e) { }
     keepSaves();
-    const after = unlockSnap(), newly = CUPS.filter((c, i) => after.c[i] && !before.c[i]), newR = DEFS.filter((d, i) => after.r[i] && !before.r[i]), newT = after.t.filter((v, i) => v && !before.t[i]).length;
-    showUnlocks(newR, newly, newT);
-    msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly.length || newR.length ? ' Unlocked: ' + newR.map(d => d.name).concat(newly.map(c => `${c.icon} ${c.name}`)).join(', ') + (newT ? ` and ${newT} new tracks` : '') + '!' : pp === 1 && CUPS.every((c, i) => cupProg[i]) ? ' You beat the whole Grand Prix!' : ''}`;
+    const after = unlockSnap(), newly = CUPS.filter((c, i) => after.c[i] && !before.c[i]), newR = DEFS.filter((d, i) => after.r[i] && !before.r[i]), newT = after.t.filter((v, i) => v && !before.t[i]).length, newP = PAINTS.filter((p, i) => after.p[i] && !before.p[i]);
+    showUnlocks(newR, newly, newT, newP);
+    msg = `${['Gold', 'Silver', 'Bronze'][pp - 1]} trophy! ${pp === 1 ? 'You won the cup!' : `You finished ${pp}${ORD[pp - 1]}.`}${newly.length || newR.length || newP.length ? ' Unlocked: ' + newR.map(d => d.name).concat(newly.map(c => `${c.icon} ${c.name}`), newP.map(p => `${p.icon} ${p.name} paint`)).join(', ') + (newT ? ` and ${newT} new tracks` : '') + '!' : pp === 1 && CUPS.every((c, i) => cupProg[i]) ? ' You beat the whole Grand Prix!' : ''}`;
     arp([523, 659, 784, 1047, 1319, 1568], 0.1, 'triangle', 0.06); confetti(pp === 1 ? 90 : 50);
-  } else { showUnlocks([], [], 0); tro.classList.add('hide'); msg = `You finished ${pp}${ORD[pp - 1]}. Finish in the top 3 for a trophy${!cupProg[gp.cup] ? (CUPS.some((c, i) => i > 0 && cupNeed(i) === gp.cup) ? ' and to unlock the next cup' : '') + (DEFS.some(d => RACER_CUP[d.name] === gp.cup) ? ` and a new racer` : '') : ''}!`; sfx(400, 300, 0.3, 'triangle', 0.05); }
+  } else { showUnlocks([], [], 0); tro.classList.add('hide'); msg = `You finished ${pp}${ORD[pp - 1]}. Finish in the top 3 for a trophy${!cupProg[gp.cup] ? (CUPS.some((c, i) => i > 0 && cupNeed(i) === gp.cup) ? ' and to unlock the next cup' : '') + (DEFS.some(d => RACER_CUP[d.name] === gp.cup) ? ` and a new racer` : '') + (PAINTS.some(p => p.cup === gp.cup) ? ` and a new kart paint` : '') : ''}!`; sfx(400, 300, 0.3, 'triangle', 0.05); }
   $('#podMsg').textContent = msg;
   $('#podTable').innerHTML = st.map((k, i) => `<tr class="${k === player ? 'me' : ''}"><td>${i + 1}</td><td><i style="background:${k.def.color}"></i>${k.def.name}</td><td>${gp.pts[k.def.name]} pts</td></tr>`).join('');
   const pd = $('#podium'); pd.inert = false; pd.classList.remove('hide');
 }
 // big "NEW!" cards on the podium for each racer, cup and set of tracks just unlocked
-function showUnlocks(newR, newC, newT) {
+function showUnlocks(newR, newC, newT, newP = []) {
   const box = $('#unlocks'); box.innerHTML = '';
   const cards = newR.map(d => `<div class="unl" style="border-color:${d.color}"><em>HATCHED!</em><b style="background:${d.color}">🦖</b><span>${d.name}</span><small>${d.species}</small></div>`)
-    .concat(newC.map(c => `<div class="unl"><em>NEW CUP</em><b>${c.icon}</b><span>${c.name}</span><small>${c.tracks.map(t => WORLDS[t].name).join(' · ')}</small></div>`));
+    .concat(newC.map(c => `<div class="unl"><em>NEW CUP</em><b>${c.icon}</b><span>${c.name}</span><small>${c.tracks.map(t => WORLDS[t].name).join(' · ')}</small></div>`))
+    .concat(newP.map(p => `<div class="unl paint"><em>NEW PAINT</em><b style="background:#${p.kart.toString(16).padStart(6, '0')}">${p.icon}</b><span>${p.name} kart</span><small>Pick it on the racer screen</small></div>`));
   box.innerHTML = cards.join(''); box.classList.toggle('hide', !cards.length);
   [...box.children].forEach((el, i) => el.style.animationDelay = (0.5 + i * 0.35) + 's');
   if (cards.length) setTimeout(() => arp([784, 988, 1175, 1568], 0.08, 'square', 0.05), 600);
@@ -4064,7 +4092,7 @@ function choose(i, quiet) {
   i = ((i % DEFS.length) + DEFS.length) % DEFS.length; const same = i === sel; sel = i; LS.set('dinoRacer', i);
   $('#rdots').innerHTML = racerOrder().map(n => racerOpen(n) ? `<i class="${n === i ? 'on' : ''}" style="${n === i ? 'background:' + DEFS[n].color : ''}"></i>` : `<i class="lock">🥚</i>`).join('');
   const d = DEFS[i], el = $('#cdesc'), lk = !racerOpen(i);
-  paintLocks(); $('#racerNext').classList.toggle('locked', lk); $('#racerNext').textContent = lk ? '🥚 Not hatched' : 'Next ▶';
+  paintLocks(); try { paintRacers(); } catch (e) { } $('#racerNext').classList.toggle('locked', lk); $('#racerNext').textContent = lk ? '🥚 Not hatched' : 'Next ▶';
   el.innerHTML = lk ? `<h3>🥚 Mystery egg</h3><p class="blurb lockmsg">Finish in the <b>top 3</b> of the <b>${CUPS[RACER_CUP[d.name]].icon} ${CUPS[RACER_CUP[d.name]].name}</b> to hatch a new racer!</p>` : `<h3>${d.name} <em>${d.species}</em></h3><p class="blurb">${d.blurb}</p><div class="st">${['Speed', 'Accel', 'Handling', 'Glide'].map((l, j) => `<span>${l}</span><span class="pips">${[1, 2, 3, 4, 5].map(n => `<u class="${n <= d.stats[j] ? 'f' : ''}"></u>`).join('')}</span>`).join('')}</div><p class="gp">✈ ${d.glide.name}: ${d.glide.note}</p>`;
   el.style.borderColor = d.color;
   if (!quiet && !same) { $('#swipeHint').classList.add('used'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sfx(500 + i * 90, 800 + i * 90, 0.12, 'sine', 0.05); }
@@ -4111,6 +4139,10 @@ $('#setGrid').addEventListener('click', e => { const b = e.target.closest('butto
 $('#setReset').addEventListener('click', () => { draft = { ...GS }; paintSetup(); sfx(500, 700, 0.08, 'triangle', 0.04); });
 for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = $(id).dataset.k; GS[k] = SETK[k](b.dataset.v); LS.set(k === 'laps' ? 'dinoLaps' : 'dinoItems', b.dataset.v); applySettings(GS); paintOpts(); sfx(600, 800, 0.06, 'triangle', 0.04); });
 paintOpts(); applySettings(GS);
+$('#paints').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = PAINTS.find(p => p.id === b.dataset.p);
+  if (!paintOpen(P)) { toast(`🔒 Finish top 3 in the ${CUPS[P.cup].icon} ${CUPS[P.cup].name} to win the ${P.name} paint`); sfx(220, 160, 0.15, 'square', 0.04); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+  paintSel = P.id; LS.set('dinoPaint', P.id); paintRacers(); sfx(700, 1000, 0.08, 'triangle', 0.05);
+  const k = racers[sel]; burst(k.x, 1.5, k.z, 24, P.fx || CONF, 8, 0.7, 0.35, P1, 6); });
 $('#racerNext').addEventListener('click', () => { if (!racerOpen(sel)) { const c = CUPS[RACER_CUP[DEFS[sel].name]]; toast(`🥚 Finish top 3 in the ${c.name} to hatch this egg!`); sfx(220, 160, 0.15, 'square', 0.04); return; } showScr(mode === 'store' ? 'setup' : 'where'); });
 const paintDrift = () => { for (const b of document.querySelectorAll('#oDrift button')) b.setAttribute('aria-pressed', b.dataset.v === GS.drift); };
 $('#oDrift').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; GS.drift = b.dataset.v; autoDrift = GS.drift === 'auto'; LS.set('dinoDrift', GS.drift); paintDrift(); sfx(600, 800, 0.06, 'triangle', 0.04); }); paintDrift();
@@ -4238,7 +4270,7 @@ function setPause(p, why) {
 function startRace() {
   SKID.clear(); for (const k of racers) silhouette(k, false);
   initAudio();
-  player = racers[sel];
+  player = racers[sel]; paintRacers();
   KEYS = world.store ? STORE_KEYS : DINO_KEYS;
   if (world.store) buildWorld(wIdx);
   shopEl.classList.toggle('hide', !world.store); document.body.classList.toggle('store', !!world.store);
@@ -4401,6 +4433,11 @@ function visRacer(k, dt) {
     if (k.drifting || hard || brk) { const yaw = k.vh ?? k.h, len = Math.min(4, Math.abs(k.speed) * dt * 1.5) + 0.35;
       for (const sx of [-1.05, 1.05]) { const p = wp(k, sx, 0, -1.15 - len * 0.3); SKID.add(p.x, k.gh + 0.07, p.z, yaw, k.drifting ? 0.62 : 0.5, len); }
       if (!k.drifting && Math.random() < 0.35) { const p = wp(k, rnd(-1, 1), 0.3, -1.3); P1.spawn(p.x, p.y, p.z, rnd(-1.5, 1.5), rnd(1, 2.5), rnd(-1.5, 1.5), 0.7, 0.45, 0xf4efe8, 0, 1.8); } }
+  }
+  if (k.paint && k.paint !== 'std' && Math.abs(k.speed) > 10 && Math.random() < 0.5 && Math.hypot(k.x - camera.position.x, k.z - camera.position.z) < 90) {
+    const P = PAINTS.find(x => x.id === k.paint), pp = k.m.pipes[Math.random() < 0.5 ? 0 : 1], q2 = wp(k, pp[0], pp[1], pp[2] - 0.2);
+    if (k.paint === 'flame') P1.spawn(q2.x, q2.y, q2.z, rnd(-0.6, 0.6) - Math.sin(k.h) * 4, rnd(0.5, 1.8), rnd(-0.6, 0.6) - Math.cos(k.h) * 4, rnd(0.25, 0.45), rnd(0.25, 0.42), P.fx[(Math.random() * 3) | 0], -2, 0.3);
+    else { const s2 = wp(k, rnd(-1.2, 1.2), rnd(0.6, 1.6), rnd(-1.6, 1.6)); P2.spawn(s2.x, s2.y, s2.z, 0, rnd(0.5, 1.5), 0, rnd(0.3, 0.6), rnd(0.12, 0.22), P.fx[(Math.random() * 3) | 0], -1); }
   }
   if (k.drifting) {
     const lv = lvlOf(k.charge), col = LCOL[lv];
@@ -4648,7 +4685,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>

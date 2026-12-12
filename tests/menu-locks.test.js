@@ -12,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   await p.route('**/three.min.js', r => r.fulfill({ body: fs.readFileSync(path.join(__dirname, 'three-stub.js'), 'utf8'), contentType: 'application/javascript' }));
   await p.route('**/fonts.googleapis.com/**', r => r.abort());
   const q = (f, a) => p.evaluate(f, a);
-  const fresh = async (prog) => { await p.goto('file://' + page); await q(pr => { localStorage.clear(); if (pr) localStorage.setItem('dinoCups', JSON.stringify(pr)); }, prog); await p.reload(); await p.waitForTimeout(600); };
+  const fresh = async (prog) => { await p.goto('file://' + page); await q(pr => { const names = localStorage.getItem('dinoCupNames'); localStorage.clear(); if (pr) { localStorage.setItem('dinoCups', JSON.stringify(pr)); localStorage.setItem('dinoCupsV', '3'); localStorage.setItem('dinoCupNames', names); /* saved in the current cup order */ } }, prog); await p.reload(); await p.waitForTimeout(600); };
   const swipe = async dx => { await q(dx => { const cv = document.querySelector('canvas'), y = innerHeight * 0.45, x = innerWidth / 2;
     const ev = (t, X) => cv.dispatchEvent(new PointerEvent(t, { clientX: X, clientY: y, bubbles: true, pointerId: 1 }));
     ev('pointerdown', x); ev('pointermove', x + dx / 2); ev('pointermove', x + dx); ev('pointerup', x + dx); }, dx); await p.waitForTimeout(30); };
