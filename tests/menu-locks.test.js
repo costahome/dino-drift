@@ -56,6 +56,17 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(await q(() => __dino.racers.every(k => !(k.m.egg && k.m.egg.visible) && k.m.root.children[0].visible)), 'switching on "All unlocked" hatches every egg');
   await q(() => document.querySelector('#oUnlock [data-v="0"]').click());
   ok(await q(() => __dino.racers.filter(k => k.m.egg && k.m.egg.visible).length) === 5, 'switching it back puts the 5 locked racers back in eggs');
+  console.log('picked cup/track stays in view');
+  for (const md of ['gp', 'single']) {
+    await p.goto('file://' + page); await q(() => { localStorage.clear(); localStorage.setItem('dinoUnlockAll', '1'); }); await p.reload(); await p.waitForTimeout(500);
+    await q(md => { document.querySelector('#sTitle [data-go="mode"]').click(); document.querySelector(`[data-mode="${md}"]`).click(); document.querySelector('#racerNext').click(); }, md);
+    await p.waitForTimeout(700);
+    const inView = () => q(() => { const st = document.querySelector('#trk'), b = st.querySelector('[aria-pressed="true"]'), sr = st.getBoundingClientRect(), br = b.getBoundingClientRect(); return br.left >= sr.left - 1 && br.right <= sr.right + 1; });
+    let bad = [], n = await q(() => document.querySelectorAll('#trk button').length);
+    for (let i = 0; i < n - 1; i++) { await swipe(-200); await p.waitForTimeout(650); if (!(await inView())) bad.push(i + 1); }
+    for (let i = 0; i < n - 1; i++) { await swipe(200); await p.waitForTimeout(650); if (!(await inView())) bad.push(-(i + 1)); }
+    ok(bad.length === 0, `${md === 'gp' ? 'cups' : 'tracks'}: the picked one is always scrolled into view in the strip${bad.length ? ' (off-screen at steps ' + bad.join(',') + ')' : ''}`);
+  }
   console.log('kids mode');
   await fresh(null); await q(() => { document.querySelector('#kidStart').click(); document.querySelector('[data-mode="single"]').click(); });
   ok(await q(() => __dino.racers.every((k, i) => __dino.racerOpen(i) && !(k.m.egg && k.m.egg.visible))), 'Kids mode: every racer is open (no eggs)');

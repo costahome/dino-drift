@@ -4026,11 +4026,19 @@ function renderTrk() {
   } else {
     const L = trackList(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
     $('#wdots').innerHTML = L.map(i => trackOpen(i) ? `<i class="${i === wIdx ? 'on' : ''}"></i>` : `<i class="lock">🚧</i>`).join('');
-    requestAnimationFrame(() => { const b = document.querySelector('#trk [aria-pressed="true"]'); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
     $('#trk').innerHTML = L.map(i => { const w = WORLDS[i], o = trackOpen(i); const nc = o ? null : CUPS[cupNeed(Math.max(0, trackCup(i)))]; return `<button class="${o ? '' : 'lk'}" data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'aria-disabled="true"'}><span class="nm">${w.name}${rateHtml(w.rate)}</span>${o ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${nc.icon} ${nc.name}</small>`}</button>`; }).join('');
     $('#trkCount').textContent = `${openTracks().length} of ${L.length} tracks unlocked`;
     $('#sub').textContent = world.sub;
   }
+  centerPick();
+}
+// keep the picked cup/track in view in the sideways strip (it scrolls only itself, never the page)
+function centerPick(smooth = true) {
+  const strip = $('#trk'), go = () => { const b = strip.querySelector('[aria-pressed="true"]'); if (!b || !strip.clientWidth) return;
+    const sr = strip.getBoundingClientRect(), br = b.getBoundingClientRect(), left = strip.scrollLeft + (br.left - sr.left) - (sr.width - br.width) / 2;
+    const max = strip.scrollWidth - strip.clientWidth, to = Math.max(0, Math.min(max, left));
+    if (Math.abs(to - strip.scrollLeft) > 1) strip.scrollTo({ left: to, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
+  requestAnimationFrame(go); setTimeout(() => go(), 450);   // again once the screen's slide-in has settled
 }
 function pickCup(i) { if (!cupOpen(i)) return; cupSel = i; LS.set('dinoCup', i); if (wIdx !== CUPS[i].tracks[0]) buildWorld(CUPS[i].tracks[0]); renderTrk(); }
 $('#trk').addEventListener('click', e => {
