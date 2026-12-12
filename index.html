@@ -3350,6 +3350,7 @@ function updateRacer(k, inp, dt) {
 /* ---------- AI ---------- */
 function nearestIdx(x, z) { let b = 1e12, bi = 0; for (let i = 0; i < N; i += 3) { const d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } for (let j = bi - 3; j <= bi + 3; j++) { const i = (j + N) % N, d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } return [bi, Math.sqrt(b)]; }
 function locIdx2(x, z, near) { let b = 1e12, bi = near; for (let j = -10; j <= 60; j += 2) { const i = (near + j + N) % N, d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } return bi; }
+const AI_CUT = [0, 0.3, 0.55];   // chance a rival goes for each shortcut it passes (Easy, Normal, Hard)
 function aiInput(k, dt) {
   const look = Math.round(9 + Math.max(0, k.speed) * 0.33), ti = (k.idx + look) % N;
   k.lane = Math.sin(raceT * 0.35 + k.seed) * (thm.pit ? 2.5 : 4);
@@ -3391,6 +3392,18 @@ function aiInput(k, dt) {
     }
   }
   if (tx === undefined) { tx = PX[ti] + NX[ti] * k.lane; tz = PZ[ti] + NZ[ti] * k.lane; }
+  // shortcuts: on Normal and Hard some rivals line up for a shortcut ramp now and then (never on Easy or in Kids mode)
+  k.cutting = false;
+  if (!world.store && level > 0 && !kids && raceState === 'race' && !k.finished) {
+    if (!k.cutPlan && k.route == null && !(k.tar > 0)) for (const r of W.ramps) { if (r.kind !== 'short') continue; const d = (r.i - k.pidx + N) % N;
+      if (d > 30 && d < 90 && k.cutSeen !== r.i * 100 + k.lap) { k.cutSeen = r.i * 100 + k.lap; if (Math.random() < AI_CUT[level]) k.cutPlan = r; } }
+    const r = k.cutPlan;
+    if (r) { const past = (k.pidx - r.i + N) % N;
+      if (k.launched || (past > 6 && past < N / 2) || k.spin > 0 || k.tar > 0 || k.route != null) k.cutPlan = null;
+      else { const fx = Math.sin(r.yaw), fz = Math.cos(r.yaw), dist = Math.hypot(r.x - k.x, r.z - k.z);
+        if (dist < 55) { const along = (k.x - r.x) * fx + (k.z - r.z) * fz;   // follow the ramp's line: aim a little further along it
+          if (along > 4) k.cutPlan = null; else { const a = Math.min(along + 13, 14); tx = r.x + fx * a; tz = r.z + fz * a; k.cutting = true; k.aiDrift = false; } } } }
+  }
   const diff = wrapA(Math.atan2(tx - k.x, tz - k.z) - k.h);
   let want = clamp(diff * 2.6, -1, 1);
   if (k.tar > 0) { want = clamp(want * 0.35 + Math.sin(T * 2.3 + k.seed * 5) * 0.85 + Math.sin(T * 7.1 + k.seed) * 0.35, -1, 1); k.aiDrift = false; }
@@ -3432,9 +3445,10 @@ function aiInput(k, dt) {
   let thr = thm.pit && (edgeRisk || (Math.abs(diff) > 0.45 && k.speed > 40)) ? (k.speed > 35 ? -1 : 0) : 1;
   // hairpins: scrub speed going in, and don't hop into a fresh drift while pointing off the road
   const bend = Math.abs(wrapA(TH[(k.idx + 34) % N] - TH[(k.idx + 4) % N]));
-  if (bend > 1.25 && k.speed > [28, 31, 34][level] && !k.launched) thr = k.speed > [32, 35, 38][level] ? -1 : 0;
+  if (bend > 1.25 && k.speed > [28, 31, 34][level] && !k.launched && !k.cutting) thr = k.speed > [32, 35, 38][level] ? -1 : 0;
+  if (k.cutting) thr = 1;
   if (edgeRisk && !k.drifting) k.aiDrift = false;
-  return { steer, throttle: thr, drift: k.aiDrift || (k.launched && k.def.glide.fuel > 1.5), item, back };
+  return { steer, throttle: thr, drift: (k.aiDrift && !k.cutting) || (k.launched && (k.def.glide.fuel > 1.5 || !!k.shortT)), item, back };
 }
 
 /* ---------- dragons & volcano bombs ---------- */
@@ -4693,7 +4707,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { AI_CUT, setLevel: v => setLevel(v, false), finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>

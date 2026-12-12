@@ -74,6 +74,22 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   let dr = await draft(true); ok(dr.got, `tucking in behind a racer gives a slipstream boost (after ${dr.t.toFixed(1)}s)`);
   dr = await draft(false); ok(!dr.got, 'no slipstream boost with nobody ahead');
 
+  console.log('rivals and shortcuts');
+  const cutRun = (lvl, prob) => q(async ([lvl, prob]) => {
+    const d = __dino, N = d.PX.length, r = d.W.ramps.find(x => x.kind === 'short'); if (!r) return { none: true };
+    d.setLevel(lvl); const orig = d.AI_CUT[lvl]; if (prob !== null) d.AI_CUT[lvl] = prob;
+    const ais = d.racers.filter(k => k !== d.player);
+    ais.forEach((k, n) => { const i = (r.i - 70 - n * 6 + N) % N; Object.assign(k, { x: d.PX[i], z: d.PZ[i], alt: d.Y[i], gh: d.Y[i], h: d.TH[i], vh: d.TH[i], idx: i, pidx: i, speed: 32, vy: 0, onGround: true, launched: false, cutPlan: null, cutSeen: null, route: null, spin: 0, tar: 0, finished: false }); });
+    d.player.x = 9999; d.player.z = 9999;
+    const took = new Set(), fell = new Set(), t0 = performance.now();
+    await new Promise(res => { (function f() { for (const k of ais) { if (k.launched && k.shortT) took.add(k.def.name); if (took.has(k.def.name) && k.rescue) fell.add(k.def.name); }
+      if (performance.now() - t0 > 7000) res(); else requestAnimationFrame(f); })(); });
+    d.AI_CUT[lvl] = orig; return { took: took.size, fell: [...fell], of: ais.length };
+  }, [lvl, prob]);
+  let c = await cutRun(2, 1); ok(c.took >= c.of - 1 && c.fell.length === 0, `Hard, always-cut: rivals line up and clear the shortcut (${c.took}/${c.of} took it, ${c.fell.length} fell)`);
+  const pr = await q(() => __dino.AI_CUT.slice()); ok(pr[0] === 0 && pr[1] > 0.15 && pr[1] < 0.6 && pr[2] > pr[1] && pr[2] < 0.8, `odds of a rival going for a shortcut: Easy ${pr[0]}, Normal ${pr[1]}, Hard ${pr[2]} (sometimes, more on Hard)`);
+  c = await cutRun(0, null); ok(c.took === 0, `Easy: rivals never go for shortcuts (${c.took})`);
+  await q(() => __dino.setLevel(1));
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close(); console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
 })();

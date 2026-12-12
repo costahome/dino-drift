@@ -70,7 +70,7 @@ In menus: d-pad or stick to move, ✕ to pick, ○ to go back, L1/R1 to flip rac
 
 `node tests/race-finish.test.js` plays out single races and whole cups: results card, next track, the cup podium, trophies saved, and the HATCHED / NEW CUP / NEW PAINT cards (plus losing a cup gives nothing).
 
-`node tests/race-feel.test.js` checks gentle, overridable landing alignment after shortcut jumps, the spare item moving into the main slot, and slipstream drafting.
+`node tests/race-feel.test.js` checks gentle, overridable landing alignment after shortcut jumps, the spare item moving into the main slot, and slipstream drafting, and that rivals go for shortcuts sometimes on Normal/Hard (and never on Easy).
 
 `node tests/gamepad.test.js` drives the game with a fake DualSense: menus, every racing button, pause, rumble and unplugging.
 
