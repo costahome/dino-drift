@@ -245,7 +245,17 @@ body.touchui #sWhere .trk{display:none}
 #racerNext.locked{background:#cfc6d8;color:#6a5d78}
 .lockmsg{font-size:17px}
 #trkCount{display:block;font-size:13px;font-weight:700;opacity:.7;margin-top:2px}
-#trk button:disabled{opacity:.85;color:#5a4a3a;background:repeating-linear-gradient(135deg,#ffe9a8 0 12px,#fff6d6 12px 24px)!important;border-style:dashed!important}
+#trk button.lk{position:relative;color:#5a4a3a;background:#e9e3ee!important;border-style:dashed!important;padding-top:8px!important;padding-bottom:8px!important;display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+#trk button.lk .nm{opacity:.38;filter:grayscale(1)}
+#trk button.lk .padlock{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-31px 0 0 -20px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M12 19v-6a8 8 0 0 1 16 0v6' fill='none' stroke='%232b2238' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M12 19v-6a8 8 0 0 1 16 0v6' fill='none' stroke='%23c7c2cf' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='6' y='17' width='28' height='20' rx='5' fill='%23ffb627' stroke='%232b2238' stroke-width='3'/%3E%3Ccircle cx='20' cy='25' r='3' fill='%232b2238'/%3E%3Crect x='18.5' y='26' width='3' height='6' rx='1.5' fill='%232b2238'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 2px 0 rgba(43,34,56,.5));animation:lockBob 2.4s ease-in-out infinite}
+#trk button.lk .need{position:relative;z-index:1;display:block;font-size:12px;font-weight:800;opacity:1;color:#fff;background:#7a5cff;border:2px solid var(--ink);border-radius:10px;padding:1px 8px;white-space:nowrap}
+#trk button.lk.shake{animation:lkShake .4s}
+#trk button.lk.shake .padlock{animation:lkJiggle .4s}
+@keyframes lockBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+@keyframes lkShake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes lkJiggle{0%,100%{transform:none}30%{transform:rotate(-22deg) scale(1.2)}70%{transform:rotate(18deg) scale(1.2)}}
 #oUnlock .rst{margin-left:auto;background:#ffd9d9}
 @media(max-height:520px){.unl{min-width:96px;padding:4px 8px 6px}.unl b{width:36px;height:36px;font-size:22px}.unl span{font-size:15px}.unl small{display:none}}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:11;pointer-events:none;animation:fall linear forwards}
@@ -3805,7 +3815,7 @@ function stepWhere(d) {
 }
 function renderTrk() {
   if (mode === 'gp') {
-    $('#trk').innerHTML = CUPS.map((c, i) => { const open = cupOpen(i), pr = cupProg[i]; return `<button class="cup" data-c="${i}" aria-pressed="${i === cupSel}" ${open ? '' : 'disabled'}>${open ? c.icon : '🚧'} ${c.name}${rateHtml(cupRate(i))}${pr ? trophySvg(pr.best) : ''}${open ? '' : `<small class="need">Top 3 in ${CUPS[cupNeed(i)].name}</small>`}</button>`; }).join('');
+    $('#trk').innerHTML = CUPS.map((c, i) => { const open = cupOpen(i), pr = cupProg[i]; return `<button class="cup ${open ? '' : 'lk'}" data-c="${i}" aria-pressed="${i === cupSel}" ${open ? '' : 'aria-disabled="true"'}><span class="nm">${c.icon} ${c.name}${rateHtml(cupRate(i))}${pr ? trophySvg(pr.best) : ''}</span>${open ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${CUPS[cupNeed(i)].icon} ${CUPS[cupNeed(i)].name}</small>`}</button>`; }).join('');
     { const rw = cupReward(cupSel); $('#sub').textContent = cupSub(cupSel) + (rw.length ? ` · Top 3 unlocks: ${rw.join(', ')}` : '') + (cupProg[cupSel] ? ' ✓' : ''); }
     $('#wName').textContent = `${CUPS[cupSel].icon} ${CUPS[cupSel].name}`; $('#wRate').innerHTML = rateHtml(cupRate(cupSel));
     $('#wdots').innerHTML = CUPS.map((c, i) => cupOpen(i) ? `<i class="${i === cupSel ? 'on' : ''}"></i>` : `<i class="lock">🚧</i>`).join('');
@@ -3814,7 +3824,7 @@ function renderTrk() {
     const L = trackList(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
     $('#wdots').innerHTML = L.map(i => trackOpen(i) ? `<i class="${i === wIdx ? 'on' : ''}"></i>` : `<i class="lock">🚧</i>`).join('');
     requestAnimationFrame(() => { const b = document.querySelector('#trk [aria-pressed="true"]'); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
-    $('#trk').innerHTML = L.map(i => { const w = WORLDS[i], o = trackOpen(i); return `<button data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'disabled'}>${o ? '' : '🚧 '}${w.name}${rateHtml(w.rate)}${o ? '' : `<small class="need">Open the ${CUPS[trackCup(i)].name}</small>`}</button>`; }).join('');
+    $('#trk').innerHTML = L.map(i => { const w = WORLDS[i], o = trackOpen(i); const nc = o ? null : CUPS[cupNeed(Math.max(0, trackCup(i)))]; return `<button class="${o ? '' : 'lk'}" data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'aria-disabled="true"'}><span class="nm">${w.name}${rateHtml(w.rate)}</span>${o ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${nc.icon} ${nc.name}</small>`}</button>`; }).join('');
     $('#trkCount').textContent = `${openTracks().length} of ${L.length} tracks unlocked`;
     $('#sub').textContent = world.sub;
   }
@@ -3822,6 +3832,10 @@ function renderTrk() {
 function pickCup(i) { if (!cupOpen(i)) return; cupSel = i; LS.set('dinoCup', i); if (wIdx !== CUPS[i].tracks[0]) buildWorld(CUPS[i].tracks[0]); renderTrk(); }
 $('#trk').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.classList.contains('lk')) { // locked: wiggle the padlock and say how to open it
+    b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx(220, 160, 0.15, 'square', 0.04);
+    const need = b.dataset.c !== undefined ? CUPS[cupNeed(+b.dataset.c)] : CUPS[cupNeed(Math.max(0, trackCup(+b.dataset.w)))];
+    toast(`🔒 Locked! Finish in the top 3 of the ${need.icon} ${need.name} (Grand Prix) to open it`); return; }
   if (b.dataset.c !== undefined) { if (+b.dataset.c !== cupSel) { pickCup(+b.dataset.c); sfx(400, 700, 0.15, 'sine', 0.05); } return; }
   if (+b.dataset.w !== wIdx) { buildWorld(+b.dataset.w); LS.set('dinoTrack', +b.dataset.w); renderTrk(); sfx(400, 700, 0.15, 'sine', 0.05); }
 });

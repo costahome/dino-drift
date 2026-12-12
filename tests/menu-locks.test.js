@@ -39,9 +39,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     // single race tracks
     await q(() => document.querySelector('#racerNext').click()); await p.waitForTimeout(50);
     const tr = await q(() => { const d = __dino, L = d.trackList(), nO = L.filter(d.trackOpen).length, btn = [...document.querySelectorAll('#trk button')];
-      return { nO, n: L.length, sorted: L.every((w, i) => d.trackOpen(w) === i < nO), btnOrder: btn.map(b => +b.dataset.w).join() === L.join(), dis: btn.map(b => b.disabled), open: L.map(d.trackOpen) }; });
+      return { nO, n: L.length, sorted: L.every((w, i) => d.trackOpen(w) === i < nO), btnOrder: btn.map(b => +b.dataset.w).join() === L.join(), dis: btn.map(b => b.classList.contains('lk') && !!b.querySelector('.padlock') && /top 3 in the/i.test(b.querySelector('.need')?.textContent || '')), open: L.map(d.trackOpen) }; });
     ok(tr.sorted && tr.btnOrder, `tracks listed unlocked-first (${tr.nO} of ${tr.n})`);
-    ok(tr.dis.every((d, i) => d === !tr.open[i]), 'locked track buttons are disabled');
+    ok(tr.dis.every((d, i) => d === !tr.open[i]), 'locked track buttons (only) show a padlock and say which cup to finish top 3 in');
+    if (tr.nO < tr.n) { const before = await q(() => __dino.wIdx()); await q(() => document.querySelector('#trk button.lk').click());
+      ok(await q(() => __dino.wIdx()) === before && await q(() => /Finish in the top 3/.test(document.querySelector('#toast')?.textContent || document.body.innerText)), 'tapping a locked track keeps your track and explains how to open it'); }
     let tbad = 0; const tseen = new Set();
     for (let n = 0; n < 25; n++) { await swipe(-200); const w = await q(() => __dino.wIdx()); tseen.add(w); if (!(await q(w => __dino.trackOpen(w), w))) tbad++; }
     for (let n = 0; n < 25; n++) { await swipe(200); const w = await q(() => __dino.wIdx()); tseen.add(w); if (!(await q(w => __dino.trackOpen(w), w))) tbad++; }
