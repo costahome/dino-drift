@@ -48,7 +48,16 @@ const FAKE = () => {
   await tap('CROSS'); await p.waitForTimeout(300);
   ok(['count', 'race'].includes(await q(() => __dino.raceState())), '✕ starts the race');
   ok(!(await q(() => document.body.classList.contains('touchui'))), 'touch controls are hidden while using a controller');
+  ok(await q(() => { const b = document.querySelector('#padbar'); return b.checkVisibility() && /gas/.test(b.textContent) && /item/.test(b.textContent) && /L1/.test(b.textContent); }), 'countdown shows the racing buttons (✕ gas, L1 item…)');
   await p.waitForFunction(() => __dino.raceState() === 'race', null, { timeout: 15000 });
+  await q(() => { __dino.player.item = 'green3'; __dino.player.ammo = 3; }); await p.waitForTimeout(150);
+  ok(await q(() => { const it = document.querySelector('#item'); return it.dataset.key === 'L1' && getComputedStyle(it, '::after').content.includes('L1'); }), 'item box shows the L1 button');
+  await q(() => { __dino.player.item = 'green'; __dino.player.ammo = 0; __dino.player.holding = true; __dino.player.sticky = true; }); await p.waitForTimeout(150);
+  ok(await q(() => /let go of L1 to throw/.test(document.querySelector('#item').dataset.hint)), 'dragging a shield says "let go of L1 to throw"');
+  await q(() => { __dino.player.holding = false; __dino.player.sticky = false; });
+  ok(await q(() => { const g = document.querySelector('#mapLbl .gp'); return g.checkVisibility() && /△/.test(g.textContent) && !document.querySelector('#mapLbl .kb').checkVisibility(); }), 'map label shows controller buttons instead of keyboard keys');
+  await q(() => { __dino.player.item = null; __dino.player.ammo = 0; });
+  await p.waitForTimeout(2600); ok(!(await q(() => document.querySelector('#padbar').checkVisibility())), 'the button reminder goes away once the race is under way');
   // driving, Mario Kart 8 layout
   await set('CROSS', true); await axis(0, -0.9); await set('R1', true); await p.waitForTimeout(150);
   let inp = await q(() => __dino.playerInput());
@@ -72,7 +81,7 @@ const FAKE = () => {
   gd = await guideOn(); ok(gd.badge && /✕/.test(gd.bar) && gd.focus, `results: the main button is picked and marked ✕ (${gd.focus}); legend: ${gd.bar}`);
   await tap('CROSS'); await p.waitForTimeout(300);
   ok(['count', 'race'].includes(await q(() => __dino.raceState())), '✕ on the results goes on to the next race');
-  await p.waitForFunction(() => __dino.raceState() === 'race', null, { timeout: 15000 });
+  await p.waitForFunction(() => __dino.raceState() === 'race', null, { timeout: 15000 }); await p.waitForTimeout(2700);
   ok(!(await q(() => document.querySelector('#padbar').checkVisibility())), 'the button legend hides while racing');
   await q(() => __dino.PAD.rumble(0.5, 0.5, 100)); ok(await q(() => __pad.rumbles.length > 0), 'rumble reaches the controller');
   await q(() => { __dino.PAD.setRumble(false); __pad.rumbles = []; __dino.PAD.rumble(1, 1, 100); }); ok(await q(() => __pad.rumbles.length === 0), 'rumble can be switched off');

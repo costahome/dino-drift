@@ -395,6 +395,15 @@ body.padguide #menu{padding-bottom:calc(54px + env(safe-area-inset-bottom))}body
 @keyframes padBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
 
 .flyitem{position:fixed;z-index:30;pointer-events:none;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle,#fff 30%,#ffe9c2);border:4px solid var(--ink);transition:all .38s cubic-bezier(.5,0,.3,1.4)}.flyitem svg{width:70%;height:70%}
+
+/* controller prompts on the race HUD */
+#mapLbl .gp{display:none}body.padui #mapLbl .kb{display:none}body.padui #mapLbl .gp{display:inline}body.padui #mapLbl{display:block!important}
+#mapLbl .pg{min-width:18px;height:18px;font-size:10px;padding:0 4px}
+body.padui #item::after{content:attr(data-key);position:absolute;left:-12px;bottom:-12px;min-width:34px;height:34px;padding:0 6px;border-radius:17px;display:grid;place-items:center;background:#2b2238;color:#fff;font:800 15px system-ui,sans-serif;border:3px solid #fff3dc;box-shadow:0 3px 0 #2b2238}
+body.padui #item:empty::after{display:none}
+body.padui #item[data-hint]:not([data-hint=""])::before{content:attr(data-hint);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:36px;white-space:nowrap;font:800 13px system-ui,sans-serif;color:#fff;background:rgba(43,34,56,.85);padding:3px 10px;border-radius:10px}
+body.padui #pauseBtn::after{content:attr(data-key);position:absolute;right:-8px;bottom:-10px;font:800 10px system-ui,sans-serif;background:#2b2238;color:#fff;border-radius:8px;padding:2px 5px}
+#padbar.race{bottom:calc(14% + env(safe-area-inset-bottom));font-size:16px}
 </style>
 </head>
 <body>
@@ -411,7 +420,7 @@ body.padguide #menu{padding-bottom:calc(54px + env(safe-area-inset-bottom))}body
   <div id="item2" class="panel hide"></div>
   <div id="shop" class="panel hide"></div>
   <div id="kidtag" class="panel hide">Kids mode</div>
-  <canvas id="map" width="300" height="300" title="Tap to switch map view, hold to look behind"></canvas><div id="mapLbl">MAP · V to switch · hold C to look back</div>
+  <canvas id="map" width="300" height="300" title="Tap to switch map view, hold to look behind"></canvas><div id="mapLbl"><span class="kb">MAP · V to switch · hold C to look back</span><span class="gp"></span></div>
   <div id="pos">3<sup>rd</sup></div>
   <div id="big"></div>
   <div id="toast"></div>
@@ -3318,9 +3327,9 @@ function updateRacer(k, inp, dt) {
     else k.draft = Math.max(0, (k.draft || 0) - dt * 2);
   } else if (k.boost > 0) k.draft = 0;
   // items: tap to use; hold green/red/amber to drag it behind you as a shield, release to throw/drop
-  if (k.roll > 0) { k.roll -= dt; if (k.roll <= 0) { k.item = k.pend; k.ammo = /3$/.test(k.pend) ? 3 : 0; k.aiT = rnd(0.6, 2.8); if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } } }
+  if (k.roll > 0) { k.roll -= dt; if (k.roll <= 0) { k.item = k.pend; k.orbitT = T + 0.8; k.ammo = /3$/.test(k.pend) ? 3 : 0; k.aiT = rnd(0.6, 2.8); if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } } }
   if (k.nroll > 0) { k.nroll -= dt; if (k.nroll <= 0) { k.next = k.npend; if (me) { arp([880, 1175], 0.05, 'triangle', 0.04, 0.1); item2El.classList.remove('got'); void item2El.offsetWidth; item2El.classList.add('got'); } } }
-  if (!k.item && k.roll <= 0 && k.next) { if (me) flyItem(k.next); k.item = k.next; k.next = null; k.ammo = /3$/.test(k.item) ? 3 : 0; k.aiT = rnd(0.6, 2.8); k.aiHold = false; if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } }
+  if (!k.item && k.roll <= 0 && k.next) { if (me) flyItem(k.next); k.orbitT = T + 0.8; k.item = k.next; k.next = null; k.ammo = /3$/.test(k.item) ? 3 : 0; k.aiT = rnd(0.6, 2.8); k.aiHold = false; if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } }
   const canUse = k.item && k.roll <= 0 && k.spin <= 0 && k.dunk <= 0;
   if (inp.item && !k.prevItem && canUse) { if (SHIELDS.includes(k.item)) { k.holding = true; if (me) sfx(400, 600, 0.08, 'sine', 0.04); } else useItem(k, inp.back); }
   if (k.holding && ((!inp.item && !k.sticky) || !k.item)) { k.holding = false; k.sticky = false; if (canUse && k.item) useItem(k, inp.back); }
@@ -3621,7 +3630,7 @@ function kidsThrottle(k) {
   if (Math.abs(k.lat) > HWA[k.idx] + 6 && k.speed > 26) return 0;
   return 1;
 }
-function setKids(v, save = true) { kids = v; if (save && GS) GS.kids = v;  try { if (raceState === 'menu') renderTrk(); } catch (e) { } if (save) try { localStorage.setItem('dinoKids', v ? '1' : '0'); } catch (e) {} }
+function setKids(v, save = true) { kids = v; try { paintLocks(); } catch (e) { } if (save && GS) GS.kids = v;  try { if (raceState === 'menu') renderTrk(); } catch (e) { } if (save) try { localStorage.setItem('dinoKids', v ? '1' : '0'); } catch (e) {} }
 // phone drifting made easy: steer hard at speed for a moment and the dino hops into a drift on its own;
 // ease the steering back towards the middle to let go and fire the boost
 let autoDrift = (() => { try { const v = localStorage.getItem('dinoDrift'); return v ? v === 'auto' : true; } catch (e) { return true; } })();
@@ -3688,6 +3697,10 @@ const PAD = (() => {
     const ln = (c.innerText || c.textContent || '').split(/\n/).map(t => t.replace(/[▶◀]/g, '').trim()).filter(t => /[a-z]/i.test(t)); return (ln[0] || '').slice(0, 24); };
   function guide() {
     const bar = $('#padbar'), badge = $('#padX'), racingNow = (raceState === 'race' || raceState === 'count') && !paused;
+    if (racingNow && (raceState === 'count' || raceT < 2.5) && !openModal()) {   // quick reminder of the racing buttons at the start
+      document.body.classList.remove('padguide'); badge.classList.add('hide');
+      bar.innerHTML = [`${g('CROSS')} gas`, `${g('SQUARE')} brake`, `${g('R1')} hop / drift`, `${g('L1')} item`, `${g('TRIANGLE')} look back`, `${g('OPTIONS')} pause`].join('<i></i>'); bar.classList.add('race'); bar.classList.remove('hide'); return; }
+    bar.classList.remove('race');
     const show = S.active && !racingNow && raceState !== 'done' || (S.active && openModal());
     document.body.classList.toggle('padguide', !!show);
     if (!show) { bar.classList.add('hide'); badge.classList.add('hide'); return; }
@@ -3735,11 +3748,14 @@ const PAD = (() => {
       S.lastShake = shake;
     } else clear();
     if (S.active) guide();
+    if (S.active && player) { const h = player.holding ? `let go of ${GLYPH[S.kind].L1} to throw` : ''; if (itemEl.dataset.hint !== h) itemEl.dataset.hint = h; }
   }
   // "throw backwards" in MK is stick-down + item: feed that through as brake-held so useItem(k, back) sees it
   function rumble(strong, weak, ms) { if (!S.rumble || S.idx < 0) return; const pad = navigator.getGamepads()[S.idx], va = pad && pad.vibrationActuator; if (!va) return;
     try { va.playEffect(va.type || 'dual-rumble', { startDelay: 0, duration: ms | 0, strongMagnitude: strong, weakMagnitude: weak }); } catch (e) { } }
-  function paintHelp() { const el = $('#padHelp'); if (!el) return;
+  function paintHud() { const G = GLYPH[S.kind]; itemEl.dataset.key = G.L1; const ml = document.querySelector('#mapLbl .gp'); if (ml) ml.innerHTML = `MAP · ${g('PAD')} switch · hold ${g('TRIANGLE')} look back`;
+    const pb = $('#pauseBtn'); if (pb) pb.dataset.key = G.OPTIONS; }
+  function paintHelp() { paintHud(); const el = $('#padHelp'); if (!el) return;
     el.innerHTML = `<b>🎮 Controller</b> ${g('CROSS')} gas · ${g('SQUARE')} brake / reverse · left stick steer · ${g('R1')} / ${g('R2')} hop &amp; drift · ${g('L1')} / ${g('L2')} item (hold to drag, stick ↓ to throw back) · ${g('TRIANGLE')} look back · ${g('OPTIONS')} pause · ${g('PAD')} map<br><small>Menus: ${g('CROSS')} pick · ${g('CIRCLE')} back · ${g('L1')} ${g('R1')} flip</small>`; }
   addEventListener('gamepadconnected', e => { S.idx = e.gamepad.index; S.kind = kindOf(e.gamepad.id); paintHelp();
     toast(`🎮 ${S.kind === 'ps' ? 'PlayStation controller' : S.kind === 'xbox' ? 'Xbox controller' : 'Controller'} ready! ${GLYPH[S.kind].CROSS} gas · ${GLYPH[S.kind].R1} drift · ${GLYPH[S.kind].L1} item`);
@@ -3895,11 +3911,12 @@ try { mode = localStorage.getItem('dinoMode') || 'gp'; if (mode === 'store') mod
 // ---- progression: cups open one after another (top 3 in a cup opens the next); a track is open once its cup is;
 // four starter racers, the rest are won by finishing top 3 in a cup. A parent can switch everything open in Options.
 let unlockAll = LS.get('dinoUnlockAll', '0') === '1';
-const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || unlockAll || !!cupProg[cupNeed(i)];
+const allOpen = () => unlockAll || kids;   // Kids mode: every racer, cup and track is open
+const cupNeed = i => CUPS[i].need ?? i - 1, cupOpen = i => i === 0 || allOpen() || !!cupProg[cupNeed(i)];
 const RACER_CUP = { Spike: 0, Zip: 1, Clubby: 2, Honk: 3, Ember: 4 };
-const racerOpen = i => { const c = RACER_CUP[DEFS[i].name]; return c === undefined || unlockAll || !!cupProg[c]; };
+const racerOpen = i => { const c = RACER_CUP[DEFS[i].name]; return c === undefined || allOpen() || !!cupProg[c]; };
 const trackCup = w => CUPS.findIndex(c => c.tracks.includes(w));
-const trackOpen = w => unlockAll || cupOpen(Math.max(0, trackCup(w)));
+const trackOpen = w => allOpen() || cupOpen(Math.max(0, trackCup(w)));
 const openTracks = () => raceTracks().filter(trackOpen);
 const unlockSnap = () => ({ r: DEFS.map((d, i) => racerOpen(i)), t: WORLDS.map((w, i) => trackOpen(i)), c: CUPS.map((c, i) => cupOpen(i)) });
 const SIL = new THREE.MeshBasicMaterial({ color: 0x2b2238 });
@@ -3917,6 +3934,7 @@ function silhouette(k, on, hatch) {
 // what does each cup give for a top-3 finish, and what's the very next thing to win?
 function cupReward(i) { const r = DEFS.filter(d => RACER_CUP[d.name] === i).map(d => `🦖 ${d.name}`), c = CUPS.filter((x, j) => j > 0 && cupNeed(j) === i).map(x => `${x.icon} ${x.name} + its 3 tracks`); return r.concat(c); }
 function goalHtml() {
+  if (kids) return '';
   if (unlockAll) return '🔓 Everything is unlocked (change this in Options)';
   const i = CUPS.findIndex((c, n) => cupOpen(n) && !cupProg[n] && cupReward(n).length);
   const lr = DEFS.filter((d, n) => !racerOpen(n)).length, lt = raceTracks().filter(w => !trackOpen(w)).length;
@@ -4561,7 +4579,7 @@ function update(dt) {
       // orbiting eggs smack whoever gets close
       if (Math.abs(A.alt - B.alt) > 2.2) continue;
       if (d < 3.4 && world.store) { if (A.star > 0 && B.star <= 0) hit(B, A, false); else if (B.star > 0 && A.star <= 0) hit(A, B, false); }
-      if (d < 3.9) { if (A.ammo > 0 && B.inv <= 0) { if (hit(B, A, true)) { A.ammo--; if (!A.ammo) A.item = null; } } else if (B.ammo > 0 && A.inv <= 0) { if (hit(A, B, true)) { B.ammo--; if (!B.ammo) B.item = null; } } }
+      if (d < 3.9) { if (A.ammo > 0 && !(A.orbitT > T) && B.inv <= 0) { if (hit(B, A, true)) { A.ammo--; if (!A.ammo) A.item = null; } } else if (B.ammo > 0 && !(B.orbitT > T) && A.inv <= 0) { if (hit(A, B, true)) { B.ammo--; if (!B.ammo) B.item = null; } } }
       if (d < 2.9 && d > 0.001) {
         const nx = dx / d, nz = dz / d, push = 2.9 - d, wa = A.w / (A.w + B.w), wb = 1 - wa;
         if (Math.abs(A.speed - B.speed) > 6 && !(A.bumpFx > T) && !(B.bumpFx > T)) { A.bumpFx = B.bumpFx = T + 0.5; impact((A.x + B.x) / 2, (A.alt + B.alt) / 2 + 0.9, (A.z + B.z) / 2, 0.7); A.squash = B.squash = 0.6; }
@@ -4630,7 +4648,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>

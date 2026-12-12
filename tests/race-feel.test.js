@@ -37,6 +37,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(r.later > r.atLand - 0.05, `steering away overrides the nudge (${r.atLand.toFixed(2)} → ${r.later.toFixed(2)} rad)`);
 
   console.log('spare item');
+  { const r6 = await q(async () => { const d = __dino, k = d.player, wait = ms => new Promise(r => setTimeout(r, ms)); let fired = 0;
+      for (const o of d.racers) if (o !== k) { o.x = 9999; o.z = 9999; }
+      Object.assign(k, { item: 'green3', ammo: 3, next: 'green3', nroll: 0, roll: 0, holding: false });
+      for (let n = 0; n < 7; n++) { const before = (k.item ? k.ammo : 0) + (k.next ? 3 : 0); d.keys.KeyE = true; await wait(60); d.keys.KeyE = false; await wait(140); const after = (k.item ? k.ammo : 0) + (k.next ? 3 : 0); if (after < before) fired += before - after; }
+      return { fired, item: k.item }; });
+    ok(r6.fired === 6 && r6.item === null, `3 eggs + a spare 3 eggs = 6 throws (got ${r6.fired})`); }
   for (const [first, how] of [['green3', 'orbiting shells'], ['green', 'dragged shield']]) {
     const out = await q(async ([first, how]) => {
       const d = __dino, k = d.player, wait = ms => new Promise(r => setTimeout(r, ms));

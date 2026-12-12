@@ -56,6 +56,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(await q(() => __dino.racers.every(k => !(k.m.egg && k.m.egg.visible) && k.m.root.children[0].visible)), 'switching on "All unlocked" hatches every egg');
   await q(() => document.querySelector('#oUnlock [data-v="0"]').click());
   ok(await q(() => __dino.racers.filter(k => k.m.egg && k.m.egg.visible).length) === 5, 'switching it back puts the 5 locked racers back in eggs');
+  console.log('kids mode');
+  await fresh(null); await q(() => { document.querySelector('#kidStart').click(); document.querySelector('[data-mode="single"]').click(); });
+  ok(await q(() => __dino.racers.every((k, i) => __dino.racerOpen(i) && !(k.m.egg && k.m.egg.visible))), 'Kids mode: every racer is open (no eggs)');
+  ok(await q(() => __dino.trackList().every(__dino.trackOpen)), 'Kids mode: every track is open');
+  await q(() => { for (const s of ['#sRacer', '#sMode']) { const b = document.querySelector(s + ' [data-back]'); if (b) b.click(); } });
+  ok(await q(() => __dino.scr()) === 'title', 'back to the title screen');
+  ok(await q(() => __dino.racers.filter(k => k.m.egg && k.m.egg.visible).length) === 5, 'leaving Kids mode (back to title) puts the locks back');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close(); console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
 })();
