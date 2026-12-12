@@ -68,6 +68,8 @@ In menus: d-pad or stick to move, ✕ to pick, ○ to go back, L1/R1 to flip rac
 
 `node tests/menu-fit.test.js` checks that every menu screen fits phones, tablets and laptops without scrolling and its Next/Race button is fully on screen.
 
+`node tests/race-feel.test.js` checks gentle, overridable landing alignment after shortcut jumps, the spare item moving into the main slot, and slipstream drafting.
+
 `node tests/gamepad.test.js` drives the game with a fake DualSense: menus, every racing button, pause, rumble and unplugging.
 
 `node tests/menu-locks.test.js` checks the locked racer/track menus: Shopping Kart stays hidden, unlocked items come first, and arrows, swipes, keys and taps never select something locked. It needs Playwright and Chrome (set `CHROME` to the browser path if it isn't `/usr/bin/google-chrome`).

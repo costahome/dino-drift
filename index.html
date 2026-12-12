@@ -393,6 +393,8 @@ body.padui button:focus-visible,body.padui button:focus{outline:4px solid #ffd23
 body.padguide #menu{padding-bottom:calc(54px + env(safe-area-inset-bottom))}body.padguide .modal .panel{margin-bottom:50px}
 #padX{transform:translate(-50%,0);animation:padBob 1s ease-in-out infinite}#padX .pg{min-width:30px;height:30px;font-size:17px;border:3px solid #fff3dc;box-shadow:0 3px 0 #2b2238}
 @keyframes padBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
+
+.flyitem{position:fixed;z-index:30;pointer-events:none;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle,#fff 30%,#ffe9c2);border:4px solid var(--ink);transition:all .38s cubic-bezier(.5,0,.3,1.4)}.flyitem svg{width:70%;height:70%}
 </style>
 </head>
 <body>
@@ -3077,6 +3079,16 @@ function rampAt(k) {
 const LV = [0, 0.55, 0.85, 1.2], LMUL = [1, 1.13, 1.17, 1.22], LCOL = [0xffffff, 0x4fc3ff, 0xff9a2e, 0xff5ad1];
 const lvlOf = c => c > 2.7 ? 3 : c > 1.65 ? 2 : c > 0.75 ? 1 : 0;
 const GRAV = 20, HOP = 5.8, HOP_G = 44;
+// how much of a landing nudge to give: full when not steering, none when steering away from the road direction, a little extra help when steering with it
+function nudgeScale(d, steer) { const s = steer || 0; if (Math.abs(s) < 0.15) return 1; return Math.sign(s) === Math.sign(d) ? 0.6 : Math.max(0, 1 - Math.abs(s) * 2.5); }
+// the spare item flies from its small box into the main item box, so it's clear it moved up (not vanished)
+function flyItem(it) { try {
+  const a = item2El.getBoundingClientRect(), b = itemEl.getBoundingClientRect(); if (!a.width || !b.width || !ITEMS[it]) return;
+  const f = document.createElement('div'); f.className = 'flyitem'; f.innerHTML = ITEMS[it].svg; document.body.appendChild(f);
+  Object.assign(f.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(f.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', opacity: '0.2' })));
+  setTimeout(() => f.remove(), 450); window.__lastFly = it;
+} catch (e) { } }
 function setBoost(k, t, mul, col) { if (k.boost <= 0 || mul >= k.bmul) { k.bmul = mul; k.bcol = col; } k.boost = Math.max(k.boost, t); }
 function respawn(k, why, at) {
   if (k.rescue) return;
@@ -3172,6 +3184,10 @@ function updateRacer(k, inp, dt) {
     let ta = k.drifting ? k.driftDir * (0.475 + 0.3 * k.dsteer) * k.turn * 1.05 : inp.steer * k.turn * (1 - (k.isAI ? 0.22 : [0.12, 0.22, 0.42][level]) * clamp(k.speed / k.maxSpeed, 0, 1));
     if (k.launched) ta *= gl.steer; else if (!grounded && !k.drifting) ta *= k.hop ? 0.2 : 0.75;
     k.h += ta * sf * dt;
+    // after a jump landing: ease the player toward the road direction, weaker the harder they steer away from it
+    if (k.landAssist > 0) { k.landAssist -= dt;
+      if (grounded && k.speed > 5) { const [ni, nd] = nearestIdx(k.x, k.z), d = wrapA(TH[ni] - k.h);
+        if (nd < HWA[ni] + 6 && Math.abs(d) < 1.7) { const rate = 1.0 * Math.min(1, k.landAssist / 0.5) * nudgeScale(d, inp.steer); k.h += clamp(d, -rate * dt, rate * dt); } } }
     // hard: cornering without a drift scrubs speed off, so drift through the bends
     if (level === 2 && !k.isAI && !k.drifting && k.onGround && Math.abs(inp.steer) > 0.3) { const sp = clamp(k.speed / k.maxSpeed, 0, 1); k.speed -= Math.abs(inp.steer) * sp * sp * 20 * dt; if (sp > 0.6 && Math.random() < 0.3) { const p = wp(k, rnd(-1.2, 1.2), 0.3, -1.2); P1.spawn(p.x, p.y, p.z, rnd(-1, 1), 1.5, rnd(-1, 1), 0.4, 0.3, 0xdcd3e6, 0, 1.2); } }
   }
@@ -3252,7 +3268,7 @@ function updateRacer(k, inp, dt) {
         k.minDL = Math.min(k.minDL ?? 1e9, dl);
         if (rem < -10 || dl > k.minDL + 10) { k.fuel = 0; k.vy = Math.min(k.vy, -9); }     // gliding on past the landing ends the glide
         // coming in to land: swing round to face down whatever road is below (you can still steer)
-        if (rem < r.len * 0.55) { const [ni, nd] = nearestIdx(k.x, k.z); if (nd < HWA[ni] + 8) { const d = wrapA(TH[ni] - k.h); k.h += clamp(d, -2.4 * dt, 2.4 * dt); } } }
+        if (rem < r.len * 0.55) { const [ni, nd] = nearestIdx(k.x, k.z); if (nd < HWA[ni] + 8) { const d = wrapA(TH[ni] - k.h), rate = me ? 0.7 * nudgeScale(d, inp.steer) : 2.4; k.h += clamp(d, -rate * dt, rate * dt); } } }
       if (inp.drift && k.vy < 1.5 && k.fuel > 0 && k.airT > 0.2) { k.gliding = true; g *= gl.g; k.fuel -= dt; if (gl.sail) k.speed = Math.min(k.maxSpeed * 1.12, k.speed + 10 * dt); }
     }
     k.vy -= g * dt; if (k.gliding) k.vy = Math.max(k.vy, -gl.fall);
@@ -3262,7 +3278,8 @@ function updateRacer(k, inp, dt) {
       if (k.launched && prevAlt < gH - 2.5) { k.speed *= 0.5; k.squash = 1; if (me) { sfx(140, 60, 0.15, 'square', 0.06); shake = 0.3; } }
       if (k.vy < -5) k.squash = 1; if (!k.drifting) k.landT = 0; k.alt = gH; k.vy = 0; k.gvy = 0; k.onGround = true; k.hop = false;
       if (k.launched) {
-        if (k.shortT) { const [ni, nd] = nearestIdx(k.x, k.z); if (nd < HWA[ni] + 14) k.h += wrapA(TH[ni] - k.h) * (nd < HWA[ni] + 6 ? 0.7 : 0.5); }   // touch down facing (mostly) along the road
+        if (k.shortT && !me) { const [ni, nd] = nearestIdx(k.x, k.z); if (nd < HWA[ni] + 14) k.h += wrapA(TH[ni] - k.h) * (nd < HWA[ni] + 6 ? 0.7 : 0.5); }   // AI touch down facing (mostly) along the road
+        if (me) k.landAssist = 1.2;   // the player gets a gentle nudge for a moment instead (see below) and can steer against it
         k.minDL = undefined;
         k.launched = false; k.gliding = false; locate(k, true);
         if (gl.slam && k.airT > 0.45) slam(k);
@@ -3290,10 +3307,20 @@ function updateRacer(k, inp, dt) {
   if (!world.store && (k.alt < -6 || Math.abs(k.x) > 640 || Math.abs(k.z) > 640 || k.airLong > 4)) { respawn(k, thm.pit ? thm.haz : 'lost'); return; }
   k.padCD -= dt;
   if (k.alt - k.gh < 0.5) for (const p of W.pads) { if ((k.x - p.x) ** 2 + (k.z - p.z) ** 2 < 20 && Math.abs(k.alt - p.y) < 2.5) { setBoost(k, 1.0, 1.3, 0xff7a2f); if (k.padCD <= 0 && me) sfx(300, 1200, 0.25, 'triangle', 0.06); k.padCD = 0.5; } }
+  // slipstream: tuck in close behind another racer for a moment and you get a small slingshot boost
+  if (raceState === 'race' && k.onGround && k.speed > 20 && k.boost <= 0 && !(kids && k.isAI)) {
+    const fx = Math.sin(k.h), fz = Math.cos(k.h); let tuck = false;
+    for (const o of racers) { if (o === k || o.finished) continue; const dx = o.x - k.x, dz = o.z - k.z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
+      if (along > 2.5 && along < 15 && side < 2.4 && Math.abs(o.alt - k.alt) < 2 && o.speed > 15) { tuck = true; break; } }
+    if (tuck) { k.draft = (k.draft || 0) + dt;
+      if (me && Math.random() < 0.6) { const p = wp(k, rnd(-1.6, 1.6), rnd(0.6, 2.4), rnd(1, 3)); P2.spawn(p.x, p.y, p.z, -fx * 30, 0, -fz * 30, 0.18, 0.12, 0xdff4ff, 0); }
+      if (k.draft > 1.1) { k.draft = 0; setBoost(k, 0.7, 1.12, 0xbfe9ff); if (me) { sfx(500, 1100, 0.2, 'sine', 0.05); comic(k.x, k.alt + 3, k.z, 'DRAFT!', 0x5ab0ff); PAD.rumble(0.1, 0.5, 150); } } }
+    else k.draft = Math.max(0, (k.draft || 0) - dt * 2);
+  } else if (k.boost > 0) k.draft = 0;
   // items: tap to use; hold green/red/amber to drag it behind you as a shield, release to throw/drop
   if (k.roll > 0) { k.roll -= dt; if (k.roll <= 0) { k.item = k.pend; k.ammo = /3$/.test(k.pend) ? 3 : 0; k.aiT = rnd(0.6, 2.8); if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } } }
   if (k.nroll > 0) { k.nroll -= dt; if (k.nroll <= 0) { k.next = k.npend; if (me) { arp([880, 1175], 0.05, 'triangle', 0.04, 0.1); item2El.classList.remove('got'); void item2El.offsetWidth; item2El.classList.add('got'); } } }
-  if (!k.item && k.roll <= 0 && k.next) { k.item = k.next; k.next = null; k.ammo = /3$/.test(k.item) ? 3 : 0; k.aiT = rnd(0.6, 2.8); k.aiHold = false; if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } }
+  if (!k.item && k.roll <= 0 && k.next) { if (me) flyItem(k.next); k.item = k.next; k.next = null; k.ammo = /3$/.test(k.item) ? 3 : 0; k.aiT = rnd(0.6, 2.8); k.aiHold = false; if (me) { arp([880, 1175, 1568], 0.05, 'triangle', 0.05, 0.12); itemEl.classList.remove('got'); void itemEl.offsetWidth; itemEl.classList.add('got'); } }
   const canUse = k.item && k.roll <= 0 && k.spin <= 0 && k.dunk <= 0;
   if (inp.item && !k.prevItem && canUse) { if (SHIELDS.includes(k.item)) { k.holding = true; if (me) sfx(400, 600, 0.08, 'sine', 0.04); } else useItem(k, inp.back); }
   if (k.holding && ((!inp.item && !k.sticky) || !k.item)) { k.holding = false; k.sticky = false; if (canUse && k.item) useItem(k, inp.back); }
