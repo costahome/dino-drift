@@ -49,4 +49,6 @@ Works on phones (sideways or upright), tablets and desktop. On Android, open it 
 
 ## Tests
 
+`node tests/menu-fit.test.js` checks that every menu screen fits phones, tablets and laptops without scrolling and its Next/Race button is fully on screen.
+
 `node tests/menu-locks.test.js` checks the locked racer/track menus: Shopping Kart stays hidden, unlocked items come first, and arrows, swipes, keys and taps never select something locked. It needs Playwright and Chrome (set `CHROME` to the browser path if it isn't `/usr/bin/google-chrome`).

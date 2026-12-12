@@ -341,6 +341,27 @@ body.touchui .thint{display:block}
 @media(max-height:520px){#sTitle .logo{font-size:60px}.bigbtns{margin-top:10px;gap:8px}.mbtn{padding:6px 18px;font-size:20px}.mcard{width:200px;padding:10px}.mcard b{font-size:36px}.mcard span{font-size:20px}.mcard small{font-size:13px}.shead h2{font-size:28px}.cards{margin:0}#stagebox{min-height:110px}#menu h1{font-size:40px}#menu header p{margin-top:6px;font-size:15px}.trk{margin-top:8px}.trk button{padding:4px 12px;min-height:40px;font-size:15px}#cdesc{padding:6px 10px}#cdesc .blurb,#cdesc .gp{display:none}.st{font-size:11px}#go{font-size:24px;padding:8px 26px 10px}.kid{padding:4px 10px}.kid small{display:none}.thint{display:none!important}}
 @media(max-height:520px) and (orientation:landscape){.foot{flex-direction:row;align-items:flex-end}.right{align-items:flex-end}}
 @media(max-width:640px){#stagebox{flex:1 1 auto;min-height:min(36vh,280px)}#pos{font-size:80px}#map{width:170px;height:170px}#mapLbl{bottom:188px;width:180px}#item{width:106px;height:106px;margin-left:-53px}#item svg{width:78px;height:78px}#item2{margin-left:60px;width:56px;height:56px;top:28px}#item2 svg{width:40px;height:40px}#lap{font-size:28px;padding:5px 12px 7px}#lap small{font-size:13px}#cdesc .blurb{font-size:12.5px}#cdesc{grid-template-columns:1fr}#cdesc h3{font-size:21px}.keys{display:none}.foot{flex-direction:column;align-items:stretch}.right{align-items:stretch}#touch{padding-bottom:130px}}
+
+/* ---- menus never scroll: each screen fills the window; long lists scroll sideways (tracks/cups) or inside their own box (options) ---- */
+#menu{overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column}
+#menu .scr{flex:1 1 auto;height:auto;min-height:0;gap:clamp(6px,1.8vh,14px)}
+.shead,.sfoot{flex:0 0 auto}
+.sfoot{flex-wrap:nowrap}.sfoot>p{flex:1 1 auto;min-width:0}
+#setGrid,#sOpts .optgrid,#sMode .cards{flex:0 1 auto;min-height:0;overflow-y:auto;pointer-events:auto;overscroll-behavior:contain;align-content:flex-start;scrollbar-width:thin}
+#sWhere .trk,body.touchui #sWhere .trk{flex:0 0 auto;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;width:100%;pointer-events:auto;scroll-snap-type:x proximity;padding:4px 4px 10px;margin:0;scrollbar-width:thin;overscroll-behavior:contain;justify-content:flex-start}
+#sWhere .trk button{flex:0 0 auto;scroll-snap-align:center;white-space:nowrap}
+#sWhere .trk button small.need{white-space:nowrap}
+#wcard{flex:1 1 auto;min-height:0;overflow:hidden;gap:clamp(4px,1.2vh,10px)}
+#wName{font-size:clamp(26px,min(7vw,9vh),72px)}
+.goal{flex:0 0 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;box-sizing:border-box;max-height:calc(2.6em + 20px)}
+#sWhere #sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;box-sizing:border-box;max-height:calc(2.6em + 20px)}
+#stagebox{min-height:0}
+#sRacer .sfoot{align-items:flex-end}#roster{min-width:0;flex:1 1 auto}
+@media(max-height:520px){#menu{padding:10px 14px}.goal{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding:4px 10px;margin-top:0;max-height:none}#rgoal{display:block}#wcard .swh,#trkCount{display:none}#wcard{gap:4px}#wGoal{margin:0 auto}
+  #sWhere .trk button{font-size:15px;padding:6px 14px;min-height:38px}#sWhere #sub{font-size:13px;padding:6px 10px;-webkit-line-clamp:2;max-height:calc(2.6em + 12px)}.sfoot{gap:8px}.sfoot .mbtn,.sfoot .go{padding:8px 20px;font-size:20px}
+  .shead .back{padding:4px 12px;font-size:16px}.setnote{font-size:12px;padding:4px 10px}#sRacer #cdesc{padding:6px 12px}}
+@media(max-height:400px){.shead h2{font-size:24px}#wdots{display:none}}
+@media(max-width:600px){#sMode .cards{flex-direction:column;align-items:stretch;flex-wrap:nowrap}#sMode .mcard{width:auto}.sfoot{flex-wrap:wrap}.sfoot>p{flex-basis:100%}#sRacer .sfoot{flex-wrap:nowrap}}
 </style>
 </head>
 <body>
@@ -3792,6 +3813,7 @@ function renderTrk() {
   } else {
     const L = trackList(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
     $('#wdots').innerHTML = L.map(i => trackOpen(i) ? `<i class="${i === wIdx ? 'on' : ''}"></i>` : `<i class="lock">🚧</i>`).join('');
+    requestAnimationFrame(() => { const b = document.querySelector('#trk [aria-pressed="true"]'); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
     $('#trk').innerHTML = L.map(i => { const w = WORLDS[i], o = trackOpen(i); return `<button data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'disabled'}>${o ? '' : '🚧 '}${w.name}${rateHtml(w.rate)}${o ? '' : `<small class="need">Open the ${CUPS[trackCup(i)].name}</small>`}</button>`; }).join('');
     $('#trkCount').textContent = `${openTracks().length} of ${L.length} tracks unlocked`;
     $('#sub').textContent = world.sub;
@@ -3864,7 +3886,7 @@ $('#nextR').addEventListener('click', () => stepRacer(1));
   const cv = canvas, ray = new THREE.Raycaster(), mv = new THREE.Vector2(); let sx = null, sy = 0, st = 0, wheelT = 0, horiz = false;
   const onRacer = () => raceState === 'menu' && (scr === 'racer' || scr === 'where');
   const PX_PER = () => Math.min(240, innerWidth * 0.3);
-  addEventListener('pointerdown', e => { if (!onRacer() || e.target.closest('button')) return; sx = e.clientX; sy = e.clientY; st = performance.now(); horiz = false; });
+  addEventListener('pointerdown', e => { if (!onRacer() || e.target.closest('button, .trk, .scroller')) return; sx = e.clientX; sy = e.clientY; st = performance.now(); horiz = false; });
   addEventListener('pointermove', e => {
     if (sx === null || !onRacer()) return; const dx = e.clientX - sx, dy = e.clientY - sy;
     if (!horiz && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) horiz = true;
@@ -4433,7 +4455,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
