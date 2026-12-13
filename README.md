@@ -68,6 +68,8 @@ In menus: d-pad or stick to move, ✕ to pick, ○ to go back, L1/R1 to flip rac
 
 `node tests/menu-fit.test.js` checks that every menu screen fits phones, tablets and laptops without scrolling and its Next/Race button is fully on screen.
 
+`node tests/tracks.test.js` builds every track and checks Dragon Castle stays a hard, narrow, hazard-packed course that rivals can still drive cleanly.
+
 `node tests/race-finish.test.js` plays out single races and whole cups: results card, next track, the cup podium, trophies saved, and the HATCHED / NEW CUP / NEW PAINT cards (plus losing a cup gives nothing).
 
 `node tests/race-feel.test.js` checks gentle, overridable landing alignment after shortcut jumps, the spare item moving into the main slot, and slipstream drafting, and that rivals go for shortcuts sometimes on Normal/Hard (and never on Easy).

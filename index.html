@@ -746,11 +746,12 @@ const WORLDS = [
     sky: [0x7fc8ff, 0xffd6f0, 0xfff4d6], fog: [0xffe8f6, 260, 900], hemi: [0xfff8ff, 0xd0b0e0, 0.9], sun: 0xfff4e0, bg: '#ffe0f2',
     mtn: [0xffffff, 0xffffff, 0xffffff], cloud: 0xffffff, curb: [0xff7eb6, 0xffffff],
     dragons: [{ body: 0xffd23f, belly: 0xfff6e0, wing: 0xff9ec4, horn: 0xffffff }, { body: 0xf4f0ff, belly: 0xffe0f0, wing: 0x9fe7ff, horn: 0xffd23f }] },
-  { name: 'Dragon Castle', rate: 4, sub: 'Dragon Castle · stompers, fire bars and lava bridges!', theme: 'castle', seed: 83, lava: true, elev: [6, 14, 6],
+  { name: 'Dragon Castle', rate: 5, sub: 'Dragon Castle · narrow lava bridges, stomper gauntlets and fire bars!', theme: 'castle', seed: 83, lava: true, elev: [6, 14, 6],
+    hw: 11.4, hwMin: 11.2, hwMax: 17.5, bridgeHW: 10.5,   // a tight, technical castle: thin road, thinner bridges
     cp: [[-200, -40], [-200, -150], [-120, -200], [-20, -200], [40, -150], [120, -190], [200, -140], [210, -40], [150, 0], [200, 60], [200, 160], [120, 210], [58, 185], [0, 92], [-58, 185], [-110, 210], [-180, 170], [-150, 100], [-210, 50]],
     short: [[52, 168], [-52, 168]], carves: Array.from({ length: 9 }, (_, i) => [0, 112 + i * 12, 13]),
-    boxF: [0.18, 0.38, 0.6, 0.85], padF: [0.33, 0.5, 0.72, 0.94], ribF: 0.44, bridges: [[305, 365], [805, 870]],
-    stompers: [[30, -6], [44, 6], [58, -6], [772, 0]], firebars: [[292, 0], [468, 0], [735, 0]],
+    boxF: [0.18, 0.38, 0.6, 0.85], padF: [0.33, 0.5, 0.72, 0.94], ribF: 0.44, bridges: [[305, 365], [425, 470], [805, 870]],
+    stompers: [[30, -6], [44, 6], [58, -6], [170, 5], [535, -5], [720, -6], [734, 6], [748, -6], [772, 0]], firebars: [[150, 0], [292, 0], [400, 0], [560, 0], [650, 0], [780, 0]],
     alts: [{ name: 'RAMPART RUN', a: [-110, -202], b: [115, -188], via: [[-40, -238], [40, -238]], rise: 3, bw: 8, perk: 'pads', shelf: 0.12 }],
     sky: [0x1a0f24, 0x4a1a3a, 0xff6a3a], fog: [0x3a1a2a, 160, 620], hemi: [0xffd0b0, 0x8a3a3a, 0.85], sun: 0xffb080, bg: '#3a1a2a',
     mtn: [0x2a1a30, 0x34203a, 0x221628], cloud: 0x4a3a4e, curb: [0xffcf4a, 0x3a2440],
@@ -1893,7 +1894,7 @@ function buildWidths() {
   for (let i = 0; i < N; i++) t[i] = Math.abs(wrapA(TH[(i + 16) % N] - TH[(i - 8 + N) % N]));
   for (let pass = 0; pass < 2; pass++) { const u = new Float32Array(N); for (let i = 0; i < N; i++) { let a = 0; for (let k = -14; k <= 14; k++) a += t[(i + k + N) % N]; u[i] = a / 29; } t = u; }
   const base = world.hw || 12.9, ph = (world.seed || 1) * 1.37;
-  for (let i = 0; i < N; i++) HWA[i] = clamp(base + clamp((t[i] - 0.2) * 11, 0, 7) + Math.sin(TAU * 3 * DIST[i] / trackLen + ph) * 1.0, 12.3, 20.5);
+  for (let i = 0; i < N; i++) HWA[i] = clamp(base + clamp((t[i] - 0.2) * 11, 0, 7) + Math.sin(TAU * 3 * DIST[i] / trackLen + ph) * 1.0, world.hwMin || 12.3, world.hwMax || 20.5);
   // narrow back down slowly after a bend, so running wide on the exit doesn't leave you off the road
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) { const p = HWA[(i - 1 + N) % N] - 0.05; if (HWA[i] < p) HWA[i] = p; }
   // the start straight is the same width as the grid
@@ -1969,7 +1970,7 @@ function buildWorld(wi) {
   forks.forEach(([A, B], n) => W.alts.push(buildAlt(world.alts[n], A, B)));
   for (const [a, b] of world.icy || []) for (let i = a; i <= b; i++) W.icy[i % N] = 1;
   for (const [a, b] of world.bridges || []) for (let i = a; i <= b; i++) W.bridge[i % N] = 1;
-  for (const [a, b] of world.bridges || []) for (let i = a - 30; i <= b + 30; i++) { const j = (i % N + N) % N, e = Math.min(i - a, b - i); HWA[j] = Math.min(HWA[j], lerp(14, HWA[j], clamp(-e / 30, 0, 1))); }  // bridges stay bridge-sized
+  for (const [a, b] of world.bridges || []) for (let i = a - 30; i <= b + 30; i++) { const j = (i % N + N) % N, e = Math.min(i - a, b - i); HWA[j] = Math.min(HWA[j], lerp(world.bridgeHW || 14, HWA[j], clamp(-e / 30, 0, 1))); }  // bridges stay bridge-sized
   const shorts = [{ i: SA, j: SB }], E = EDGE();
   // atmosphere
   skyU.top.value.setHex(world.sky[0]); skyU.mid.value.setHex(world.sky[1]); skyU.bot.value.setHex(world.sky[2]);
@@ -3411,7 +3412,7 @@ function aiInput(k, dt) {
     const hs = Math.sin(k.seed * 12.9898 + tr.x * 78.233) * 43758.5453; if (hs - Math.floor(hs) > [0.45, 0.65, 0.85][level]) continue;   // not everyone spots it
     const tl = (tr.x - PX[ti2]) * NX[ti2] + (tr.z - PZ[ti2]) * NZ[ti2]; if (Math.abs(tl - k.lane) < 5) k.lane = tl + (tl > 0 ? -6.5 : 6.5);
   }
-  for (const f of W.fbars) if ((f.x - k.x) ** 2 + (f.z - k.z) ** 2 < 900) k.lane = (k.lane >= 0 ? 1 : -1) * 10.8;
+  for (const f of W.fbars) if ((f.x - k.x) ** 2 + (f.z - k.z) ** 2 < 900) k.lane = (k.lane >= 0 ? 1 : -1) * Math.min(10.8, HWA[k.idx] - 1.6);
   for (const st of W.stomp) if (st.h < 8.2 && (st.x - k.x) ** 2 + (st.z - k.z) ** 2 < 500) { const sl = (st.x - PX[k.idx]) * NX[k.idx] + (st.z - PZ[k.idx]) * NZ[k.idx]; k.lane = sl > 0 ? sl - 7.5 : sl + 7.5; }
   // side roads: at each fork, about half the field takes the other way; then follow it until it rejoins
   let tx, tz;
@@ -4782,7 +4783,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { AI_PACE, AI_CUT, setLevel: v => setLevel(v, false), finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { WORLDS, buildWorld: w => buildWorld(w), AI_PACE, AI_CUT, setLevel: v => setLevel(v, false), finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>
