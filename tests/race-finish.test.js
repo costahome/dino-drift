@@ -41,10 +41,26 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const cards = await q(() => [...document.querySelectorAll('#unlocks .unl')].map(c => c.textContent));
   ok(cards.some(t => /HATCHED!.*Spike/.test(t)), 'podium shows a "HATCHED!" card for Spike');
   ok(cards.some(t => /NEW CUP.*Underground/.test(t)), 'podium shows a "NEW CUP" card for the Underground Cup');
+  // the big celebration: one card per unlock, with fanfare
+  await p.waitForFunction(() => !document.querySelector('#celebrate').classList.contains('hide'), null, { timeout: 5000 });
+  const cel = () => q(() => ({ kind: document.querySelector('#celKind').textContent, name: document.querySelector('#celName').textContent, btn: document.querySelector('#celNext').textContent, n: document.querySelector('#celCount').textContent }));
+  let c1 = await cel(); ok(/HATCHED/.test(c1.kind) && /Spike/.test(c1.name) && /1 of 2/.test(c1.n), `celebration card 1: ${c1.kind} ${c1.name} (${c1.n})`);
+  await click('#celNext'); ok((await cel()).name === c1.name, 'a press during the reveal is ignored (no accidental skip)');
+  await p.waitForTimeout(1400); await click('#celNext'); let c2 = await cel();
+  ok(/NEW CUP/.test(c2.kind) && /Underground/.test(c2.name) && /Awesome/.test(c2.btn) && await q(() => document.querySelectorAll('#celTracks span').length === 3), `celebration card 2: ${c2.kind} ${c2.name}, lists its 3 tracks, last button "${c2.btn}"`);
+  await p.waitForTimeout(1400); await click('#celNext'); ok(!(await visible('#celebrate')), '"Awesome!" closes the celebration');
   await click('#podBack'); await p.waitForTimeout(300);
   ok(await q(() => __dino.scr()) === 'where', '"Back to menu" goes to the cup screen');
+  ok(await q(() => !!document.querySelector('#trk button[data-c="1"] .newb')), 'the Underground Cup has a NEW! badge');
+  await q(() => document.querySelector('#trk button[data-c="1"]').click()); await q(() => document.querySelector('#trk button[data-c="0"]').click());
+  ok(await q(() => !document.querySelector('#trk button[data-c="1"] .newb')), 'the NEW! badge goes once you have looked at it');
   ok(await q(() => document.querySelector('#trk button[data-c="1"]:not(.lk)') !== null), 'the Underground Cup is now open');
   ok(await q(() => __dino.racerOpen(__dino.DEFS.findIndex(d => d.name === 'Spike'))), 'Spike is now open');
+  await q(() => { for (const x of document.querySelectorAll('#sWhere [data-back]')) x.click(); }); await p.waitForTimeout(200);
+  ok(await q(() => !!document.querySelector('#rdots i.new')), 'racer screen: Spike’s dot has a NEW! marker');
+  await q(() => __dino.choose(__dino.DEFS.findIndex(d => d.name === 'Spike')));
+  ok(await q(() => /NEW!/.test(document.querySelector('#cdesc h3').textContent)), 'Spike’s card says NEW! the first time you see it');
+  await q(() => __dino.choose(0)); ok(await q(() => !document.querySelector('#rdots i.new')), 'then the NEW! marker is gone');
 
   console.log('cup lost → no trophy, no unlocks');
   await fresh(null); await playCup(0, 6);

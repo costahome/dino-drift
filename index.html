@@ -414,6 +414,40 @@ body.padui #pauseBtn::after{content:attr(data-key);position:absolute;right:-8px;
 #paints button.shake{animation:lkShake .4s}
 .unl.paint b{color:#fff}
 @media(max-height:520px){#paints{padding:3px 6px;gap:4px;bottom:4px}#paints button{width:36px;height:36px;font-size:16px;border-radius:11px}#paints button small{display:none}#paints>span{display:none}}
+
+/* unlock celebration */
+#celebrate{z-index:60;background:radial-gradient(circle at 50% 45%,rgba(255,240,190,.92),rgba(43,34,56,.88) 70%)}
+#celebrate .cel{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;max-width:min(560px,94vw);padding:10px}
+#celebrate .rays{position:absolute;left:50%;top:38%;width:min(140vw,1100px);aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,210,63,.35) 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:spin 14s linear infinite;z-index:-1;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#celKind{font-style:normal;font-weight:900;letter-spacing:.08em;color:#fff;background:#ff5d6c;border:3px solid var(--ink);border-radius:12px;padding:3px 14px;font-size:clamp(14px,2.4vw,20px);animation:kindIn .5s cubic-bezier(.3,1.6,.5,1) both}
+#celName{font-size:clamp(34px,7vw,64px);margin:4px 0 0;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink);animation:nameIn .6s 1.05s cubic-bezier(.3,1.6,.5,1) both}
+#celSub{margin:0;font-weight:800;color:#fff;text-shadow:0 2px 0 var(--ink);animation:fadeIn .4s 1.3s both}
+#celNext{margin-top:8px;font:900 22px/1.1 inherit;padding:12px 30px;border:4px solid var(--ink);border-radius:18px;background:var(--yolk);color:var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer;animation:fadeIn .3s 1.4s both}#celNext:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}#celCount{color:#fff;font-weight:700;opacity:.85}
+#celTracks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#celTracks span{background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800;box-shadow:0 3px 0 var(--ink);animation:unlPop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes kindIn{from{transform:scale(0) rotate(-10deg)}}@keyframes nameIn{from{transform:scale(.2);opacity:0}}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}}
+#celArt{height:clamp(120px,30vh,210px);aspect-ratio:1;display:grid;place-items:center}
+.egg2{position:relative;width:62%;height:80%}
+.egg2 .eh{position:absolute;inset:0;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;border:4px solid var(--ink);background:radial-gradient(circle at 30% 30%,var(--c) 0 9%,transparent 10%),radial-gradient(circle at 70% 55%,var(--c) 0 8%,transparent 9%),radial-gradient(circle at 40% 75%,var(--c) 0 7%,transparent 8%),radial-gradient(circle at 65% 22%,var(--c) 0 6%,transparent 7%),#fff3dc}
+.egg2 .t{clip-path:polygon(0 0,100% 0,100% 52%,85% 44%,70% 55%,55% 43%,40% 56%,25% 44%,12% 54%,0 46%)}
+.egg2 .b{clip-path:polygon(0 46%,12% 54%,25% 44%,40% 56%,55% 43%,70% 55%,85% 44%,100% 52%,100% 100%,0 100%)}
+.egg2 .who{position:absolute;left:50%;top:50%;width:90%;aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);display:grid;place-items:center;font-size:clamp(50px,13vh,96px);transform:translate(-50%,-50%) scale(0);box-shadow:0 6px 0 var(--ink)}
+#celArt.go .egg2{animation:wob .9s ease-in-out}
+#celArt.go .egg2 .t{animation:topOff .7s .95s cubic-bezier(.3,.7,.4,1) forwards}#celArt.go .egg2 .b{animation:botOff .7s .95s ease-in forwards}
+#celArt.go .egg2 .who{animation:whoIn .6s 1s cubic-bezier(.3,1.7,.5,1) forwards}
+@keyframes wob{0%,100%{transform:none}10%,50%,90%{transform:rotate(-9deg)}30%,70%{transform:rotate(9deg)}}
+@keyframes topOff{to{transform:translate(-60%,-90%) rotate(-40deg);opacity:0}}@keyframes botOff{to{transform:translate(40%,60%) rotate(25deg);opacity:0}}
+@keyframes whoIn{to{transform:translate(-50%,-50%) scale(1)}}
+.swatch{width:70%;aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);background:conic-gradient(var(--a) 0 50%,var(--b) 50% 100%);display:grid;place-items:center;box-shadow:0 6px 0 var(--ink);transform:scale(0)}
+.swatch b{font-size:clamp(44px,11vh,80px)}#celArt.go .swatch{animation:swIn 1s .9s cubic-bezier(.3,1.5,.5,1) forwards}@keyframes swIn{0%{transform:scale(0) rotate(-200deg)}100%{transform:scale(1)}}
+.bigcup{font-size:clamp(90px,24vh,170px);transform:scale(0);filter:drop-shadow(0 6px 0 var(--ink))}#celArt.go .bigcup{animation:swIn .9s .9s cubic-bezier(.3,1.5,.5,1) forwards}
+@media(max-height:520px){#celArt{height:28vh}#celName{font-size:30px}#celNext{font-size:18px;padding:6px 18px}#celebrate .cel{gap:3px}}
+/* NEW! badges */
+.newb{display:inline-block;margin-left:6px;font:900 11px/1 system-ui,sans-serif;color:#fff;background:#ff5d6c;border:2px solid var(--ink);border-radius:8px;padding:3px 6px;vertical-align:middle;transform:rotate(-6deg);animation:newPulse 1.2s ease-in-out infinite}
+#trk button .newb{position:absolute;top:-9px;right:-6px;margin:0}#trk button{position:relative}
+#paints button .newb{position:absolute;top:-10px;right:-10px;margin:0;font-size:9px;padding:2px 4px}
+#rdots i.new{box-shadow:0 0 0 3px #ff5d6c;animation:newPulse 1.2s ease-in-out infinite}
+@keyframes newPulse{50%{transform:rotate(-6deg) scale(1.12)}}
 </style>
 </head>
 <body>
@@ -512,6 +546,7 @@ body.padui #pauseBtn::after{content:attr(data-key);position:absolute;right:-8px;
 <div id="bye" class="modal hide"><div class="panel"><h2>Thanks for racing! 🦖</h2><p style="font-weight:600">You can close this tab now.</p><div class="btns"><button class="btn p" id="byeBack">Back to title</button></div></div></div>
 <div id="pause" class="modal hide"><div class="panel"><h2>Paused</h2><p id="pauseWhy" class="hide" style="margin:0 0 14px;max-width:360px;font-weight:600;line-height:1.4">Another app took the keyboard (on Windows that's often the Copilot key). Click here, then press <b>Space</b> to keep racing.</p><div class="btns"><button class="btn p" id="resume">Resume</button><button class="btn" id="restart">Restart</button><button class="btn" id="quit">Change track</button><button class="btn" id="pTitle">🏠 Title screen</button><button class="btn" id="snd">Sound: on</button><button class="btn fsb" id="fsP">⛶ Full screen</button></div></div></div>
 <div id="results" class="modal hide"><div class="panel"><h2 id="rtitle">Finish!</h2><p id="gpHead" class="hide"></p><ol id="rlist"></ol><table id="gpTable" class="hide"></table><div class="btns"><button class="btn p hide" id="next">Next race ▶</button><button class="btn p" id="again">Race again</button><button class="btn p" id="nextTrk">Next track ▶</button><button class="btn" id="chTrk">Change track</button><button class="btn" id="pick">Change racer</button><button class="btn" id="home">Main menu</button></div></div></div>
+<div id="celebrate" class="modal hide" aria-live="polite"><div class="cel"><div class="rays"></div><em id="celKind"></em><div id="celArt"></div><h2 id="celName"></h2><p id="celSub"></p><div id="celTracks"></div><button class="p" id="celNext">Next ▶</button><small id="celCount"></small></div></div>
 <div id="podium" class="modal hide"><div class="panel"><h2 id="podTitle">Hatchling Cup</h2><div id="pod"></div><svg id="trophy" viewBox="0 0 100 100"></svg><p id="podMsg"></p><div id="unlocks" class="hide"></div><table id="podTable"></table><div class="btns"><button class="btn p" id="podBack">Back to menu</button></div></div></div>
 <div id="err" class="modal hide"><div class="panel"><h2>Oops</h2><p>The 3D engine couldn't load. Check your connection and reload.</p></div></div>
 
@@ -3350,7 +3385,8 @@ function updateRacer(k, inp, dt) {
 /* ---------- AI ---------- */
 function nearestIdx(x, z) { let b = 1e12, bi = 0; for (let i = 0; i < N; i += 3) { const d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } for (let j = bi - 3; j <= bi + 3; j++) { const i = (j + N) % N, d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } return [bi, Math.sqrt(b)]; }
 function locIdx2(x, z, near) { let b = 1e12, bi = near; for (let j = -10; j <= 60; j += 2) { const i = (near + j + N) % N, d = (x - PX[i]) ** 2 + (z - PZ[i]) ** 2; if (d < b) { b = d; bi = i; } } return bi; }
-const AI_CUT = [0, 0.3, 0.55];   // chance a rival goes for each shortcut it passes (Easy, Normal, Hard)
+const AI_PACE = [0.9, 1.0, 1.05];   // rival top-speed factor (Easy, Normal, Hard)
+const AI_CUT = [0, 0.4, 0.6];   // chance a rival goes for each shortcut it passes (Easy, Normal, Hard)
 function aiInput(k, dt) {
   const look = Math.round(9 + Math.max(0, k.speed) * 0.33), ti = (k.idx + look) % N;
   k.lane = Math.sin(raceT * 0.35 + k.seed) * (thm.pit ? 2.5 : 4);
@@ -3408,7 +3444,7 @@ function aiInput(k, dt) {
   let want = clamp(diff * 2.6, -1, 1);
   if (k.tar > 0) { want = clamp(want * 0.35 + Math.sin(T * 2.3 + k.seed * 5) * 0.85 + Math.sin(T * 7.1 + k.seed) * 0.35, -1, 1); k.aiDrift = false; }
   const grounded = k.onGround && k.vy <= 0;
-  if (!k.drifting && !k.aiDrift && !(W.bridge && (W.bridge[k.idx] || W.bridge[ti])) && Math.abs(diff) > (level === 2 ? 0.2 : 0.3) && k.speed > 26 && grounded && !k.onRamp && Math.random() < dt * (level === 2 ? 8 : 4)) k.aiDrift = true;
+  if (!k.drifting && !k.aiDrift && !(W.bridge && (W.bridge[k.idx] || W.bridge[ti])) && Math.abs(diff) > (level === 2 ? 0.2 : 0.3) && k.speed > 26 && grounded && !k.onRamp && Math.random() < dt * [4, 6, 8][level]) k.aiDrift = true;
   if (k.drifting && (diff * k.driftDir < 0.04 || Math.abs(k.rlat ?? k.lat) > (k.rhw ?? HWA[k.idx]) - 3)) k.aiDrift = false;
   if (!k.drifting && k.aiDrift && grounded && Math.abs(diff) < 0.15) k.aiDrift = false;
   let steer = want;
@@ -3445,7 +3481,7 @@ function aiInput(k, dt) {
   let thr = thm.pit && (edgeRisk || (Math.abs(diff) > 0.45 && k.speed > 40)) ? (k.speed > 35 ? -1 : 0) : 1;
   // hairpins: scrub speed going in, and don't hop into a fresh drift while pointing off the road
   const bend = Math.abs(wrapA(TH[(k.idx + 34) % N] - TH[(k.idx + 4) % N]));
-  if (bend > 1.25 && k.speed > [28, 31, 34][level] && !k.launched && !k.cutting) thr = k.speed > [32, 35, 38][level] ? -1 : 0;
+  if (bend > 1.25 && k.speed > [28, 32, 34][level] && !k.launched && !k.cutting) thr = k.speed > [32, 36, 38][level] ? -1 : 0;
   if (k.cutting) thr = 1;
   if (edgeRisk && !k.drifting) k.aiDrift = false;
   return { steer, throttle: thr, drift: (k.aiDrift && !k.cutting) || (k.launched && (k.def.glide.fuel > 1.5 || !!k.shortT)), item, back };
@@ -3954,7 +3990,7 @@ function paintKart(k, pid) {
 }
 function paintRacers() { for (const k of racers) paintKart(k, raceState === 'menu' ? (k.i === sel ? curPaint().id : 'std') : (k === player ? curPaint().id : 'std')); paintChips(); }
 function paintChips() { const el = $('#paints'); if (!el) return;
-  el.innerHTML = `<span>Kart paint</span>` + PAINTS.map(p => { const o = paintOpen(p); return `<button data-p="${p.id}" class="${o ? '' : 'lk'}" aria-pressed="${p.id === curPaint().id}" title="${o ? p.name : 'Finish top 3 in the ' + CUPS[p.cup].name}">${o ? p.icon : '🔒'}<small>${p.name}</small></button>`; }).join(''); }
+  el.innerHTML = `<span>Kart paint</span>` + PAINTS.map(p => { const o = paintOpen(p); return `<button data-p="${p.id}" class="${o ? '' : 'lk'}" aria-pressed="${p.id === curPaint().id}" title="${o ? p.name : 'Finish top 3 in the ' + CUPS[p.cup].name}">${o ? p.icon : '🔒'}<small>${p.name}</small>${o && isNew('p', p.id) ? NEWB : ''}</button>`; }).join(''); }
 const racerOpen = i => { const c = RACER_CUP[DEFS[i].name]; return c === undefined || allOpen() || !!cupProg[c]; };
 const trackCup = w => CUPS.findIndex(c => c.tracks.includes(w));
 const trackOpen = w => allOpen() || cupOpen(Math.max(0, trackCup(w)));
@@ -4016,6 +4052,14 @@ function eggTick(k, i, dt) {
   u.body.position.y = shake ? Math.abs(Math.sin(T * 16)) * (u.poke > 0 ? 0.5 : 0.22) : 0;
   u.q.position.y = 5.3 + Math.sin(T * 3 + i) * 0.22; u.q.material.rotation = Math.sin(T * 2.2 + i) * 0.18;
 }
+// "NEW!" badges on racers, cups, tracks and paints you've unlocked but not looked at yet
+const SEEN = (() => { let v = null; try { v = JSON.parse(localStorage.getItem('dinoSeen')); } catch (e) { } return v; })() || { r: [], c: [], t: [], p: [], init: false };
+function saveSeen() { try { localStorage.setItem('dinoSeen', JSON.stringify(SEEN)); } catch (e) { } }
+function seenInit() { if (SEEN.init) return; SEEN.init = true;   // first run: everything already open counts as seen
+  SEEN.r = DEFS.filter((d, i) => racerOpen(i)).map(d => d.name); SEEN.c = CUPS.map((c, i) => i).filter(cupOpen); SEEN.t = WORLDS.map((w, i) => i).filter(trackOpen); SEEN.p = PAINTS.filter(paintOpen).map(p => p.id); saveSeen(); }
+const isNew = (kind, id) => !kids && !unlockAll && (kind === 'r' ? racerOpen(DEFS.findIndex(d => d.name === id)) : kind === 'c' ? cupOpen(id) : kind === 't' ? trackOpen(id) : paintOpen(PAINTS.find(p => p.id === id))) && !SEEN[kind].includes(id);
+function markSeen(kind, id) { if (!SEEN[kind].includes(id)) { SEEN[kind].push(id); saveSeen(); } }
+const NEWB = '<span class="newb">NEW!</span>';
 function paintLocks() { try { paintGoals(); } catch (e) { } let menu = true; try { menu = raceState === 'menu'; } catch (e) { } for (const k of racers) silhouette(k, menu && !racerOpen(k.i), menu); }
 const trophySvg = (place, sz = 22) => `<svg class="tro" viewBox="0 0 100 100" width="${sz}" height="${sz}"><path d="M28 12h44v22c0 16-10 28-22 28S28 50 28 34z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><path d="M28 20H14c0 14 6 20 16 22M72 20h14c0 14-6 20-16 22" fill="none" stroke="#3a2440" stroke-width="6"/><path d="M44 62h12v14H44zM30 76h40v12H30z" fill="${TROC[place - 1]}" stroke="#3a2440" stroke-width="6"/><text x="50" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#3a2440">${place}</text></svg>`;
 function cupSub(i) { const c = CUPS[i]; return `${c.icon} ${c.name} · ${c.tracks.map(t => `${WORLDS[t].name} ${'★'.repeat(WORLDS[t].rate)}`).join(' → ')} · points for every place`; }
@@ -4027,12 +4071,13 @@ const raceTracks = () => WORLDS.map((w, i) => i).filter(i => !WORLDS[i].store).s
 function stepWhere(d) {
   const nm = $('#wName');
   if (mode === 'gp') { const n = cupSel + d; if (n < 0 || n >= CUPS.length) return; if (!cupOpen(n)) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🚧 Win a trophy in ${CUPS[cupNeed(n)].name} first`); return; } pickCup(n); }
-  else { const L = trackList(), O = L.filter(trackOpen), n = O.indexOf(wIdx) + d; if (n < 0) return; if (n >= O.length) { const nx = L[O.length]; if (nx === undefined) return; nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🚧 More tracks open as you win cups: next is ${CUPS[trackCup(nx)].icon} ${CUPS[trackCup(nx)].name}`); return; } if (!trackOpen(O[n])) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); return; } buildWorld(O[n]); LS.set('dinoTrack', O[n]); renderTrk(); }
+  else { const L = trackList(), O = L.filter(trackOpen), n = O.indexOf(wIdx) + d; if (n < 0) return; if (n >= O.length) { const nx = L[O.length]; if (nx === undefined) return; nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); toast(`🚧 More tracks open as you win cups: next is ${CUPS[trackCup(nx)].icon} ${CUPS[trackCup(nx)].name}`); return; } if (!trackOpen(O[n])) { nm.classList.remove('nope'); void nm.offsetWidth; nm.classList.add('nope'); sfx(220, 160, 0.15, 'square', 0.04); return; } markSeen('t', O[n]); buildWorld(O[n]); LS.set('dinoTrack', O[n]); renderTrk(); }
   nm.classList.remove('pop'); void nm.offsetWidth; nm.classList.add('pop'); sfx(420, 700, 0.1, 'sine', 0.045); $('#wcard .swh').style.display = 'none';
 }
 function renderTrk() {
+  seenInit();
   if (mode === 'gp') {
-    $('#trk').innerHTML = CUPS.map((c, i) => { const open = cupOpen(i), pr = cupProg[i]; return `<button class="cup ${open ? '' : 'lk'}" data-c="${i}" aria-pressed="${i === cupSel}" ${open ? '' : 'aria-disabled="true"'}><span class="nm">${c.icon} ${c.name}${rateHtml(cupRate(i))}${pr ? trophySvg(pr.best) : ''}</span>${open ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${CUPS[cupNeed(i)].icon} ${CUPS[cupNeed(i)].name}</small>`}</button>`; }).join('');
+    $('#trk').innerHTML = CUPS.map((c, i) => { const open = cupOpen(i), pr = cupProg[i]; return `<button class="cup ${open ? '' : 'lk'}" data-c="${i}" aria-pressed="${i === cupSel}" ${open ? '' : 'aria-disabled="true"'}><span class="nm">${c.icon} ${c.name}${rateHtml(cupRate(i))}${pr ? trophySvg(pr.best) : ''}</span>${open && isNew('c', i) ? NEWB : ''}${open ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${CUPS[cupNeed(i)].icon} ${CUPS[cupNeed(i)].name}</small>`}</button>`; }).join('');
     { const rw = cupReward(cupSel); $('#sub').textContent = cupSub(cupSel) + (rw.length ? ` · Top 3 unlocks: ${rw.join(', ')}` : '') + (cupProg[cupSel] ? ' ✓' : ''); }
     $('#wName').textContent = `${CUPS[cupSel].icon} ${CUPS[cupSel].name}`; $('#wRate').innerHTML = rateHtml(cupRate(cupSel));
     $('#wdots').innerHTML = CUPS.map((c, i) => cupOpen(i) ? `<i class="${i === cupSel ? 'on' : ''}"></i>` : `<i class="lock">🚧</i>`).join('');
@@ -4040,7 +4085,7 @@ function renderTrk() {
   } else {
     const L = trackList(); $('#wName').textContent = world.name; $('#wRate').innerHTML = rateHtml(world.rate || 1);
     $('#wdots').innerHTML = L.map(i => trackOpen(i) ? `<i class="${i === wIdx ? 'on' : ''}"></i>` : `<i class="lock">🚧</i>`).join('');
-    $('#trk').innerHTML = L.map(i => { const w = WORLDS[i], o = trackOpen(i); const nc = o ? null : CUPS[cupNeed(Math.max(0, trackCup(i)))]; return `<button class="${o ? '' : 'lk'}" data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'aria-disabled="true"'}><span class="nm">${w.name}${rateHtml(w.rate)}</span>${o ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${nc.icon} ${nc.name}</small>`}</button>`; }).join('');
+    $('#trk').innerHTML = L.map(i => { const w = WORLDS[i], o = trackOpen(i); const nc = o ? null : CUPS[cupNeed(Math.max(0, trackCup(i)))]; return `<button class="${o ? '' : 'lk'}" data-w="${i}" aria-pressed="${i === wIdx}" ${o ? '' : 'aria-disabled="true"'}><span class="nm">${w.name}${rateHtml(w.rate)}</span>${o && isNew('t', i) ? NEWB : ''}${o ? '' : `<i class="padlock" aria-hidden="true"></i><small class="need">🏆 Finish top 3 in the ${nc.icon} ${nc.name}</small>`}</button>`; }).join('');
     $('#trkCount').textContent = `${openTracks().length} of ${L.length} tracks unlocked`;
     $('#sub').textContent = world.sub;
   }
@@ -4054,17 +4099,17 @@ function centerPick(smooth = true) {
     if (Math.abs(to - strip.scrollLeft) > 1) strip.scrollTo({ left: to, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
   requestAnimationFrame(go); setTimeout(() => go(), 450);   // again once the screen's slide-in has settled
 }
-function pickCup(i) { if (!cupOpen(i)) return; cupSel = i; LS.set('dinoCup', i); if (wIdx !== CUPS[i].tracks[0]) buildWorld(CUPS[i].tracks[0]); renderTrk(); }
+function pickCup(i, look = true) { if (!cupOpen(i)) return; if (look) markSeen('c', i); cupSel = i; LS.set('dinoCup', i); if (wIdx !== CUPS[i].tracks[0]) buildWorld(CUPS[i].tracks[0]); renderTrk(); }
 $('#trk').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.classList.contains('lk')) { // locked: wiggle the padlock and say how to open it
     b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx(220, 160, 0.15, 'square', 0.04);
     const need = b.dataset.c !== undefined ? CUPS[cupNeed(+b.dataset.c)] : CUPS[cupNeed(Math.max(0, trackCup(+b.dataset.w)))];
     toast(`🔒 Locked! Finish in the top 3 of the ${need.icon} ${need.name} (Grand Prix) to open it`); return; }
-  if (b.dataset.c !== undefined) { if (+b.dataset.c !== cupSel) { pickCup(+b.dataset.c); sfx(400, 700, 0.15, 'sine', 0.05); } return; }
-  if (+b.dataset.w !== wIdx) { buildWorld(+b.dataset.w); LS.set('dinoTrack', +b.dataset.w); renderTrk(); sfx(400, 700, 0.15, 'sine', 0.05); }
+  if (b.dataset.c !== undefined) { markSeen('c', +b.dataset.c); if (+b.dataset.c !== cupSel) { pickCup(+b.dataset.c); sfx(400, 700, 0.15, 'sine', 0.05); } return; }
+  if (+b.dataset.w !== wIdx) { markSeen('t', +b.dataset.w); buildWorld(+b.dataset.w); LS.set('dinoTrack', +b.dataset.w); renderTrk(); sfx(400, 700, 0.15, 'sine', 0.05); }
 });
-function startCup(i) { gp = { cup: i, race: 0, pts: {} }; for (const k of racers) gp.pts[k.def.name] = 0; if (wIdx !== CUPS[i].tracks[0]) buildWorld(CUPS[i].tracks[0]); startRace(); }
+function startCup(i) { markSeen('c', i); gp = { cup: i, race: 0, pts: {} }; for (const k of racers) gp.pts[k.def.name] = 0; if (wIdx !== CUPS[i].tracks[0]) buildWorld(CUPS[i].tracks[0]); startRace(); }
 function gpStandings() { return [...racers].sort((a, b) => gp.pts[b.def.name] - gp.pts[a.def.name] || (gp.lastPlace[a.def.name] - gp.lastPlace[b.def.name])); }
 function gpAfterRace(list) {
   gp.lastPlace = {}; gp.lastPts = {};
@@ -4097,7 +4142,37 @@ function showPodium() {
   const pd = $('#podium'); pd.inert = false; pd.classList.remove('hide');
 }
 // big "NEW!" cards on the podium for each racer, cup and set of tracks just unlocked
+// fanfare: a drum roll, then a bright brass-y flourish
+function fanfare(big = true) {
+  for (let i = 0; i < 10; i++) setTimeout(() => sfx(110 + i * 6, 70, 0.07, 'square', 0.03 + i * 0.002), i * 85);
+  const mel = big ? [[523, 0], [659, 1], [784, 2], [1047, 3.4]] : [[784, 0], [1047, 1.2]];
+  setTimeout(() => { for (const [f, t] of mel) setTimeout(() => { sfx(f, f * 1.005, t > 3 ? 0.7 : 0.16, 'square', 0.06); sfx(f / 2, f / 2 * 1.005, t > 3 ? 0.7 : 0.16, 'triangle', 0.05); if (t > 3) sfx(f * 1.25, f * 1.255, 0.7, 'triangle', 0.035); }, t * 110); }, 900);
+}
+let celQ = [], celI = 0;
+function celebrate(newR, newC, newP) {
+  celQ = [...newR.map(d => ({ k: 'r', d })), ...newP.map(p => ({ k: 'p', p })), ...newC.map(c => ({ k: 'c', c }))];
+  if (!celQ.length) return; celI = 0; $('#celebrate').classList.remove('hide'); celShow();
+}
+function celShow() {
+  const it = celQ[celI], art = $('#celArt'), box = $('#celebrate'); if (!it) { box.classList.add('hide'); return; }
+  box.classList.add('cool'); setTimeout(() => box.classList.remove('cool'), 1300);
+  const hex = c => typeof c === 'string' ? c : '#' + c.toString(16).padStart(6, '0');
+  $('#celTracks').innerHTML = ''; art.className = '';
+  if (it.k === 'r') { const d = it.d; $('#celKind').textContent = 'NEW RACER HATCHED!'; $('#celName').textContent = d.name; $('#celSub').textContent = `${d.species} · ready to race!`;
+    art.innerHTML = `<div class="egg2" style="--c:${hex(d.color)}"><i class="eh t"></i><i class="eh b"></i><b class="who" style="background:${hex(d.color)}">🦖</b></div>`; }
+  else if (it.k === 'p') { const P = it.p; $('#celKind').textContent = 'NEW KART PAINT!'; $('#celName').textContent = `${P.icon} ${P.name} kart`; $('#celSub').textContent = 'Pick it on the racer screen';
+    art.innerHTML = `<div class="swatch" style="--a:${hex(P.kart)};--b:${hex(P.kart2)}"><b>${P.icon}</b></div>`; }
+  else { const c = it.c; $('#celKind').textContent = 'NEW CUP UNLOCKED!'; $('#celName').textContent = `${c.icon} ${c.name}`; $('#celSub').textContent = '3 new tracks to race:';
+    art.innerHTML = `<div class="bigcup">${c.icon}</div>`;
+    $('#celTracks').innerHTML = c.tracks.map((t, n) => `<span style="animation-delay:${1.3 + n * 0.25}s">${WORLDS[t].name}</span>`).join(''); }
+  requestAnimationFrame(() => art.classList.add('go'));
+  $('#celCount').textContent = celQ.length > 1 ? `${celI + 1} of ${celQ.length}` : '';
+  $('#celNext').textContent = celI < celQ.length - 1 ? 'Next ▶' : 'Awesome! ✨';
+  fanfare(true); setTimeout(() => { confetti(70); buzz(40); try { PAD.rumble(0.4, 0.8, 300); } catch (e) { } }, 1000);
+}
+$('#celNext').addEventListener('click', () => { if ($('#celebrate').classList.contains('cool')) return; celI++; if (celI >= celQ.length) { $('#celebrate').classList.add('hide'); sfx(600, 900, 0.1, 'triangle', 0.05); } else celShow(); });
 function showUnlocks(newR, newC, newT, newP = []) {
+  if (newR.length || newC.length || newP.length) setTimeout(() => { if (!$('#podium').classList.contains('hide')) celebrate(newR, newC, newP); }, 1800);
   const box = $('#unlocks'); box.innerHTML = '';
   const cards = newR.map(d => `<div class="unl" style="border-color:${d.color}"><em>HATCHED!</em><b style="background:${d.color}">🦖</b><span>${d.name}</span><small>${d.species}</small></div>`)
     .concat(newC.map(c => `<div class="unl"><em>NEW CUP</em><b>${c.icon}</b><span>${c.name}</span><small>${c.tracks.map(t => WORLDS[t].name).join(' · ')}</small></div>`))
@@ -4108,14 +4183,14 @@ function showUnlocks(newR, newC, newT, newP = []) {
 }
 function confetti(n) { for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'confetti'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = ['#ffd23f', '#ff5d6c', '#5ab0ff', '#5fcf6a', '#b48cff'][i % 5]; d.style.animationDuration = rnd(1.8, 3.4) + 's'; d.style.animationDelay = rnd(0, 0.8) + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 4500); } }
 $('#next').addEventListener('click', () => { if (!gp) return; if (gp.race < 2) { gp.race++; buildWorld(CUPS[gp.cup].tracks[gp.race]); startRace(); } else showPodium(); });
-$('#podBack').addEventListener('click', () => { $('#podium').classList.add('hide'); gp = null; toMenu(); showScr('where', true); if (cupOpen(cupSel + 1) && cupProg[cupSel] && cupSel < CUPS.length - 1) pickCup(cupSel + 1); });
+$('#podBack').addEventListener('click', () => { $('#podium').classList.add('hide'); $('#celebrate').classList.add('hide'); gp = null; toMenu(); showScr('where', true); if (cupOpen(cupSel + 1) && cupProg[cupSel] && cupSel < CUPS.length - 1) pickCup(cupSel + 1, false); });
 // choosing a racer: arrows beside the dino, keys, swipes/wheel over the stage, or clicking the dino itself; their stats show below
 function choose(i, quiet) {
   i = ((i % DEFS.length) + DEFS.length) % DEFS.length; const same = i === sel; sel = i; LS.set('dinoRacer', i);
-  $('#rdots').innerHTML = racerOrder().map(n => racerOpen(n) ? `<i class="${n === i ? 'on' : ''}" style="${n === i ? 'background:' + DEFS[n].color : ''}"></i>` : `<i class="lock">🥚</i>`).join('');
-  const d = DEFS[i], el = $('#cdesc'), lk = !racerOpen(i);
+  $('#rdots').innerHTML = racerOrder().map(n => racerOpen(n) ? `<i class="${n === i ? 'on' : ''} ${n !== i && isNew('r', DEFS[n].name) ? 'new' : ''}" style="${n === i ? 'background:' + DEFS[n].color : ''}"></i>` : `<i class="lock">🥚</i>`).join('');
+  const d = DEFS[i], el = $('#cdesc'), lk = !racerOpen(i); seenInit(); const fresh = !lk && isNew('r', d.name); if (fresh) markSeen('r', d.name);
   paintLocks(); try { paintRacers(); } catch (e) { } $('#racerNext').classList.toggle('locked', lk); $('#racerNext').textContent = lk ? '🥚 Not hatched' : 'Next ▶';
-  el.innerHTML = lk ? `<h3>🥚 Mystery egg</h3><p class="blurb lockmsg">Finish in the <b>top 3</b> of the <b>${CUPS[RACER_CUP[d.name]].icon} ${CUPS[RACER_CUP[d.name]].name}</b> to hatch a new racer!</p>` : `<h3>${d.name} <em>${d.species}</em></h3><p class="blurb">${d.blurb}</p><div class="st">${['Speed', 'Accel', 'Handling', 'Glide'].map((l, j) => `<span>${l}</span><span class="pips">${[1, 2, 3, 4, 5].map(n => `<u class="${n <= d.stats[j] ? 'f' : ''}"></u>`).join('')}</span>`).join('')}</div><p class="gp">✈ ${d.glide.name}: ${d.glide.note}</p>`;
+  el.innerHTML = lk ? `<h3>🥚 Mystery egg</h3><p class="blurb lockmsg">Finish in the <b>top 3</b> of the <b>${CUPS[RACER_CUP[d.name]].icon} ${CUPS[RACER_CUP[d.name]].name}</b> to hatch a new racer!</p>` : `<h3>${d.name} <em>${d.species}</em>${fresh ? NEWB : ''}</h3><p class="blurb">${d.blurb}</p><div class="st">${['Speed', 'Accel', 'Handling', 'Glide'].map((l, j) => `<span>${l}</span><span class="pips">${[1, 2, 3, 4, 5].map(n => `<u class="${n <= d.stats[j] ? 'f' : ''}"></u>`).join('')}</span>`).join('')}</div><p class="gp">✈ ${d.glide.name}: ${d.glide.note}</p>`;
   el.style.borderColor = d.color;
   if (!quiet && !same) { $('#swipeHint').classList.add('used'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sfx(500 + i * 90, 800 + i * 90, 0.12, 'sine', 0.05); }
 }
@@ -4163,7 +4238,7 @@ for (const id of ['#oLaps', '#oItems']) $(id).addEventListener('click', e => { c
 paintOpts(); applySettings(GS);
 $('#paints').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const P = PAINTS.find(p => p.id === b.dataset.p);
   if (!paintOpen(P)) { toast(`🔒 Finish top 3 in the ${CUPS[P.cup].icon} ${CUPS[P.cup].name} to win the ${P.name} paint`); sfx(220, 160, 0.15, 'square', 0.04); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
-  paintSel = P.id; LS.set('dinoPaint', P.id); paintRacers(); sfx(700, 1000, 0.08, 'triangle', 0.05);
+  paintSel = P.id; LS.set('dinoPaint', P.id); markSeen('p', P.id); paintRacers(); sfx(700, 1000, 0.08, 'triangle', 0.05);
   const k = racers[sel]; burst(k.x, 1.5, k.z, 24, P.fx || CONF, 8, 0.7, 0.35, P1, 6); });
 $('#racerNext').addEventListener('click', () => { if (!racerOpen(sel)) { const c = CUPS[RACER_CUP[DEFS[sel].name]]; toast(`🥚 Finish top 3 in the ${c.name} to hatch this egg!`); sfx(220, 160, 0.15, 'square', 0.04); return; } showScr(mode === 'store' ? 'setup' : 'where'); });
 const paintDrift = () => { for (const b of document.querySelectorAll('#oDrift button')) b.setAttribute('aria-pressed', b.dataset.v === GS.drift); };
@@ -4623,7 +4698,7 @@ function update(dt) {
     }
   } else if (raceState === 'race' || raceState === 'done') {
     raceT += dt;
-    for (const k of racers) if (k.isAI) k.rubber = clamp(1 + (player.prog - k.prog) * 0.001, 0.9, 1.1) * (kids ? 0.84 : [0.9, 0.975, 1.04][level]);
+    for (const k of racers) if (k.isAI) k.rubber = clamp(1 + (player.prog - k.prog) * 0.001, 0.9, 1.1) * (kids ? 0.84 : AI_PACE[level]);
     if (!player.isAI) { const lead = Math.max(...racers.filter(o => o !== player).map(o => o.prog)); player.rubber = 1 + clamp((lead - player.prog) * 0.0009, 0, 0.1); }
     for (const k of racers) {
       // slipstream: tuck in behind someone for a second and get slung past them
@@ -4707,7 +4782,7 @@ setTouchUI(touchUI);
 $('#loading').classList.add('hide');
 requestAnimationFrame(frame);
 document.addEventListener('visibilitychange', () => { if (document.hidden && (raceState === 'race' || raceState === 'count')) setPause(true, 'away'); });
-window.__dino = { AI_CUT, setLevel: v => setLevel(v, false), finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
+window.__dino = { AI_PACE, AI_CUT, setLevel: v => setLevel(v, false), finishOrder: list => list.forEach((k, n) => { k.lap = LAPS; onLap(k); k.ftime = raceT + n * 0.4; }), PAINTS, curPaint: () => curPaint(), cupProg: () => cupProg, setKids: v => setKids(v, false), PAD, keys, playerInput: () => playerInput(), paused: () => paused, raceState: () => raceState, scr: () => scr, setTouchUI: v => setTouchUI(v), SKID: () => SKID, racerOrder: () => racerOrder(), trackList: () => trackList(), racerOpen: i => racerOpen(i), trackOpen: w => trackOpen(w), sel: () => sel, wIdx: () => wIdx, racers, showUnlocks: (...a) => showUnlocks(...a), DEFS, CUPS, impact: (...a) => impact(...a), get trackLen() { return trackLen; }, lodSet, titanAt, titanProfile, rearCam, REAR, camera, scene, renderer, kidsThrottle, nearestIdx, launch, choose, HWA, SEC, spawnShot, bustBucket, get itemsOn() { return itemsOn; }, get LAPS() { return LAPS; }, traps, useItem, oilHit, tarHit, tarEl,  buildWorld, hiddenAhead, get camHide() { return camHide; }, get gp() { return gp; }, showResults, startRescue, get T() { return T; }, terrainH, surfaceAt, get thm() { return thm; }, racers, shots, W, Y, hit, SB, useItem, traps, get TH() { return TH; }, PX, PZ, NX, NZ, storeFloor, zoneAt, startRace, buildWorld, useItem, get state() { return raceState; }, get player() { return player; } };
 }
 </script>
 </body>

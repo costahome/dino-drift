@@ -88,6 +88,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   }, [lvl, prob]);
   let c = await cutRun(2, 1); ok(c.took >= c.of - 1 && c.fell.length === 0, `Hard, always-cut: rivals line up and clear the shortcut (${c.took}/${c.of} took it, ${c.fell.length} fell)`);
   const pr = await q(() => __dino.AI_CUT.slice()); ok(pr[0] === 0 && pr[1] > 0.15 && pr[1] < 0.6 && pr[2] > pr[1] && pr[2] < 0.8, `odds of a rival going for a shortcut: Easy ${pr[0]}, Normal ${pr[1]}, Hard ${pr[2]} (sometimes, more on Hard)`);
+  const pace = await q(() => __dino.AI_PACE.slice()); ok(pace[0] < pace[1] && pace[1] >= 1 && pace[2] > pace[1], `rival pace: Easy ${pace[0]}, Normal ${pace[1]}, Hard ${pace[2]} (Normal at full pace)`);
   c = await cutRun(0, null); ok(c.took === 0, `Easy: rivals never go for shortcuts (${c.took})`);
   await q(() => __dino.setLevel(1));
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
