@@ -78,7 +78,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok((await q(() => [...document.querySelectorAll('#unlocks .unl')].map(c => c.textContent))).some(t => /NEW PAINT.*Flame/.test(t)), 'podium shows a "NEW PAINT" card for Flame');
   await click('#podBack'); await q(() => { for (const x of document.querySelectorAll('#sWhere [data-back]')) x.click(); }); await p.waitForTimeout(200);
   ok(await q(() => __dino.scr()) === 'racer', 'back on the racer screen');
-  await click('#paints [data-p="flame"]'); ok(await q(() => __dino.curPaint().id) === 'flame', 'Flame paint can now be picked');
+  ok(await q(() => __dino.curPaint().id) === 'flame', 'the won Flame paint is put straight on your kart');
+  ok(await q(() => { const c = document.querySelector('#paints .pcall'); return !!c && c.checkVisibility() && /paint/i.test(c.textContent); }), 'racer screen points at the paint buttons ("New paint! Tap to paint your kart")');
+  await click('#paints [data-p="std"]'); ok(await q(() => __dino.curPaint().id) === 'std', 'you can switch back to Classic');
+  ok(await q(() => !document.querySelector('#paints .pcall')), 'the pointer goes away once you have used the paint buttons');
+  await click('#paints [data-p="flame"]'); ok(await q(() => __dino.curPaint().id) === 'flame', 'Flame paint can be picked again');
   ok(await q(() => __dino.racers[__dino.sel()].m.paint === 'flame'), 'the selected racer’s kart gets the Flame paint');
   await click('#racerNext'); await click('#whereNext'); await click('#go'); await racing();
   ok(await q(() => __dino.player.m.paint === 'flame' && __dino.player.paint === 'flame'), 'your kart keeps the Flame paint in the race');
