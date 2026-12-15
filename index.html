@@ -722,7 +722,7 @@ const WORLDS = [
     sky: [0x5bb8ff, 0xbfe6ff, 0xffd3a1], fog: [0xffdcb8, 240, 820], hemi: [0xfff4e0, 0x7a9a64, 0.8], sun: 0xffffff, bg: '#ffd6a8',
     mtn: [0x7bb38a, 0x8fc49a, 0x6fa77f], cloud: 0xffffff, curb: [0xff6b5a, 0xfff3e0],
     dragons: [{ body: 0x3fbf9f, belly: 0xfff0c0, wing: 0xffa3c8, horn: 0xfff1c4 }] },
-  { name: 'Magma Mountain', rate: 2, sub: 'Magma Mountain Cup · don\'t touch the lava!', theme: 'lava', seed: 29, lava: true, elev: [5, 20, 8],
+  { name: 'Magma Mountain', rate: 4, sub: 'Magma Mountain Cup · don\'t touch the lava!', theme: 'lava', seed: 29, lava: true, elev: [5, 20, 8],
     cp: [[-195, 90], [-150, 112], [-120, 140], [-112, 200], [-80, 250], [-48, 200], [-42, 140], [-10, 115], [60, 122], [150, 162], [218, 90], [182, 0], [100, -22], [152, -102], [92, -192], [-20, -152], [-82, -212], [-192, -160], [-162, -60], [-222, 22]],
     short: [[-163, 106], [-5, 116]], carves: [[-80, 100, 16], [-80, 115, 16], ...Array.from({ length: 10 }, (_, i) => [-80, 130 + i * 11, 13])],
     boxF: [0.09, 0.37, 0.65, 0.86], padF: [0.2, 0.48, 0.73, 0.95],
@@ -730,10 +730,10 @@ const WORLDS = [
     sky: [0x2a1838, 0x8a3a5a, 0xff8a3a], fog: [0x6a2a3a, 170, 640], hemi: [0xffc0a0, 0xff6a2a, 0.85], sun: 0xffa070, bg: '#4a2030',
     mtn: [0x3a2a40, 0x4a3050, 0x2e2236], cloud: 0x5a4a5e, curb: [0xff7a2f, 0x2e2236],
     dragons: [{ body: 0xe8453c, belly: 0xffd27a, wing: 0xff9a3a, horn: 0xfff1c4 }, { body: 0x5b3fa0, belly: 0xffc7e8, wing: 0xc04bff, horn: 0xffd23f }] },
-  { name: 'Frosty Peaks', rate: 2, sub: 'Frosty Fossil Peaks · icy patches, snowy hills and a frozen lake', theme: 'ice', seed: 41, lava: false, elev: [4, 20, 9],
+  { name: 'Frosty Peaks', rate: 1, sub: 'Frosty Fossil Peaks · icy patches, snowy hills and a frozen lake', theme: 'ice', seed: 41, lava: false, elev: [4, 20, 9],
     cp: [[-150, -190], [-60, -200], [30, -228], [120, -205], [195, -150], [205, -60], [150, -20], [100, 30], [140, 80], [200, 120], [190, 200], [120, 230], [60, 190], [40, 120], [0, 60], [-40, 120], [-60, 200], [-110, 240], [-170, 210], [-180, 140], [-140, 90], [-190, 30], [-215, -60], [-200, -150]],
     short: [[55, 175], [-55, 180]], carves: Array.from({ length: 11 }, (_, i) => [0, 85 + i * 13, 12]),
-    boxF: [0.1, 0.33, 0.6, 0.82], padF: [0.25, 0.45, 0.72, 0.93], ribF: 0.35, icy: [[215, 255], [640, 690], [760, 795]],
+    boxF: [0.1, 0.33, 0.6, 0.82], padF: [0.25, 0.45, 0.72, 0.93], ribF: 0.35, icy: [[640, 690]],
     alts: [{ name: 'FROZEN LAKE', a: [-70, -202], b: [150, -185], via: [[-20, -168], [60, -170], [120, -168]], rise: -1.5, bw: 11, perk: 'pads', icy: true, level: true }],
     sky: [0x7fb8f0, 0xd8ecff, 0xfff0f6], fog: [0xe6f2ff, 220, 780], hemi: [0xffffff, 0x9fb8d0, 0.85], sun: 0xffffff, bg: '#d8ecff',
     mtn: [0xdfe9f5, 0xc8d8ea, 0xf2f7fc], cloud: 0xffffff, curb: [0x4fa8ff, 0xffffff],
@@ -746,14 +746,14 @@ const WORLDS = [
     sky: [0x4fb0d8, 0xbfeccc, 0xfff2b0], fog: [0xcfe8c0, 200, 700], hemi: [0xfff8d0, 0x4a7a3a, 0.8], sun: 0xfff2d0, bg: '#cfe8c0',
     mtn: [0x3f8a5a, 0x4f9a5f, 0x2f7a4f], cloud: 0xffffff, curb: [0xffb627, 0x5a3a2a],
     dragons: [{ body: 0x5fbf3f, belly: 0xffe08a, wing: 0xff7a2f, horn: 0xfff1c4 }] },
-  { name: 'Cloud Kingdom', rate: 3, sub: 'Cloud Kingdom Cup · floating islands, mind the gaps!', theme: 'sky', seed: 67, lava: false, elev: [10, 16, 8],
+  { name: 'Cloud Kingdom', rate: 4, sub: 'Cloud Kingdom Cup · floating islands, mind the gaps!', theme: 'sky', seed: 67, firebars: [[280, 0], [590, 0]], stompers: [[620, -6], [634, 6], [648, -6]], lava: false, elev: [10, 16, 8],
     cp: [[-200, 0], [-190, -90], [-130, -170], [-40, -200], [50, -170], [90, -110], [160, -130], [215, -60], [200, 30], [140, 60], [80, 40], [30, 70], [40, 140], [110, 170], [150, 240], [80, 280], [0, 250], [-20, 180], [-70, 140], [-110, 200], [-170, 230], [-220, 160], [-180, 80]],
     short: [[150, 58], [40, 150]], carves: [], boxF: [0.27, 0.47, 0.65, 0.86], padF: [0.15, 0.36, 0.73, 0.95], ribF: 0.57,
     alts: [{ name: 'RAINBOW BRIDGE', a: [-150, -150], b: [60, -160], via: [[-90, -120], [-20, -130]], rise: 7, bw: 8, perk: 'pads', shelf: 0.15 }],
     sky: [0x7fc8ff, 0xffd6f0, 0xfff4d6], fog: [0xffe8f6, 260, 900], hemi: [0xfff8ff, 0xd0b0e0, 0.9], sun: 0xfff4e0, bg: '#ffe0f2',
     mtn: [0xffffff, 0xffffff, 0xffffff], cloud: 0xffffff, curb: [0xff7eb6, 0xffffff],
     dragons: [{ body: 0xffd23f, belly: 0xfff6e0, wing: 0xff9ec4, horn: 0xffffff }, { body: 0xf4f0ff, belly: 0xffe0f0, wing: 0x9fe7ff, horn: 0xffd23f }] },
-  { name: 'Dragon Castle', rate: 5, sub: 'Dragon Castle · narrow lava bridges, stomper gauntlets and fire bars!', theme: 'castle', seed: 83, lava: true, elev: [6, 14, 6],
+  { name: 'Dragon Castle', rate: 5, sub: 'Dragon Castle · the final challenge: narrow lava bridges, stomper gauntlets and fire bars!', theme: 'castle', seed: 83, lava: true, elev: [6, 14, 6],
     hw: 11.4, hwMin: 11.2, hwMax: 17.5, bridgeHW: 10.5,   // a tight, technical castle: thin road, thinner bridges
     cp: [[-200, -40], [-200, -150], [-120, -200], [-20, -200], [40, -150], [120, -190], [200, -140], [210, -40], [150, 0], [200, 60], [200, 160], [120, 210], [58, 185], [0, 92], [-58, 185], [-110, 210], [-180, 170], [-150, 100], [-210, 50]],
     short: [[52, 168], [-52, 168]], carves: Array.from({ length: 9 }, (_, i) => [0, 112 + i * 12, 13]),
@@ -773,22 +773,22 @@ const WORLDS = [
     short: [[98, 202], [22, 202]], carves: [[60, 135, 13], [60, 147, 13], [60, 159, 13], [60, 171, 13], [60, 183, 13], [60, 195, 13], [60, 207, 13], [60, 219, 13], [60, 231, 13], [60, 243, 13], [60, 255, 13]], boxF: [0.09, 0.37, 0.61, 0.82], padF: [0.2, 0.48, 0.69, 0.95], ribF: 0.25,
     alts: [{ name: 'BOARDWALK', a: [-160, 50], b: [-180, -125], via: [[-120, -20], [-140, -90]], rise: 2, bw: 9, perk: 'pads' }], flies: true,
     sky: [0x3a2a6a, 0xff8a6a, 0xffd08a], fog: [0xc88a7a, 180, 640], hemi: [0xffc8a0, 0x3a5a3a, 0.75], sun: 0xffb080, bg: '#c88a7a', mtn: [0x3a5a4a, 0x4a6a4f, 0x2f4a3f], cloud: 0xffd0c0, curb: [0xff7a2f, 0x3a2440], dragons: [{ body: 0x7a4fbf, belly: 0xffe08a, wing: 0xff9a5a, horn: 0xfff1c4 }] },
-  { name: 'Glacier Grotto', rate: 4, sub: 'Glacier Grotto · twilight ice and a crystal pass', theme: 'ice', seed: 113, lava: false, elev: [5, 18, 8],
+  { name: 'Glacier Grotto', rate: 5, sub: 'Glacier Grotto · twilight ice and a crystal pass', theme: 'ice', seed: 113, lava: false, elev: [5, 18, 8],
     cp: [[-200, 100], [-200, -20], [-150, -120], [-60, -180], [40, -200], [140, -170], [210, -90], [200, 10], [130, 40], [60, 0], [0, 60], [60, 120], [150, 110], [210, 170], [160, 240], [60, 250], [-30, 215], [-80, 150], [-130, 200]],
     short: [[55, 10], [50, 112]], carves: [[40, 60, 13], [65, 60, 13], [90, 62, 13], [112, 70, 12]], boxF: [0.07, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.29,
     alts: [{ name: 'CRYSTAL PASS', a: [-150, -120], b: [40, -200], via: [[-90, -125], [-10, -140]], rise: -1, bw: 11, perk: 'pads', icy: true, level: true }], icy: [[300, 340], [600, 640], [820, 860]], sparkle: true,
     sky: [0x1a2a5a, 0x5a7ac8, 0xbfe9ff], fog: [0x8aa8d8, 200, 700], hemi: [0xd8e8ff, 0x6a7aa8, 0.8], sun: 0xd8e8ff, bg: '#8aa8d8', mtn: [0xc8d8f0, 0xb0c4e4, 0xdce8f8], cloud: 0xe8f0ff, curb: [0x9b7bff, 0xffffff], dragons: [{ body: 0x5a7ac8, belly: 0xffffff, wing: 0x9fe7ff, horn: 0xffffff }] },
-  { name: 'Volcano Summit', rate: 5, sub: 'Volcano Summit · the highest, hottest road there is', theme: 'lava', seed: 127, lava: true, elev: [8, 24, 10],
+  { name: 'Volcano Summit', rate: 4, sub: 'Volcano Summit · the highest, hottest road there is', theme: 'lava', seed: 127, lava: true, elev: [8, 24, 10],
     cp: [[-190, -20], [-210, -120], [-140, -200], [-40, -170], [20, -220], [120, -200], [200, -150], [190, -50], [110, -30], [150, 40], [220, 70], [200, 170], [120, 230], [50, 180], [0, 100], [-50, 180], [-120, 230], [-200, 180], [-170, 90]],
     short: [[45, 165], [-45, 165]], carves: [[0, 118, 13], [0, 130, 13], [0, 142, 13], [0, 154, 13], [0, 166, 13], [0, 178, 13], [0, 190, 13], [0, 202, 13]], boxF: [0.07, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.33,
     alts: [{ name: 'MAGMA RIM', a: [-140, -200], b: [120, -200], via: [[-70, -240], [50, -245]], rise: 2, bw: 8, perk: 'pads', shelf: 0.25 }],
     sky: [0x1a0a1a, 0x7a2a3a, 0xff6a2a], fog: [0x5a2030, 160, 600], hemi: [0xffb090, 0xff5a2a, 0.85], sun: 0xff9a6a, bg: '#3a1420', mtn: [0x2a1a26, 0x3a2030, 0x22141e], cloud: 0x4a3440, curb: [0xff3b3b, 0xffd23f], dragons: [{ body: 0xff5a1a, belly: 0xffe08a, wing: 0xffd23f, horn: 0xffffff }, { body: 0x2a1a3a, belly: 0xff9a5a, wing: 0xff3b6a, horn: 0xffd23f }, { body: 0xffd23f, belly: 0xfff6e0, wing: 0xff7a2f, horn: 0xffffff }] },
-  { name: 'Moonlight Meadow', rate: 3, sub: 'Moonlight Meadow · fireflies, starlight and a hidden hollow', theme: 'meadow', seed: 131, lava: false, elev: [3, 15, 7],
+  { name: 'Moonlight Meadow', rate: 4, sub: 'Moonlight Meadow · fireflies, starlight and a hidden hollow', theme: 'meadow', seed: 131, hw: 11.6, hwMin: 11.3, stompers: [[400, -6], [414, 6], [428, -6]], firebars: [[600, 0]], lava: false, elev: [3, 15, 7],
     cp: [[0, -200], [120, -200], [200, -130], [220, -20], [160, 40], [90, 0], [30, 40], [80, 110], [180, 120], [210, 200], [130, 250], [30, 230], [-40, 170], [-100, 230], [-190, 200], [-210, 100], [-150, 40], [-210, -30], [-200, -140], [-110, -200]],
     short: [[150, 25], [60, 105]], carves: [[65, 50, 12], [90, 55, 13], [115, 65, 12]], boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.97], ribF: 0.4,
     alts: [{ name: 'FIREFLY HOLLOW', a: [-150, 40], b: [-170, -170], via: [[-120, -30], [-130, -120]], rise: -4, bw: 10, perk: 'eggs' }], flies: true, stars: true,
     sky: [0x0e1440, 0x2a3a7a, 0x6a5aa8], fog: [0x2a3060, 200, 720], hemi: [0xb8c8ff, 0x2a3a4a, 0.7], sun: 0xb8c8ff, bg: '#2a3060', mtn: [0x2a4a4a, 0x345454, 0x223e3e], cloud: 0x5a6a9a, curb: [0xffd23f, 0x3a2440], dragons: [{ body: 0x3a5aa8, belly: 0xfff0c0, wing: 0xb48cff, horn: 0xffd23f }] },
-  { name: 'Starfall Spires', rate: 5, sub: 'Starfall Spires · islands among the stars — the final challenge!', theme: 'sky', seed: 139, lava: false, elev: [12, 18, 9],
+  { name: 'Starfall Spires', rate: 5, sub: 'Starfall Spires · islands among the stars, stompers and fire bars', theme: 'sky', seed: 139, hw: 11.6, hwMin: 11.2, stompers: [[150, -6], [164, 6], [178, -6], [480, 0]], firebars: [[290, 0], [690, 0]], lava: false, elev: [12, 18, 9],
     cp: [[-200, -100], [-120, -190], [-20, -150], [60, -210], [160, -190], [210, -110], [150, -40], [200, 30], [200, 130], [130, 200], [58, 170], [0, 75], [-58, 170], [-130, 210], [-210, 150], [-170, 60], [-220, 0]],
     short: [[50, 152], [-50, 152]], carves: [[0, 95, 13], [0, 107, 13], [0, 119, 13], [0, 131, 13], [0, 143, 13], [0, 155, 13], [0, 167, 13], [0, 179, 13]], boxF: [0.09, 0.41, 0.61, 0.86], padF: [0.2, 0.44, 0.73, 0.95], ribF: 0.78,
     alts: [{ name: 'COMET LANE', a: [150, -40], b: [200, 130], via: [[100, 30], [130, 100]], rise: 8, bw: 8, perk: 'pads', shelf: 0.15 }], stars: true, seaTint: 0x9a8ac8,
@@ -796,43 +796,43 @@ const WORLDS = [
   { name: 'Shopping Kart', rate: 2, sub: 'Shopping Kart at Dino Mart · grab a bag, collect your list, first through checkout wins', seed: 7, store: true, lava: false, elev: [0, 0, 0], short: null, carves: [], alts: [],
     cp: [[-95, -84], [-40, -84], [40, -84], [100, -82], [130, -55], [134, 0], [130, 55], [105, 85], [65, 88], [42, 68], [40, 20], [40, -22], [30, -44], [0, -46], [-40, -46], [-68, -40], [-78, -15], [-78, 22], [-78, 48], [-78, 70], [-79, 90], [-86, 100], [-112, 101], [-133, 90], [-137, 60], [-137, 20], [-137, -20], [-137, -45], [-137, -66], [-128, -82]],
     sky: [0xfff3e0, 0xfff3e0, 0xfff3e0], fog: [0xfff3e0, 220, 640], hemi: [0xffffff, 0xe8d6bf, 0.95], sun: 0xffffff, bg: '#f5e6c8', mtn: [0, 0, 0], cloud: 0xffffff, curb: [0, 0], dragons: [] },
-  { name: 'Mushroom Grove', rate: 2, sub: 'Mushroom Grove · giant toadstools and a spore trail', theme: 'jungle', seed: 151, lava: false, elev: [3, 12, 7],
+  { name: 'Mushroom Grove', rate: 1, sub: 'Mushroom Grove · giant toadstools and a spore trail', theme: 'jungle', seed: 151, lava: false, elev: [3, 12, 7],
     cp: [[-210, -40], [-190, -150], [-100, -210], [0, -180], [90, -215], [190, -170], [215, -70], [150, -10], [210, 70], [200, 170], [120, 215], [58, 185], [0, 95], [-58, 185], [-120, 215], [-200, 190], [-170, 110], [-220, 40]],
     short: [[52, 170], [-52, 170]], carves: [[0, 115, 13], [0, 127, 13], [0, 139, 13], [0, 151, 13], [0, 163, 13], [0, 175, 13], [0, 187, 13], [0, 199, 13], [0, 211, 13]],
     alts: [{ name: 'SPORE TRAIL', a: [-190, -150], b: [0, -180], via: [[-150, -235], [-60, -238]], rise: -3, bw: 10, perk: 'eggs' }],
     boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.3, shroomy: true, flies: true,
     sky: [0x6ab8e8, 0xd8f0d0, 0xffe0f0], fog: [0xd8ecd0, 220, 760], hemi: [0xfff4f0, 0x5a8a4a, 0.85], sun: 0xfff4e8, bg: '#d8ecd0', mtn: [0x4f9a6a, 0x5fa874, 0x3f8a5f], cloud: 0xffffff, curb: [0xff5d6c, 0xfff1d6], dragons: [{ body: 0xff7eb6, belly: 0xfff0c0, wing: 0x9fe7ff, horn: 0xfff1c4 }] },
-  { name: 'Crystal Caverns', rate: 3, sub: 'Crystal Caverns · deep underground, glowing gems and an underground river', theme: 'cave', seed: 163, lava: false, elev: [3, 14, 7],
+  { name: 'Crystal Caverns', rate: 2, sub: 'Crystal Caverns · deep underground, glowing gems and an underground river', theme: 'cave', seed: 163, lava: false, elev: [3, 14, 7],
     cp: [[-60, -200], [50, -215], [150, -160], [200, -60], [170, 40], [210, 120], [150, 205], [50, 200], [10, 130], [-60, 190], [-160, 200], [-215, 120], [-185, 58], [-95, 0], [-185, -58], [-215, -120], [-170, -190], [-110, -150]],
     short: [[-170, 52], [-170, -52]], carves: [[-115, 0, 13], [-127, 0, 13], [-139, 0, 13], [-151, 0, 13], [-163, 0, 13], [-175, 0, 13], [-187, 0, 13], [-199, 0, 13], [-211, 0, 13]],
     alts: [{ name: 'GEODE TUNNEL', a: [200, -60], b: [210, 120], via: [[238, -10], [240, 70]], rise: -2, bw: 10, perk: 'pads' }],
     boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.62, dark: true, sparkle: true,
     sky: [0x0a0818, 0x1a1438, 0x2a2050], fog: [0x1c1838, 150, 560], hemi: [0xc8c0ff, 0x3a3060, 1.0], sun: 0xb8d8ff, bg: '#1c1838', mtn: [0x3a3058, 0x433864, 0x30284a], cloud: 0x3a3058, curb: [0x4fe0ff, 0x2a2048], dragons: [] },
-  { name: 'Lava Tubes', rate: 5, sub: 'Lava Tubes · racing through the roots of the volcano', theme: 'cavelava', seed: 173, lava: true, elev: [5, 18, 8],
+  { name: 'Lava Tubes', rate: 4, sub: 'Lava Tubes · racing through the roots of the volcano', theme: 'cavelava', seed: 173, hw: 15, hwMin: 14.2, lava: true, elev: [5, 18, 8],
     cp: [[190, -100], [215, 0], [180, 100], [100, 170], [10, 140], [-60, 200], [-160, 190], [-215, 110], [-160, 40], [-210, -40], [-200, -140], [-120, -205], [-58, -175], [0, -85], [58, -175], [120, -205], [200, -180]],
     short: [[-52, -160], [52, -160]], carves: [[0, -105, 13], [0, -117, 13], [0, -129, 13], [0, -141, 13], [0, -153, 13], [0, -165, 13], [0, -177, 13], [0, -189, 13], [0, -201, 13]],
     alts: [{ name: 'MAGMA TUBE', a: [180, 100], b: [10, 140], via: [[150, 200], [60, 215]], rise: -1, bw: 8, perk: 'pads', shelf: 0.25 }],
     boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.42, dark: true,
     sky: [0x120608, 0x3a1010, 0x6a2010], fog: [0x3a140e, 140, 520], hemi: [0xffc0a0, 0xff5a2a, 0.95], sun: 0xff9a6a, bg: '#3a140e', mtn: [0x2a1a1e, 0x34202a, 0x221418], cloud: 0x3a2a2e, curb: [0xff7a2f, 0x2a1a1e], dragons: [] },
-  { name: "Titan's Back", rate: 4, sub: "Titan's Back · ride along the spine of a sleeping giant", theme: 'titan', seed: 181, lava: false, elev: [2, 6, 4],
+  { name: "Titan's Back", rate: 3, sub: "Titan's Back · ride along the spine of a sleeping giant", theme: 'titan', seed: 181, lava: false, elev: [2, 6, 4],
     cp: [[-200, 0], [-205, -110], [-150, -170], [-60, -180], [30, -180], [120, -175], [200, -130], [210, -40], [150, 10], [205, 80], [190, 170], [120, 210], [58, 180], [0, 90], [-58, 180], [-120, 210], [-190, 170], [-160, 80]],
     short: [[52, 165], [-52, 165]], carves: [[0, 110, 13], [0, 122, 13], [0, 134, 13], [0, 146, 13], [0, 158, 13], [0, 170, 13], [0, 182, 13], [0, 194, 13], [0, 206, 13]],
     alts: [{ name: 'BELLY BOG', a: [210, -40], b: [205, 80], via: [[245, 0], [242, 50]], rise: -2, bw: 9, perk: 'eggs' }],
     boxF: [0.12, 0.42, 0.62, 0.86], padF: [0.2, 0.5, 0.73, 0.95], ribF: 0.7, flies: true, titan: { a: [-165, -176], b: [125, -176], h: 24 },
     sky: [0x5ab0e0, 0xcfeccc, 0xfff0c0], fog: [0xcfe4c0, 220, 760], hemi: [0xfff8e0, 0x4a7a3a, 0.85], sun: 0xfff2d0, bg: '#cfe4c0', mtn: [0x5f8a5a, 0x6a9a64, 0x4f7a4f], cloud: 0xffffff, curb: [0xffb627, 0x3a5a2a], dragons: [{ body: 0x4fbf9f, belly: 0xfff0c0, wing: 0xffd23f, horn: 0xfff1c4 }] },
-  { name: 'Thunder Canyon', rate: 4, sub: 'Thunder Canyon · storm clouds, red rock and a dry gulch', theme: 'desert', seed: 191, lava: false, elev: [3, 15, 7],
+  { name: 'Thunder Canyon', rate: 3, sub: 'Thunder Canyon · storm clouds, red rock and a dry gulch', theme: 'desert', seed: 191, lava: false, elev: [3, 15, 7],
     cp: [[40, 210], [-80, 200], [-180, 140], [-210, 40], [-170, -60], [-210, -150], [-120, -215], [-40, -170], [50, -215], [150, -195], [210, -120], [180, -58], [90, 0], [180, 58], [210, 120], [180, 190], [110, 150]],
     short: [[165, -52], [165, 52]], carves: [[110, 0, 13], [122, 0, 13], [134, 0, 13], [146, 0, 13], [158, 0, 13], [170, 0, 13], [182, 0, 13], [194, 0, 13], [206, 0, 13]],
     alts: [{ name: 'DRY GULCH', a: [-180, 140], b: [-170, -60], via: [[-238, 80], [-240, -10]], rise: -5, bw: 10, perk: 'eggs' }],
     boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.55, storm: true,
     sky: [0x2a2a4a, 0x6a5a7a, 0xc89070], fog: [0x8a6a6a, 200, 700], hemi: [0xffe0d0, 0x8a5a4a, 0.75], sun: 0xffd8c0, bg: '#8a6a6a', mtn: [0xa04a3a, 0x8a3e32, 0xb4583f], cloud: 0x6a6a80, curb: [0xffd23f, 0x5a2a2a], dragons: [{ body: 0x5a5aa8, belly: 0xffe08a, wing: 0x9fe7ff, horn: 0xfff1c4 }] },
-  { name: 'Sunset Savanna', rate: 2, sub: 'Sunset Savanna · golden grass and an acacia ridge', theme: 'meadow', seed: 199, lava: false, elev: [3, 14, 7],
+  { name: 'Sunset Savanna', rate: 1, sub: 'Sunset Savanna · golden grass and an acacia ridge', theme: 'meadow', seed: 199, hw: 12.3, lava: false, elev: [3, 14, 7],
     cp: [[215, -20], [200, -130], [120, -200], [20, -170], [-50, -215], [-150, -200], [-210, -120], [-200, -20], [-140, 30], [-90, -20], [-30, 20], [-80, 90], [-180, 100], [-210, 180], [-150, 235], [-58, 200], [0, 110], [58, 200], [130, 235], [200, 190], [160, 110], [210, 60]],
     short: [[-52, 185], [52, 185]], carves: [[0, 130, 13], [0, 142, 13], [0, 154, 13], [0, 166, 13], [0, 178, 13], [0, 190, 13], [0, 202, 13], [0, 214, 13], [0, 226, 13]],
     alts: [{ name: 'ACACIA RIDGE', a: [200, -130], b: [20, -170], via: [[170, -225], [80, -238]], rise: 6, bw: 9, perk: 'pads' }],
     boxF: [0.09, 0.37, 0.61, 0.86], padF: [0.2, 0.48, 0.73, 0.95], ribF: 0.45,
     sky: [0x6a5aa8, 0xff9a6a, 0xffd08a], fog: [0xffc898, 240, 800], hemi: [0xffe0c0, 0x8a7a4a, 0.85], sun: 0xffd0a0, bg: '#ffc898', mtn: [0xc88a5a, 0xb87a4f, 0xd89a6a], cloud: 0xffe0d0, curb: [0xff7a2f, 0xfff0d6], dragons: [{ body: 0xffa23a, belly: 0xfff0c0, wing: 0xff5a7a, horn: 0xfff1c4 }] },
-  { name: 'Switchback Hills', rate: 3, sub: 'Switchback Hills · zig-zag rows split by hedges, so you can see everyone', theme: 'meadow', seed: 211, lava: false, elev: [3, 10, 6], weave: true,
+  { name: 'Switchback Hills', rate: 2, sub: 'Switchback Hills · zig-zag rows split by hedges, so you can see everyone', theme: 'meadow', seed: 211, lava: false, elev: [3, 10, 6], weave: true,
     cp: [[120, -210], [0, -210], [-100, -210], [-170, -205], [-218, -150], [-222, -40], [-222, 60], [-205, 160], [-160, 218], [-120, 228], [-58, 208], [0, 150], [58, 208], [120, 228], [175, 218], [205, 165], [190, 110], [130, 80], [0, 78], [-110, 76], [-150, 48], [-130, 15], [-40, 5], [80, 3], [160, -30], [185, -110], [185, -180]],
     short: [[-50, 196], [50, 196]], carves: [[0, 165, 13], [0, 177, 13], [0, 189, 13], [0, 201, 13], [0, 213, 12]],
     alts: [],
@@ -1895,13 +1895,17 @@ function buildCave() {
     mk(G.cone, rockC, { x, y: 4, z, sx: r * 1.8, sy: 10, sz: r * 1.8, p: WG }); mk(G.cone, rockC, { x, y: cy - 5, z, sx: r * 1.8, sy: 10, sz: r * 1.8, rx: Math.PI, p: WG });
     if (n % 3 === 0) addCol(x, z, r + 1); }
 }
+// difficulty tiers: each cup is one step harder than the last (1 = Hatchling … 7 = Star). Later cups get a slightly
+// narrower road and slightly quicker rivals, so the whole game ramps up smoothly; a track's own settings still win.
+const TIER_HW = [0, 14.0, 13.6, 13.25, 12.9, 12.6, 12.3, 12.0], TIER_PACE = [0, 0.95, 0.965, 0.98, 1.0, 1.01, 1.025, 1.04];
+function tierOf(w) { try { const c = CUPS.findIndex(x => x.tracks.includes(w)); return c < 0 ? 4 : c + 1; } catch (e) { return 4; } }
 function buildWidths() {
   // how hard the road is bending here (looking a little ahead, so it opens up before you turn in)
   let t = new Float32Array(N);
   for (let i = 0; i < N; i++) t[i] = Math.abs(wrapA(TH[(i + 16) % N] - TH[(i - 8 + N) % N]));
   for (let pass = 0; pass < 2; pass++) { const u = new Float32Array(N); for (let i = 0; i < N; i++) { let a = 0; for (let k = -14; k <= 14; k++) a += t[(i + k + N) % N]; u[i] = a / 29; } t = u; }
-  const base = world.hw || 12.9, ph = (world.seed || 1) * 1.37;
-  for (let i = 0; i < N; i++) HWA[i] = clamp(base + clamp((t[i] - 0.2) * 11, 0, 7) + Math.sin(TAU * 3 * DIST[i] / trackLen + ph) * 1.0, world.hwMin || 12.3, world.hwMax || 20.5);
+  const tier = tierOf(wIdx), base = world.hw || TIER_HW[tier], ph = (world.seed || 1) * 1.37;
+  for (let i = 0; i < N; i++) HWA[i] = clamp(base + clamp((t[i] - 0.2) * 11, 0, 7) + Math.sin(TAU * 3 * DIST[i] / trackLen + ph) * 1.0, world.hwMin || TIER_HW[tier] - 0.6, world.hwMax || 20.5);
   // narrow back down slowly after a bend, so running wide on the exit doesn't leave you off the road
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) { const p = HWA[(i - 1 + N) % N] - 0.05; if (HWA[i] < p) HWA[i] = p; }
   // the start straight is the same width as the grid
@@ -3957,13 +3961,13 @@ function updateHUD() {
 /* ---------- menu ---------- */
 // ---- Grand Prix: six cups of three tracks, points for every place, trophies saved, each cup unlocks the next ----
 const CUPS = [
-  { name: 'Hatchling Cup', icon: '🥚', tracks: [0, 3, 2] },
+  { name: 'Hatchling Cup', icon: '🥚', tracks: [0, 2, 3] },
   { name: 'Underground Cup', icon: '⛏️', tracks: [13, 14, 15] },
   { name: 'Titan Cup', icon: '🦕', tracks: [18, 17, 16] },
   { name: 'Twisty Cup', icon: '🥨', tracks: [19, 20, 21] },
   { name: 'Fossil Cup', icon: '🦴', tracks: [6, 7, 8] },
-  { name: 'Fire Cup', icon: '🔥', tracks: [1, 5, 9] },
-  { name: 'Star Cup', icon: '⭐', tracks: [4, 10, 11] }];
+  { name: 'Fire Cup', icon: '🔥', tracks: [9, 1, 11] },
+  { name: 'Star Cup', icon: '⭐', tracks: [10, 4, 5] }];   // the castle is the grand finale
 const PTS = [12, 10, 8, 6, 5, 4, 3, 2, 1], TROC = ['#ffd23f', '#dfe6f2', '#e0915a'];
 let mode = 'gp', cupSel = 0, gp = null, cupProg = {};
 try { cupSel = +(localStorage.getItem('dinoCup') || 0) || 0; } catch (e) { }
@@ -4708,7 +4712,7 @@ function update(dt) {
     }
   } else if (raceState === 'race' || raceState === 'done') {
     raceT += dt;
-    for (const k of racers) if (k.isAI) k.rubber = clamp(1 + (player.prog - k.prog) * 0.001, 0.9, 1.1) * (kids ? 0.84 : AI_PACE[level]);
+    for (const k of racers) if (k.isAI) k.rubber = clamp(1 + (player.prog - k.prog) * 0.001, 0.9, 1.1) * (kids ? 0.84 : AI_PACE[level] * TIER_PACE[tierOf(wIdx)]);
     if (!player.isAI) { const lead = Math.max(...racers.filter(o => o !== player).map(o => o.prog)); player.rubber = 1 + clamp((lead - player.prog) * 0.0009, 0, 0.1); }
     for (const k of racers) {
       // slipstream: tuck in behind someone for a second and get slung past them

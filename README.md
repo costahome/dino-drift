@@ -68,7 +68,7 @@ In menus: d-pad or stick to move, ✕ to pick, ○ to go back, L1/R1 to flip rac
 
 `node tests/menu-fit.test.js` checks that every menu screen fits phones, tablets and laptops without scrolling and its Next/Race button is fully on screen.
 
-`node tests/tracks.test.js` builds every track and checks Dragon Castle stays a hard, narrow, hazard-packed course that rivals can still drive cleanly.
+`node tests/tracks.test.js` builds every track, checks the cups get harder one after another (and each cup ends on its hardest race), that Dragon Castle stays the hard, narrow Star Cup finale, and that rivals drive the hazard-packed tracks without falling.
 
 `node tests/race-finish.test.js` plays out single races and whole cups: results card, next track, the cup podium, trophies saved, and the HATCHED / NEW CUP / NEW PAINT cards (plus losing a cup gives nothing).
 
